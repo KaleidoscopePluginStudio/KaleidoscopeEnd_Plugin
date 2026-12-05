@@ -1,0 +1,72 @@
+blocks:
+  kaleidoscope_end:dragon_egg_shell:
+    settings:
+      item: kaleidoscope_end:dragon_egg_shell
+      hardness: 0.5
+      resistance: 0.5
+      push_reaction: immoveable
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.bone_block.break
+        step: minecraft:block.bone_block.step
+        place: minecraft:block.bone_block.place
+        hit: minecraft:block.bone_block.hit
+        fall: minecraft:block.bone_block.fall
+    behavior:
+      type: kaleidoscope_end:dragon_egg_shell
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_end/dragon_egg_shell
+            yaw: 180
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_end/dragon_egg_shell
+            yaw: 180
+      variants:
+        facing=south,waterlogged=false:
+          appearance: 'false'
+        facing=south,waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: 'false'
+        facing=west,waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=false:
+          appearance: 'false'
+        facing=north,waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: 'false'
+        facing=east,waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_end:dragon_egg_shell

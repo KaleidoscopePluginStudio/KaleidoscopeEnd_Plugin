@@ -1,0 +1,7 @@
+items:
+  show:kaleidoscope_end/end_stove:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/end_stove
+  show:kaleidoscope_end/end_stove_lit:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/end_stove_lit

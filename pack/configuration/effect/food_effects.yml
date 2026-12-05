@@ -1,0 +1,395 @@
+kaleidoscope_end:food_effects:
+  kaleidoscope_end:chorus_flower_cake:
+    effects:
+      - id: kaleidoscopecookery:preservation
+        duration: 2400
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:preservation
+    source_quality: true
+  kaleidoscope_end:chorus_flower_soup:
+    effects:
+      - id: kaleidoscopecookery:projectile_dodge
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:projectile_dodge
+    source_quality: true
+  kaleidoscope_end:chorus_flower_tea:
+    effects:
+      - id: kaleidoscope_end:dream
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscope_end:dream
+  kaleidoscope_end:chorus_pasta:
+    effects:
+      - id: kaleidoscopecookery:sulfur
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:sulfur
+    source_quality: true
+  kaleidoscope_end:chorus_seed_cookie:
+    effects:
+      - id: kaleidoscope_end:dream
+        duration: 600
+        probability: 0.5
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:dream
+    source_quality: true
+  kaleidoscope_end:cooked_ender_dragon_meat:
+    effects: []
+    declared_effects:
+      - minecraft:regeneration
+  kaleidoscope_end:dark_dragon_egg_stew:
+    effects:
+      - id: minecraft:strength
+        duration: 2400
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 2400
+        probability: 1.0
+        amplifier: 1
+      - id: kaleidoscope_end:void_erosion
+        duration: 600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:strength
+      - minecraft:regeneration
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:dark_dragon_steak:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: kaleidoscope_end:void_erosion
+        duration: 700
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:strength
+      - minecraft:regeneration
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:dragon_breath_chorus_soup:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_end:dragon_breath_mixed_stew:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_end:dragon_breath_popping_candy:
+    effects:
+      - id: kaleidoscopecookery:projectile_dodge
+        duration: 1200
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:projectile_dodge
+    source_quality: true
+  kaleidoscope_end:dragon_egg_custard:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: kaleidoscope_end:void_erosion
+        duration: 700
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:strength
+      - minecraft:regeneration
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:dragon_egg_ice_cream:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: kaleidoscope_end:void_erosion
+        duration: 700
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:strength
+      - minecraft:regeneration
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:dragon_egg_liquid:
+    effects: []
+    declared_effects:
+      - minecraft:regeneration
+  kaleidoscope_end:dragon_head_with_sauce:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: kaleidoscope_end:void_erosion
+        duration: 700
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:strength
+      - minecraft:regeneration
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:dream_berry:
+    effects:
+      - id: kaleidoscope_end:dream
+        duration: 600
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscope_end:dream
+  kaleidoscope_end:end_caterpillar_sashimi:
+    effects:
+      - id: minecraft:water_breathing
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:water_breathing
+    source_quality: true
+  kaleidoscope_end:end_salad:
+    effects:
+      - id: kaleidoscope_end:dream
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:dream
+    source_quality: true
+  kaleidoscope_end:ender_dragon_tea:
+    effects: []
+    declared_effects:
+      - minecraft:strength
+      - minecraft:resistance
+      - minecraft:regeneration
+  kaleidoscope_end:ender_mint_candy:
+    effects:
+      - id: kaleidoscope_end:mint
+        duration: 1200
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:mint
+    source_quality: true
+  kaleidoscope_end:ender_mint_tea:
+    effects:
+      - id: kaleidoscope_end:mint
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscope_end:mint
+  kaleidoscope_end:fried_dragon_egg:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:resistance
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+    declared_effects:
+      - minecraft:strength
+      - minecraft:resistance
+      - minecraft:regeneration
+    source_quality: true
+  kaleidoscope_end:mint_chorus_mousse:
+    effects:
+      - id: kaleidoscope_end:mint
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:mint
+    source_quality: true
+  kaleidoscope_end:mint_noodle_soup:
+    effects:
+      - id: kaleidoscope_end:mint
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:mint
+    source_quality: true
+  kaleidoscope_end:mint_sauce_shulker_meat:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_end:mint_sauce_shulker_meat_rice_bowl:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_end:optic_nerve_sweet_and_sour_pork:
+    effects:
+      - id: minecraft:night_vision
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:night_vision
+    source_quality: true
+  kaleidoscope_end:raw_endermite_meat:
+    effects: []
+    declared_effects:
+      - minecraft:poison
+  kaleidoscope_end:shulker_ice_cream:
+    effects:
+      - id: kaleidoscopecookery:tundra_strider
+        duration: 1200
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:tundra_strider
+    source_quality: true
+  kaleidoscope_end:shulker_shell_meat:
+    effects: []
+    declared_effects:
+      - minecraft:levitation
+  kaleidoscope_end:shulker_shell_stew:
+    effects:
+      - id: minecraft:slow_falling
+        duration: 3200
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:slow_falling
+    source_quality: true
+  kaleidoscope_end:stir_fried_endermite_meat:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_end:stir_fried_endermite_meat_rice_bowl:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_end:stuffed_shulker:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_end:stuffed_void_conch:
+    effects:
+      - id: kaleidoscope_end:void_erosion
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:void_conch_noodle_soup:
+    effects:
+      - id: kaleidoscope_end:void_erosion
+        duration: 1200
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:void_mutton_steak:
+    effects:
+      - id: kaleidoscope_end:void_erosion
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_end:void_erosion
+    source_quality: true
+  kaleidoscope_end:void_tea:
+    effects:
+      - id: kaleidoscope_end:void_erosion
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscope_end:void_erosion
+  kaleidoscope_end:dragon_souffle:
+    effects:
+      - id: minecraft:strength
+        duration: -1
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:resistance
+        duration: -1
+        probability: 1.0
+        amplifier: 1
+      - id: minecraft:regeneration
+        duration: -1
+        probability: 1.0
+        amplifier: 1
+    declared_effects:
+      - minecraft:strength
+      - minecraft:resistance
+      - minecraft:regeneration
+    source_quality: true

@@ -1,0 +1,16 @@
+images:
+  kaleidoscope_end:status/kaleidoscope_end/dream:
+    font: kaleidoscope_end:effects
+    file: kaleidoscope_end:mob_effect/dream.png
+    height: 12
+    ascent: 10
+  kaleidoscope_end:status/kaleidoscope_end/mint:
+    font: kaleidoscope_end:effects
+    file: kaleidoscope_end:mob_effect/mint.png
+    height: 12
+    ascent: 10
+  kaleidoscope_end:status/kaleidoscope_end/void_erosion:
+    font: kaleidoscope_end:effects
+    file: kaleidoscope_end:mob_effect/void_erosion.png
+    height: 12
+    ascent: 10

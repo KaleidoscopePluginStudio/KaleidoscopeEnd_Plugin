@@ -1,0 +1,4 @@
+items:
+  show:kaleidoscope_end/dragon_egg_shell:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_ice_cream/dragon_egg_ice_cream_3

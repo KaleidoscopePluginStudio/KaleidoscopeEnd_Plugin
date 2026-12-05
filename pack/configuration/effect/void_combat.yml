@@ -1,0 +1,17 @@
+kaleidoscope_end:void_combat:
+  kaleidoscope_end:source:
+    extra_end_mobs:
+      - minecraft:enderman
+      - minecraft:endermite
+      - minecraft:shulker
+      - minecraft:ender_dragon
+    void_assault_chance: 0.15
+    void_assault_base_multiplier: 1.0
+    void_shot_chance: 0.15
+    void_shot_base_multiplier: 1.0
+    void_echo_chance: 0.25
+    void_echo_percent_damage: 0.4
+    void_echo_percent_damage_per_level: 0.15
+    void_echo_flat_damage: 2.0
+    void_echo_flat_damage_per_level: 1.0
+    void_echo_radius: 4.0

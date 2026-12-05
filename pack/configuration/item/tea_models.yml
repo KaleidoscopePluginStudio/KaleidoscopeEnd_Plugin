@@ -1,0 +1,166 @@
+items:
+  show:kaleidoscope_end/tea_tray/void_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count1_1
+  show:kaleidoscope_end/tea_tray/void_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count2_1
+  show:kaleidoscope_end/tea_tray/void_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count2_2
+  show:kaleidoscope_end/tea_tray/void_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count3_1
+  show:kaleidoscope_end/tea_tray/void_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count3_2
+  show:kaleidoscope_end/tea_tray/void_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count3_3
+  show:kaleidoscope_end/tea_tray/void_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count4_1
+  show:kaleidoscope_end/tea_tray/void_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count4_2
+  show:kaleidoscope_end/tea_tray/void_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count4_3
+  show:kaleidoscope_end/tea_tray/void_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/void_tea/count4_4
+  show:kaleidoscope_end/teacup/void_tea:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_single/void_tea
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count1_1
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count2_1
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count2_2
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count3_1
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count3_2
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count3_3
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count4_1
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count4_2
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count4_3
+  show:kaleidoscope_end/tea_tray/ender_mint_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_mint_tea/count4_4
+  show:kaleidoscope_end/teacup/ender_mint_tea:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_single/ender_mint_tea
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count1_1
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count2_1
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count2_2
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count3_1
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count3_2
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count3_3
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count4_1
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count4_2
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count4_3
+  show:kaleidoscope_end/tea_tray/chorus_flower_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/chorus_flower_tea/count4_4
+  show:kaleidoscope_end/teacup/chorus_flower_tea:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_single/chorus_flower_tea
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count1_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count2_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count2_2
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count3_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count3_2
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count3_3
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count4_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count4_2
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count4_3
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ender_dragon_tea/count4_4
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/5_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count5_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/5_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count5_2
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/5_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count5_3
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/5_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count5_4
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/5_5:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count5_5
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_1
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_2
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_3
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_4
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_5:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_5
+  show:kaleidoscope_end/tea_tray/ender_dragon_tea/6_6:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_six/ender_dragon_tea/count6_6
+  show:kaleidoscope_end/teacup/ender_dragon_tea:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/teacup/ported_single/ender_dragon_tea

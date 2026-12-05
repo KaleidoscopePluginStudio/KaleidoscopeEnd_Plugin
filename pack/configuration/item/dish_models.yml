@@ -1,0 +1,151 @@
+items:
+  show:kaleidoscope_end/dish/end_salad/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_salad/end_salad_0
+  show:kaleidoscope_end/dish/end_salad/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_salad/end_salad_1
+  show:kaleidoscope_end/dish/end_salad/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_salad/end_salad_2
+  show:kaleidoscope_end/dish/end_salad/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_salad/end_salad_3
+  show:kaleidoscope_end/dish/dark_dragon_steak/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_steak/dark_dragon_steak_0
+  show:kaleidoscope_end/dish/dark_dragon_steak/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_steak/dark_dragon_steak_1
+  show:kaleidoscope_end/dish/dark_dragon_steak/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_steak/dark_dragon_steak_2
+  show:kaleidoscope_end/dish/dark_dragon_steak/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_steak/dark_dragon_steak_3
+  show:kaleidoscope_end/dish/dark_dragon_steak/4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_steak/dark_dragon_steak_4
+  show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/optic_nerve_sweet_and_sour_pork/optic_nerve_sweet_and_sour_pork_0
+  show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/optic_nerve_sweet_and_sour_pork/optic_nerve_sweet_and_sour_pork_1
+  show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/optic_nerve_sweet_and_sour_pork/optic_nerve_sweet_and_sour_pork_2
+  show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/optic_nerve_sweet_and_sour_pork/optic_nerve_sweet_and_sour_pork_3
+  show:kaleidoscope_end/dish/void_mutton_steak/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/void_mutton_steak/void_mutton_steak_0
+  show:kaleidoscope_end/dish/void_mutton_steak/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/void_mutton_steak/void_mutton_steak_1
+  show:kaleidoscope_end/dish/void_mutton_steak/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/void_mutton_steak/void_mutton_steak_2
+  show:kaleidoscope_end/dish/void_mutton_steak/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/void_mutton_steak/void_mutton_steak_3
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/0_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_0
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/0_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_0
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/1_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_1
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_1
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/2_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_2
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_2
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/3_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_3
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_3
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/4_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_4
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_4
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/5_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_5
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/5_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_5
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/6_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_6
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/6_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_6
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/7_0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_left_7
+  show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_head_with_sauce/dragon_head_with_sauce_right_7
+  show:kaleidoscope_end/dish/end_caterpillar_sashimi/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_caterpillar_sashimi/end_caterpillar_sashimi_0
+  show:kaleidoscope_end/dish/end_caterpillar_sashimi/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_caterpillar_sashimi/end_caterpillar_sashimi_1
+  show:kaleidoscope_end/dish/end_caterpillar_sashimi/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_caterpillar_sashimi/end_caterpillar_sashimi_2
+  show:kaleidoscope_end/dish/end_caterpillar_sashimi/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/end_caterpillar_sashimi/end_caterpillar_sashimi_3
+  show:kaleidoscope_end/dish/dark_dragon_egg_stew/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_egg_stew/dark_dragon_egg_stew_0
+  show:kaleidoscope_end/dish/dark_dragon_egg_stew/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_egg_stew/dark_dragon_egg_stew_1
+  show:kaleidoscope_end/dish/dark_dragon_egg_stew/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_egg_stew/dark_dragon_egg_stew_2
+  show:kaleidoscope_end/dish/dark_dragon_egg_stew/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_egg_stew/dark_dragon_egg_stew_3
+  show:kaleidoscope_end/dish/dark_dragon_egg_stew/4:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dark_dragon_egg_stew/dark_dragon_egg_stew_4
+  show:kaleidoscope_end/dish/dragon_egg_custard/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_custard/dragon_egg_custard_0
+  show:kaleidoscope_end/dish/dragon_egg_custard/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_custard/dragon_egg_custard_1
+  show:kaleidoscope_end/dish/dragon_egg_custard/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_custard/dragon_egg_custard_2
+  show:kaleidoscope_end/dish/dragon_egg_custard/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_custard/dragon_egg_custard_3
+  show:kaleidoscope_end/dish/dragon_egg_ice_cream/0:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_ice_cream/dragon_egg_ice_cream_0
+  show:kaleidoscope_end/dish/dragon_egg_ice_cream/1:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_ice_cream/dragon_egg_ice_cream_1
+  show:kaleidoscope_end/dish/dragon_egg_ice_cream/2:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_ice_cream/dragon_egg_ice_cream_2
+  show:kaleidoscope_end/dish/dragon_egg_ice_cream/3:
+    material: minecraft:paper
+    model: kaleidoscope_end:block/food/dragon_egg_ice_cream/dragon_egg_ice_cream_3
