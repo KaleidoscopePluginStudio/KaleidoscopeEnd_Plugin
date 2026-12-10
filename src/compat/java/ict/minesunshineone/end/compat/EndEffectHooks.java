@@ -126,7 +126,7 @@ final class EndEffectHooks implements AutoCloseable {
         new ClassReader(living).accept(new ClassVisitor(Opcodes.ASM9) {
             @Override
             public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                if (!name.startsWith("lambda$handleEntityDamage$")
+                if ((!name.startsWith("lambda$handleEntityDamage$") && !name.startsWith("lambda$damageEntity0$"))
                         || !descriptor.equals("(Lnet/minecraft/world/damagesource/DamageSource;Ljava/lang/Double;)Ljava/lang/Double;")) {
                     return null;
                 }

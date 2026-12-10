@@ -275,7 +275,7 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Object> collectCallback) {
+    public AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback) {
         return new DragonBreathBucketHook(collectCallback);
     }
 

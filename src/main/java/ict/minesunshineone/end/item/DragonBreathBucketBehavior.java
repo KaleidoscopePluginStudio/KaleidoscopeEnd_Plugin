@@ -17,7 +17,6 @@ import net.momirealms.craftengine.libraries.nbt.FloatTag;
 import net.momirealms.craftengine.libraries.nbt.NumericTag;
 import net.momirealms.craftengine.libraries.nbt.Tag;
 import net.momirealms.craftengine.proxy.minecraft.world.InteractionHandProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.InteractionResultProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.GameEvent;
@@ -112,9 +111,9 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         }
     }
 
-    public Object collect(Object rawPlayer, Object hand) {
+    public Boolean collect(Object rawPlayer, Object hand) {
         if (this.active.get() != null) {
-            return InteractionResultProxy.INSTANCE.getFail();
+            return Boolean.FALSE;
         }
         if (!(EntityProxy.INSTANCE.getBukkitEntity(rawPlayer) instanceof Player actor) || !Bukkit.isOwnedByCurrentRegion(actor)) {
             return null;
@@ -130,7 +129,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         }
         // One stock-client click can send UseItemOn then UseItem; the latter sees the newly returned bucket.
         if (this.pourFence.suppress(actor.getUniqueId(), actor.getWorld().getUID(), slot, selectedSlot(actor, slot), actor.getTicksLived())) {
-            return InteractionResultProxy.INSTANCE.getFail();
+            return Boolean.FALSE;
         }
         BoundingBox box = actor.getBoundingBox().expand(2);
         World world = actor.getWorld();
@@ -151,31 +150,31 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 }
                 Location at = cloud.getLocation();
                 if (!allowed(use, at)) {
-                    return InteractionResultProxy.INSTANCE.getFail();
+                    return Boolean.FALSE;
                 }
                 float radius = cloud.getRadius();
                 if (!Float.isFinite(radius) || radius < 0 || radius > 32) {
-                    return InteractionResultProxy.INSTANCE.getFail();
+                    return Boolean.FALSE;
                 }
                 Item definition = Item.byId(Key.of(ID));
                 if (definition == null || definition.isEmpty()) {
-                    return InteractionResultProxy.INSTANCE.getFail();
+                    return Boolean.FALSE;
                 }
                 Item result = definition.copyWithCount(1);
                 result.setSparrowTag(new FloatTag(radius), "radius");
                 PlayerBucketEntityEvent event = new PlayerBucketEntityEvent(actor, cloud, held.clone(), ItemStackUtils.getBukkitStack(result), slot);
                 if (!event.callEvent() || !cloud.isValid() || cloud.getRadius() != radius || !at.equals(cloud.getLocation()) || !allowed(use, at)) {
-                    return InteractionResultProxy.INSTANCE.getFail();
+                    return Boolean.FALSE;
                 }
                 ItemStack output = event.getEntityBucket();
                 if (output.isEmpty() || output.getAmount() != 1 || !Items.id(output).equals(ID)) {
-                    return InteractionResultProxy.INSTANCE.getFail();
+                    return Boolean.FALSE;
                 }
                 exchange(use, output.clone());
                 cloud.remove();
                 world.playSound(use.before, Sound.ITEM_BUCKET_FILL, SoundCategory.NEUTRAL, 1, 1);
                 world.sendGameEvent(actor, GameEvent.FLUID_PICKUP, use.before.toVector());
-                return InteractionResultProxy.INSTANCE.getSuccessServer();
+                return Boolean.TRUE;
             }
             return null;
         } finally {
@@ -218,7 +217,11 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                     id -> BukkitAdaptor.adapt(actor.getWorld().createEntity(at, EnderDragon.class)).minecraftEntity()
             );
             AreaEffectCloud cloud = actor.getWorld().spawn(at, AreaEffectCloud.class, entity -> {
-                entity.setParticle(Particle.DRAGON_BREATH, 1f);
+                if (Particle.DRAGON_BREATH.getDataType() == Float.class) {
+                    entity.setParticle(Particle.DRAGON_BREATH, 1f);
+                } else {
+                    entity.setParticle(Particle.DRAGON_BREATH);
+                }
                 entity.setRadius(radius);
                 entity.setDuration(600);
                 entity.setRadiusPerTick((7 - radius) / 600);

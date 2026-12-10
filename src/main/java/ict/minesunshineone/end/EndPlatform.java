@@ -76,7 +76,7 @@ public interface EndPlatform {
 
     AutoCloseable installConchHook();
 
-    AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Object> collectCallback);
+    AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback);
 
     AutoCloseable installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage);
 
