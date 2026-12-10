@@ -19,8 +19,8 @@ import net.momirealms.craftengine.proxy.minecraft.world.level.LevelAccessorProxy
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.FallingBlockProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.momirealms.craftengine.bukkit.plugin.injector.FallingBlockEntityGenerator;
-import java.lang.invoke.*;
 import org.bukkit.*;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,8 +28,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class ArchaeologyBehavior extends BukkitBlockBehavior implements EntityBlock,BukkitFallableBlock {
     public static final String NS="kaleidoscope_end:",TYPE=NS+"archaeology";
     public final JavaPlugin plugin;public final Material turnsInto;public final LootTable loot;
-    private static final MethodHandle DISABLE_DROP;
-    static{try{DISABLE_DROP=MethodHandles.publicLookup().findVirtual(Class.forName("net.minecraft.world.entity.item.FallingBlockEntity"),"disableDrop",MethodType.methodType(void.class)).asType(MethodType.methodType(void.class,Object.class));}catch(ReflectiveOperationException error){throw new IllegalStateException("Native archaeology falling API changed",error);}}
     public ArchaeologyBehavior(BlockDefinition block,ConfigSection section,JavaPlugin plugin){
         super(block);this.plugin=plugin;turnsInto=Material.matchMaterial(section.getNonEmptyString("turns_into"));
         if(!(block.<Integer>getProperty("dusted") instanceof net.momirealms.craftengine.core.block.property.IntegerProperty dusted)||dusted.min!=0||dusted.max!=3)throw new IllegalArgumentException("Archaeology requires dusted 0..3");
@@ -53,8 +51,10 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         boolean free=FallingBlockProxy.INSTANCE.isFree(below);
         if(egg())free=free||at.clone().add(0,-1,0).getBlock().isReplaceable();
         if(!free)return;
-        Object falling=FallingBlockEntityGenerator.fall(args[1],args[2],current.customBlockState().minecraftState());
-        if(!egg())try{DISABLE_DROP.invokeExact(falling);}catch(Throwable error){throw new IllegalStateException("Cannot disable archaeology falling drops",error);}
+        Object falling = FallingBlockEntityGenerator.fall(args[1], args[2], current.customBlockState().minecraftState());
+        if (!egg()) {
+            ((FallingBlockEntity) falling).disableDrop();
+        }
     }
     @Override public void onBrokenAfterFall(Object block,Object[] args){var world=LevelProxy.INSTANCE.getWorld(args[0]);var entity=EntityProxy.INSTANCE.getBukkitEntity(args[2]);if(Bukkit.isOwnedByCurrentRegion(entity)){world.playEffect(entity.getLocation(),Effect.STEP_SOUND,turnsInto);world.sendGameEvent(entity,GameEvent.BLOCK_DESTROY,entity.getLocation().toVector());}}
     @Override public void attack(Object block,Object[] args){if(!egg())return;var entity=EntityProxy.INSTANCE.getBukkitEntity(args[3]);if(entity instanceof org.bukkit.entity.Player actor){var pos=LocationUtils.fromBlockPos(args[2]);ArchaeologyEggTeleport.move(actor,new Location(LevelProxy.INSTANCE.getWorld(args[1]),pos.x(),pos.y(),pos.z()));}}

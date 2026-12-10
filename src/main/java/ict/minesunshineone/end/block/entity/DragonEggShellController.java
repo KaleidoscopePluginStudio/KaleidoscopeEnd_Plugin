@@ -10,13 +10,13 @@ import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
+import net.minecraft.world.item.Item;
 import net.momirealms.craftengine.proxy.minecraft.world.item.ItemStackProxy;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import java.lang.invoke.*;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -27,16 +27,15 @@ public final class DragonEggShellController extends BlockEntityController {
     private final ItemDisplaySlots display;
     private boolean removed,unloaded,suppressDrops,creativeShell;
     private long breakRevision;
-    private static final MethodHandle FITS;
-    static{try{FITS=MethodHandles.publicLookup().unreflect(Class.forName("net.minecraft.world.item.Item").getMethod("canFitInsideContainerItems")).asType(MethodType.methodType(boolean.class,Object.class));}
-        catch(ReflectiveOperationException error){throw new IllegalStateException("Native container nesting API changed",error);}}
     public DragonEggShellController(BlockEntity entity,KaleidoscopeEndPlugin plugin){super(entity);this.plugin=plugin;Arrays.setAll(items,i->ItemStack.empty());display=new ItemDisplaySlots(plugin,entity.pos,8);}
     private World world(){return (World)blockEntity.world.world().platformWorld();}
     private Location location(){return new Location(world(),blockEntity.pos.x(),blockEntity.pos.y(),blockEntity.pos.z());}
     private boolean owned(){return plugin.isEnabled()&&!removed&&!unloaded&&blockEntity.world!=null&&Bukkit.isOwnedByCurrentRegion(location());}
-    private static boolean fits(ItemStack stack){
-        if(SourceItems.id(stack).equals("kaleidoscopecookery:fruit_basket"))return false;
-        try{return (boolean)FITS.invokeExact(ItemStackProxy.INSTANCE.getItem(ItemStackUtils.unwrap(stack)));}catch(Throwable error){throw new IllegalStateException("Cannot test shell item nesting",error);}
+    private static boolean fits(ItemStack stack) {
+        if (SourceItems.id(stack).equals("kaleidoscopecookery:fruit_basket")) {
+            return false;
+        }
+        return ((Item) ItemStackProxy.INSTANCE.getItem(ItemStackUtils.unwrap(stack))).canFitInsideContainerItems();
     }
     public boolean interact(Player actor){
         if(!owned()||!Bukkit.isOwnedByCurrentRegion(actor)||actor.getWorld()!=world()||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR)return false;

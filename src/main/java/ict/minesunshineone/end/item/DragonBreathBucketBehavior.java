@@ -28,17 +28,14 @@ import org.bukkit.potion.*;
 import org.bukkit.util.BoundingBox;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.lang.invoke.*;
 
 /** Event-only bucket transactions; the native cloud owns effects, growth and expiry. */
 public final class DragonBreathBucketBehavior extends ItemBehavior implements Listener,AutoCloseable {
     public static final String ID="kaleidoscope_end:dragon_breath_bucket";
     private static final NamespacedKey MARK=new NamespacedKey("kaleidoscope_end","bucket_dragon_breath");
-    private static final MethodHandle SET_OWNER=ownerSetter();
     private final Map<UUID,Object> sources=new ConcurrentHashMap<>();
     private final ThreadLocal<Boolean> active=new ThreadLocal<>();
     private final DragonBreathPourFence pourFence=new DragonBreathPourFence();
-    private static MethodHandle ownerSetter(){try{return MethodHandles.publicLookup().findVirtual(Class.forName("net.minecraft.world.entity.AreaEffectCloud"),"setOwner",MethodType.methodType(void.class,Class.forName("net.minecraft.world.entity.LivingEntity"))).asType(MethodType.methodType(void.class,Object.class,Object.class));}catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
     private record Use(Player actor,EquipmentSlot slot,ItemStack held,Location before) {
         boolean ready(){return Bukkit.isOwnedByCurrentRegion(actor)&&actor.isValid()&&!actor.isDead()&&actor.getGameMode()!=GameMode.SPECTATOR
             &&actor.getWorld()==before.getWorld()&&actor.getLocation().distanceSquared(before)==0&&held.equals(actor.getInventory().getItem(slot));}
@@ -105,7 +102,8 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 entity.setParticle(Particle.DRAGON_BREATH,1f);entity.setRadius(radius);entity.setDuration(600);entity.setRadiusPerTick((7-radius)/600);
                 entity.addCustomEffect(new PotionEffect(PotionEffectType.INSTANT_DAMAGE,1,1),true);
                 // This never-ticked placeholder is immutable after publication; only the current cloud's owner reference changes.
-                try{SET_OWNER.invokeExact(BukkitAdaptor.adapt(entity).minecraftEntity(),source);}catch(Throwable error){throw new IllegalStateException("Cannot set dragon-breath cloud source",error);}
+                ((net.minecraft.world.entity.AreaEffectCloud) BukkitAdaptor.adapt(entity).minecraftEntity())
+                        .setOwner((net.minecraft.world.entity.LivingEntity) source);
                 entity.getPersistentDataContainer().set(MARK,PersistentDataType.BYTE,(byte)1);
             });
             if(!cloud.isValid()||!allowed(use,at)){if(cloud.isValid())cloud.remove();return InteractionResult.FAIL;}

@@ -151,7 +151,7 @@ public abstract class BinaryAddonPlugin extends JavaPlugin implements TabComplet
         try {
             if (args.length == 0 || args[0].equals("status")) {
                 long count = CraftEngineItems.loadedItems().keySet().stream().filter(key -> key.namespace().equals(namespace())).count();
-                sender.sendMessage(getName() + " CE物品=" + count + "；实际用途与验收状态见 BINARY_PORT_PLAN.md");
+                sender.sendMessage(getName() + " CE物品=" + count);
                 sender.sendMessage("厨房精确配方：" + kitchenExactStatus);
                 var unresolved = profiles.unresolved();
                 if (!unresolved.isEmpty()) sender.sendMessage("尚无效果提供者：" + String.join(", ", unresolved));

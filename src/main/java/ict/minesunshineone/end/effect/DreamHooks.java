@@ -1,5 +1,10 @@
 package ict.minesunshineone.end.effect;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.ByteBuddyAgent;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.*;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -18,12 +23,12 @@ public final class DreamHooks implements AutoCloseable {
     public DreamHooks() {
         Set<String> targets = Set.of("net.minecraft.world.entity.Entity", "net.minecraft.world.entity.LivingEntity", "net.minecraft.world.entity.player.Player");
         try {
-            Class<?> entity = Class.forName("net.minecraft.world.entity.Entity"), living = Class.forName("net.minecraft.world.entity.LivingEntity");
-            entity.getDeclaredMethod("updateSwimming"); entity.getDeclaredMethod("isVisuallyCrawling");
-            entity.getDeclaredMethod("canSpawnSprintParticle");
-            living.getDeclaredMethod("shouldTravelInFluid", Class.forName("net.minecraft.world.level.material.FluidState"));
-            living.getDeclaredMethod("travelInFluid", Class.forName("net.minecraft.world.phys.Vec3"));
-            Class.forName("net.minecraft.world.entity.player.Player").getDeclaredMethod("travel", Class.forName("net.minecraft.world.phys.Vec3"));
+            Entity.class.getDeclaredMethod("updateSwimming");
+            Entity.class.getDeclaredMethod("isVisuallyCrawling");
+            Entity.class.getDeclaredMethod("canSpawnSprintParticle");
+            LivingEntity.class.getDeclaredMethod("shouldTravelInFluid", FluidState.class);
+            LivingEntity.class.getDeclaredMethod("travelInFluid", Vec3.class);
+            Player.class.getDeclaredMethod("travel", Vec3.class);
         } catch (ReflectiveOperationException error) { throw new IllegalStateException("Native dream signatures changed", error); }
         Instrumentation agent;
         try { agent = ByteBuddyAgent.getInstrumentation(); } catch (IllegalStateException unavailable) { agent = ByteBuddyAgent.install(); }

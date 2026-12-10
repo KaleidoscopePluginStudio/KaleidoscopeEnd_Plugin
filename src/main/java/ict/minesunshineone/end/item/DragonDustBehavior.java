@@ -1,6 +1,8 @@
 package ict.minesunshineone.end.item;
 
 import ict.minesunshineone.addons.util.SourceItems;
+import io.papermc.paper.threadedregions.RegionizedWorldData;
+import net.minecraft.server.level.ServerLevel;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -24,8 +26,6 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.inventory.*;
 import org.bukkit.plugin.java.JavaPlugin;
-import java.lang.invoke.*;
-import java.util.Map;
 
 /** Reuses the native attributed bone-meal transaction; only its disposable stack is consumed. */
 public final class DragonDustBehavior extends ItemBehavior implements Listener {
@@ -71,13 +71,21 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
             radius=8;
         }
         if(!area(at,radius)||!ready(use))return InteractionResult.FAIL;
-        Object level=context.getLevel().minecraftWorld();if(!Native.available(level))return InteractionResult.FAIL;
+        Object level = context.getLevel().minecraftWorld();
+        if (!transactionAvailable((ServerLevel) level)) {
+            return InteractionResult.FAIL;
+        }
         var dummy=Item.byId(Key.of("minecraft:bone_meal")).copyWithCount(1);var hit=context.getClickedLocation();
         Object nativeHit=BlockHitResultProxy.INSTANCE.newInstance(Vec3Proxy.INSTANCE.newInstance(hit.x(),hit.y(),hit.z()),DirectionUtils.toNMSDirection(context.getClickedFace()),LocationUtils.toBlockPos(pos),context.isInside());
         Object nativeContext=UseOnContextProxy.INSTANCE.newInstance(level,context.getPlayer().minecraftPlayer(),context.getHand()==InteractionHand.MAIN_HAND?InteractionHandProxy.MAIN_HAND:InteractionHandProxy.OFF_HAND,dummy.minecraftItem(),nativeHit);
         active.set(use);
         boolean success;
-        try{success=InteractionResultProxy.INSTANCE.consumesAction(Native.use(dummy.minecraftItem(),nativeContext));}finally{active.remove();}
+        try {
+            net.minecraft.world.item.ItemStack nativeStack = (net.minecraft.world.item.ItemStack) dummy.minecraftItem();
+            success = InteractionResultProxy.INSTANCE.consumesAction(nativeStack.useOn((net.minecraft.world.item.context.UseOnContext) nativeContext));
+        } finally {
+            active.remove();
+        }
         if(!success)return InteractionResult.PASS;
         if(!use.cancelled&&ready(use)){actor.setCooldown(COOLDOWN,100);if(context.getHand()==InteractionHand.MAIN_HAND)actor.swingMainHand();else actor.swingOffHand();}
         return InteractionResult.SUCCESS_AND_CANCEL;
@@ -90,19 +98,11 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
     @EventHandler(priority=EventPriority.MONITOR) public void fertilized(BlockFertilizeEvent event){var use=active.get();if(use!=null&&event.getPlayer()==use.player&&event.isCancelled())use.cancelled=true;}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void grow(BlockGrowEvent event){var use=active.get();if(use!=null&&!allowed(use,event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(priority=EventPriority.MONITOR) public void grew(BlockGrowEvent event){var use=active.get();if(use!=null&&event.isCancelled())use.cancelled=true;}
-    private static final class Native {
-        private static final MethodHandle USE,DATA,BLOCKS,TREES,STATES,TILES;
-        static{try{
-            var lookup=MethodHandles.publicLookup();Class<?> stack=Class.forName("net.minecraft.world.item.ItemStack"),context=Class.forName("net.minecraft.world.item.context.UseOnContext");
-            USE=lookup.unreflect(stack.getMethod("useOn",context)).asType(MethodType.methodType(Object.class,Object.class,Object.class));
-            DATA=lookup.unreflect(Class.forName("net.minecraft.server.level.ServerLevel").getMethod("getCurrentWorldData")).asType(MethodType.methodType(Object.class,Object.class));
-            var data=Class.forName("io.papermc.paper.threadedregions.RegionizedWorldData");
-            BLOCKS=lookup.unreflectGetter(data.getField("captureBlockStates")).asType(MethodType.methodType(boolean.class,Object.class));
-            TREES=lookup.unreflectGetter(data.getField("captureTreeGeneration")).asType(MethodType.methodType(boolean.class,Object.class));
-            STATES=lookup.unreflectGetter(data.getField("capturedBlockStates")).asType(MethodType.methodType(Map.class,Object.class));
-            TILES=lookup.unreflectGetter(data.getField("capturedTileEntities")).asType(MethodType.methodType(Map.class,Object.class));
-        }catch(ReflectiveOperationException error){throw new IllegalStateException("Native bone-meal transaction API changed",error);}}
-        static boolean available(Object level){try{Object data=DATA.invokeExact(level);return !(boolean)BLOCKS.invokeExact(data)&&!(boolean)TREES.invokeExact(data)&&((Map<?,?>)STATES.invokeExact(data)).isEmpty()&&((Map<?,?>)TILES.invokeExact(data)).isEmpty();}catch(Throwable error){throw new IllegalStateException("Cannot inspect bone-meal transaction",error);}}
-        static Object use(Object stack,Object context){try{return (Object)USE.invokeExact(stack,context);}catch(Throwable error){throw new IllegalStateException("Native bone-meal transaction failed",error);}}
+    private static boolean transactionAvailable(ServerLevel level) {
+        RegionizedWorldData data = level.getCurrentWorldData();
+        return !data.captureBlockStates
+                && !data.captureTreeGeneration
+                && data.capturedBlockStates.isEmpty()
+                && data.capturedTileEntities.isEmpty();
     }
 }
