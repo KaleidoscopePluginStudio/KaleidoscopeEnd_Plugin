@@ -48,7 +48,11 @@ public final class FeatureDecorationBridge {
         try {
             pin(frame, method.invoke(logic, level));
         } catch (ReflectiveOperationException error) {
+            end();
             throw new IllegalStateException("Cannot fetch CE features for decoration", error);
+        } catch (RuntimeException | Error failure) {
+            end();
+            throw failure;
         }
         return true;
     }
