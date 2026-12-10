@@ -285,7 +285,7 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public AutoCloseable installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride) {
-        return new DreamHooks(dreamOverride);
+    public ActiveHook installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride, BooleanSupplier dreamActive) {
+        return new DreamHooks(dreamOverride, dreamActive);
     }
 }

@@ -48,7 +48,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     private VoidEnchantments enchantments;
     private EndermiteFarming endermites;
     private AutoCloseable effectHooks;
-    private AutoCloseable dreamHooks;
+    private EndPlatform.ActiveHook dreamHooks;
     private StateBlockShape shellShape;
     private EndPlatform.ArchaeologyBrushHook archaeology;
     private StateBlockShape archaeologyEggShape;
@@ -214,7 +214,8 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.MAGIC, 20, this.effects::voidBypass);
 
         this.effectHooks = this.platform.installEndEffectHooks(this.effects::voidActive, this.effects::voidDamage);
-        this.dreamHooks = this.platform.installDreamHooks(this.effects::dreamOverride);
+        this.dreamHooks = this.platform.installDreamHooks(this.effects::dreamOverride, this.effects::dreamNeeded);
+        this.effects.onDreamUsersChanged(this.dreamHooks::syncActive);
         this.effects.start();
     }
 

@@ -35,6 +35,7 @@ public final class EndEffects extends LivingEffects {
     private final Set<UUID> voidUsers = ConcurrentHashMap.newKeySet();
     private final Set<UUID> dreamPlayers = ConcurrentHashMap.newKeySet();
     private final TrackedLivingEffect dreamProjection;
+    private volatile Runnable dreamSync;
 
     public EndEffects(KaleidoscopeEndPlugin plugin, EndPlatform platform) {
         super(plugin, plugin.namespace());
@@ -53,8 +54,23 @@ public final class EndEffects extends LivingEffects {
         }
     }
 
+    public void onDreamUsersChanged(Runnable sync) {
+        this.dreamSync = sync;
+        if (sync != null) {
+            sync.run();
+        }
+    }
+
+    private void syncDreamHook() {
+        Runnable sync = this.dreamSync;
+        if (sync != null) {
+            sync.run();
+        }
+    }
+
     @Override
     public void close() {
+        this.dreamSync = null;
         try {
             this.dreamProjection.close();
         } finally {
@@ -106,6 +122,7 @@ public final class EndEffects extends LivingEffects {
         } else {
             this.dreamPlayers.remove(actor.getUniqueId());
         }
+        syncDreamHook();
         if (actor instanceof Player player && Bukkit.isOwnedByCurrentRegion(player)) {
             this.dreamProjection.update(player, has(actor, DREAM));
             if (has(actor, DREAM)) {
@@ -132,6 +149,7 @@ public final class EndEffects extends LivingEffects {
     protected void departed(LivingEntity actor) {
         this.voidUsers.remove(actor.getUniqueId());
         this.dreamPlayers.remove(actor.getUniqueId());
+        syncDreamHook();
         if (actor instanceof Player player) {
             this.dreamProjection.departed(player);
         }

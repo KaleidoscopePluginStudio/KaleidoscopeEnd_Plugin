@@ -23,6 +23,13 @@ import java.util.function.Predicate;
  * Strongly typed boundary between Paper-1.21.1-clean End main code and multi-version NMS/ByteBuddy compat adapters.
  */
 public interface EndPlatform {
+    interface ActiveHook extends AutoCloseable {
+        void syncActive();
+
+        @Override
+        void close();
+    }
+
     interface ArchaeologyBrushHook extends AutoCloseable {
         Object createAdapter(Object blockPos, Function<Object[], Boolean> brushCallback);
 
@@ -80,5 +87,5 @@ public interface EndPlatform {
 
     AutoCloseable installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage);
 
-    AutoCloseable installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride);
+    ActiveHook installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride, BooleanSupplier dreamActive);
 }

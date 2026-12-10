@@ -62,7 +62,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     private final Enchantment echo = enchantment("void_echo");
     private final Map<UUID, Weapon> weapons = new ConcurrentHashMap<>();
     private final Map<EntityDamageEvent, Proc> pending = new ConcurrentHashMap<>();
-    private final ThreadLocal<Boolean> echoing = ThreadLocal.withInitial(() -> false);
+    private final ThreadLocal<Boolean> echoing = new ThreadLocal<>();
     private final Listener equipmentListener;
     private volatile boolean closed;
 
@@ -84,7 +84,22 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     private Weapon snapshot(LivingEntity actor) {
         EntityEquipment equipment = actor.getEquipment();
         ItemStack hand = equipment == null ? null : equipment.getItemInMainHand();
-        int echoes = hand == null ? 0 : hand.getEnchantmentLevel(this.echo);
+        if (hand == null || hand.isEmpty()) {
+            if (!this.weapons.isEmpty()) {
+                this.weapons.remove(actor.getUniqueId());
+            }
+            return null;
+        }
+        int assaultLevel = hand.getEnchantmentLevel(this.assault);
+        int shotLevel = hand.getEnchantmentLevel(this.shot);
+        int echoes = hand.getEnchantmentLevel(this.echo);
+        boolean dragonKnife = Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
+        if (assaultLevel == 0 && shotLevel == 0 && echoes == 0 && !dragonKnife) {
+            if (!this.weapons.isEmpty()) {
+                this.weapons.remove(actor.getUniqueId());
+            }
+            return null;
+        }
         Weapon previous = this.weapons.get(actor.getUniqueId());
         // CraftDamageSourceBuilder reads the attacker's native handle, so build it only on that entity's region.
         DamageSource sonic = echoes == 0
@@ -93,18 +108,14 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
                 ? previous.sonic
                 : DamageSource.builder(DamageType.SONIC_BOOM).withCausingEntity(actor).withDirectEntity(actor).build());
         Weapon value = new Weapon(
-                hand == null ? 0 : hand.getEnchantmentLevel(this.assault),
-                hand == null ? 0 : hand.getEnchantmentLevel(this.shot),
+                assaultLevel,
+                shotLevel,
                 echoes,
-                Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife"),
+                dragonKnife,
                 actor.getWorld().getKey().equals(END_DIMENSION),
                 sonic
         );
-        if (value.assault == 0 && value.shot == 0 && value.echo == 0 && !value.dragonKnife) {
-            this.weapons.remove(actor.getUniqueId());
-        } else {
-            this.weapons.put(actor.getUniqueId(), value);
-        }
+        this.weapons.put(actor.getUniqueId(), value);
         return value;
     }
 
@@ -173,7 +184,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (damage != event.getDamage()) {
             event.setDamage(damage);
         }
-        boolean echoTriggered = held.echo > 0 && !this.echoing.get() && random.nextFloat() < settings.echoChance();
+        boolean echoTriggered = held.echo > 0 && !Boolean.TRUE.equals(this.echoing.get()) && random.nextFloat() < settings.echoChance();
         double extra = echoTriggered ? settings.echoDamage(damage, held.echo) : 0;
         if (echoTriggered || sounds > 0) {
             this.pending.put(event, new Proc(
@@ -293,12 +304,16 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
                     || !hit.add(nearby.getUniqueId())) {
                 continue;
             }
-            boolean previous = this.echoing.get();
-            this.echoing.set(true);
+            boolean previous = Boolean.TRUE.equals(this.echoing.get());
+            this.echoing.set(Boolean.TRUE);
             try {
                 nearby.damage(proc.echo, proc.sonic);
             } finally {
-                this.echoing.set(previous);
+                if (previous) {
+                    this.echoing.set(Boolean.TRUE);
+                } else {
+                    this.echoing.remove();
+                }
             }
         }
     }
