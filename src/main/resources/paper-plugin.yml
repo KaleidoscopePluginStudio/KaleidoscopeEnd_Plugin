@@ -1,7 +1,7 @@
 name: KaleidoscopeEndPlugin
 version: '${version}'
 main: ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin
-bootstrapper: net.kaleidoscope.lib.plugin.SourceEnchantmentsBootstrap
+bootstrapper: ict.minesunshineone.end.bootstrap.EndBootstrap
 api-version: '1.21'
 folia-supported: true
 authors: [MineSunshineOne]
