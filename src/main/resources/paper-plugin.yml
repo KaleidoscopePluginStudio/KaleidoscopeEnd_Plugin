@@ -1,8 +1,8 @@
 name: KaleidoscopeEndPlugin
 version: '${version}'
 main: ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin
-bootstrapper: ict.minesunshineone.addons.bootstrap.SourceEnchantmentsBootstrap
-api-version: '26.3'
+bootstrapper: net.kaleidoscope.lib.plugin.SourceEnchantmentsBootstrap
+api-version: '1.21'
 folia-supported: true
 authors: [MineSunshineOne]
 dependencies:
@@ -11,6 +11,10 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: false
+    KaleidoscopeCookeryPlugin:
+      load: BEFORE
+      required: true
+      join-classpath: true
   server:
     CraftEngine:
       load: BEFORE
@@ -18,7 +22,7 @@ dependencies:
       join-classpath: true
     KaleidoscopeCookeryPlugin:
       load: BEFORE
-      required: false
+      required: true
       join-classpath: true
 permissions:
   kaleidoscope_end.admin:

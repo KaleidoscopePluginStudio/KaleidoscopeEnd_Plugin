@@ -5,9 +5,9 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
-import ict.minesunshineone.addons.util.SourceItems;
-import io.papermc.paper.entity.RemovalReason;
+import ict.minesunshineone.end.EndPlatform;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -49,7 +49,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     private static final GoalKey<Endermite> LOCK = GoalKey.of(Endermite.class, new NamespacedKey("kaleidoscope_end", "breed_movement"));
 
     private final JavaPlugin plugin;
-    private final EndermiteGoals goals = new EndermiteGoals();
+    private final EndPlatform platform;
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private volatile boolean closed;
 
@@ -66,7 +66,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         long ready;
         volatile boolean migrating;
         State partner;
-        ItemStack food = new ItemStack(Material.AMETHYST_SHARD);
+        ItemStack food = ItemStack.of(Material.AMETHYST_SHARD);
 
         State(Endermite mob, Object raw) {
             this.mob = mob;
@@ -95,8 +95,9 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         }
     }
 
-    public EndermiteFarming(JavaPlugin plugin) {
+    public EndermiteFarming(JavaPlugin plugin, EndPlatform platform) {
         this.plugin = plugin;
+        this.platform = platform;
     }
 
     @EventHandler
@@ -128,7 +129,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             state.task.cancel();
             state.task = null;
         }
-        if (mob.getRemovalReason() == RemovalReason.CHANGED_DIMENSION) {
+        if (this.platform.isChangedDimensionRemoval(mob)) {
             state.removedAge = mob.getTicksLived();
             state.partner = null;
             state.migrating = true;
@@ -162,7 +163,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             return null;
         }
         if (state.temptation == null) {
-            state.temptation = this.goals.attach(mob, () -> !this.closed && state.love == 0);
+            state.temptation = this.platform.attachEndermiteTemptGoal(mob, () -> !this.closed && state.love == 0);
             Bukkit.getMobGoals().addGoal(mob, 1, state);
             if (state.love > 0) {
                 start(state);
@@ -193,7 +194,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         Player actor = event.getPlayer();
         EquipmentSlot slot = event.getHand();
         ItemStack before = actor.getInventory().getItem(slot).clone();
-        if (actor.getGameMode() == GameMode.SPECTATOR || !SourceItems.id(before).equals("minecraft:amethyst_shard")) {
+        if (actor.getGameMode() == GameMode.SPECTATOR || !Items.id(before).equals("minecraft:amethyst_shard")) {
             return;
         }
         State state = attach(mob);
@@ -348,7 +349,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (state.mob.isValid()
                 && Bukkit.isOwnedByCurrentRegion(state.mob)
                 && BukkitAdaptor.adapt(state.mob).minecraftEntity() == state.raw) {
-            this.goals.remove(state.mob, state.temptation);
+            this.platform.removeEndermiteTemptGoal(state.mob, state.temptation);
             Bukkit.getMobGoals().removeGoal(state.mob, state);
         }
     }

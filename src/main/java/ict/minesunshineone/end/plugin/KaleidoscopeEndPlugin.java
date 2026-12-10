@@ -1,106 +1,323 @@
 package ict.minesunshineone.end.plugin;
 
-import ict.minesunshineone.kaleidoscope.worldgen.SourceFeatureDecoration;
-import ict.minesunshineone.kaleidoscope.worldgen.SourceFeatureDecoration.Profile;
-
-import ict.minesunshineone.addons.plugin.BinaryAddonPlugin;
+import ict.minesunshineone.end.EndPlatform;
+import ict.minesunshineone.end.block.ArchaeologyAcquisition;
+import ict.minesunshineone.end.block.ArchaeologyBehavior;
+import ict.minesunshineone.end.block.ArchaeologyTreasure;
+import ict.minesunshineone.end.block.ChorusFlowerHarvest;
+import ict.minesunshineone.end.block.DragonEggShellBehavior;
+import ict.minesunshineone.end.block.DragonEggShellListener;
+import ict.minesunshineone.end.block.DreamBerryBehavior;
+import ict.minesunshineone.end.block.EnderMintBehavior;
+import ict.minesunshineone.end.block.EnderMintSickleListener;
 import ict.minesunshineone.end.effect.EndEffects;
-import ict.minesunshineone.end.effect.EndEffectHooks;
-import ict.minesunshineone.end.effect.DreamHooks;
-import java.util.UUID;
-import java.util.function.Predicate;
+import ict.minesunshineone.end.effect.EndFoodProfiles;
+import ict.minesunshineone.end.effect.VoidCombatSettings;
+import ict.minesunshineone.end.entity.EndermiteFarming;
+import ict.minesunshineone.end.item.DragonBreathBucketBehavior;
+import ict.minesunshineone.end.item.DragonDustBehavior;
+import ict.minesunshineone.end.item.VoidEnchantments;
+import net.kaleidoscope.lib.block.GuardedBlockItemBehavior;
+import net.kaleidoscope.lib.block.StateBlockShape;
+import net.kaleidoscope.lib.combat.DamageArmorHooks;
+import net.kaleidoscope.lib.consumption.ConsumptionService;
+import net.kaleidoscope.lib.item.WalkerEnchantments;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.world.SourceFeatureDecoration;
+import net.kaleidoscope.lib.world.SourceFeatureDecoration.Profile;
+import net.kaleidoscope.lib.world.TreasureTargetRegistry;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
+import net.momirealms.craftengine.core.item.Item;
+import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
+import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.NamespacedKey;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.ItemStack;
 
-public final class KaleidoscopeEndPlugin extends BinaryAddonPlugin implements java.util.function.Function<String, Object> {
-    private final java.util.function.BiFunction<org.bukkit.World, Long, java.util.List<net.momirealms.craftengine.core.world.BlockPos>> archaeologyTargets =
-            (world, chunk) -> isEnabled() && this.archaeology != null
-                    ? ict.minesunshineone.end.block.ArchaeologyTreasure.scan(world, chunk) : java.util.List.of();
-    @Override public Object apply(String name) { if("ictEndVoid".equals(name))return ictEndVoid();if("ictEndArchaeologyTargets".equals(name))return isEnabled()?archaeologyTargets:null;if("ictEndVoidDamage".equals(name))return isEnabled()&&effects!=null&&effects.voidNeeded()?voidDamageCallback:null;if("ictWalker".equals(name))return isEnabled()&&walker!=null&&walker.active()?walkerCallback:null;return "ictConchEnchanting".equals(name)?(isEnabled()?conchCallback:null):"ictDragonBreathBucket".equals(name)?(isEnabled()?breathCollect:null):"ictEndDream".equals(name) ? ictEndDream() : nativeCallback(name); }
-    private ict.minesunshineone.addons.item.WalkerEnchantments walker;
-    private java.util.function.BiFunction<Object,Object,Object> walkerCallback;
-    private java.util.function.BiFunction<Object,Object[],Object> conchCallback;
-    private ict.minesunshineone.end.item.ConchMenuHook conchHook;
+import java.util.List;
+import java.util.Set;
+
+public final class KaleidoscopeEndPlugin extends AddonPlugin {
+    private EndPlatform platform;
+    private EndFoodProfiles foodProfiles;
+    private WalkerEnchantments walker;
+    private AutoCloseable conchHook;
     private EndEffects effects;
-    private ict.minesunshineone.end.item.VoidEnchantments enchantments;
-    private ict.minesunshineone.end.entity.EndermiteFarming endermites;
-    private EndEffectHooks hooks;
-    private DreamHooks dreamHooks;
-    private ict.minesunshineone.addons.block.StateBlockShape shellShape;
-    private ict.minesunshineone.end.block.ArchaeologyNative archaeology;
-    private ict.minesunshineone.addons.block.StateBlockShape archaeologyEggShape;
-    private ict.minesunshineone.addons.block.StateBlockShape dreamHeadShape,dreamBodyShape;
-    private ict.minesunshineone.end.item.DragonDustBehavior dragonDust;
-    private ict.minesunshineone.end.item.DragonBreathBucketBehavior breathBucket;
-    private ict.minesunshineone.end.item.DragonBreathBucketHook breathHook;
-    private java.util.function.BiFunction<Object,Object,Object> breathCollect;
-    private java.util.function.BiFunction<Object, Object[], Object> dreamCallback;
-    private Predicate<UUID> voidCallback;
-    private Predicate<Object> voidDamageCallback;
-    @Override public EndEffects effects() { return effects; }
-    public Predicate<UUID> ictEndVoid() { return isEnabled() && effects != null && effects.voidNeeded() ? voidCallback : null; }
-    public java.util.function.BiFunction<Object, Object[], Object> ictEndDream() { return isEnabled() && effects != null && effects.dreamNeeded() ? dreamCallback : null; }
-    public String namespace() { return "kaleidoscope_end"; }
-    public String command() { return "ke"; }
+    private VoidEnchantments enchantments;
+    private EndermiteFarming endermites;
+    private AutoCloseable effectHooks;
+    private AutoCloseable dreamHooks;
+    private StateBlockShape shellShape;
+    private EndPlatform.ArchaeologyBrushHook archaeology;
+    private StateBlockShape archaeologyEggShape;
+    private StateBlockShape dreamHeadShape;
+    private StateBlockShape dreamBodyShape;
+    private DragonDustBehavior dragonDust;
+    private DragonBreathBucketBehavior breathBucket;
+    private AutoCloseable breathHook;
     private SourceFeatureDecoration plantDecoration;
 
-    @Override public void onEnable() {
+    @Override
+    public String namespace() {
+        return "kaleidoscope_end";
+    }
+
+    @Override
+    public String commandName() {
+        return "ke";
+    }
+
+    @Override
+    public EndEffects effects() {
+        return this.effects;
+    }
+
+    public EndPlatform platform() {
+        return this.platform;
+    }
+
+    @Override
+    protected boolean useManagedContentInstaller() {
+        return true;
+    }
+
+    @Override
+    protected boolean registerWorkstationSystem() {
+        return false;
+    }
+
+    @Override
+    protected boolean registerSourceLootSystem() {
+        return true;
+    }
+
+    @Override
+    protected boolean registerNativeItemUses() {
+        return true;
+    }
+
+    @Override
+    protected void additionalStatus(CommandSender sender) {
+        if (this.foodProfiles != null) {
+            Set<String> unresolved = this.foodProfiles.unresolved();
+            if (!unresolved.isEmpty()) {
+                sender.sendMessage("尚无效果提供者：" + String.join(", ", unresolved));
+            }
+        }
+    }
+
+    private void consumed(LivingEntity actor, ItemStack food) {
+        if (this.foodProfiles != null) {
+            this.foodProfiles.apply(actor, food);
+        }
+    }
+
+    private void afterConsumed(LivingEntity actor, ItemStack food) {
+        if (this.foodProfiles != null) {
+            this.foodProfiles.finish(actor, food);
+        }
+    }
+
+    @Override
+    public void onEnable() {
         super.onEnable();
-        plantDecoration = new SourceFeatureDecoration(getClassLoader(), java.util.List.of(
+        this.platform = EndPlatform.load();
+        this.foodProfiles = new EndFoodProfiles(this);
+        registerManagedParser(this.foodProfiles);
+
+        registerConsumption(this::consumed, (actor, food) -> {
+            consumed(actor, food);
+            afterConsumed(actor, food);
+        });
+        ConsumptionService.instance().registerAfter(this, this::afterConsumed);
+
+        this.plantDecoration = new SourceFeatureDecoration(getClassLoader(), List.of(
                 new Profile("kaleidoscope_end:suspicious_end_stone_buried", "UNDERGROUND_ORES", 0),
                 new Profile("kaleidoscope_end:suspicious_end_stone_large", "UNDERGROUND_ORES", 1),
                 new Profile("kaleidoscope_end:suspicious_end_stone_small", "UNDERGROUND_ORES", 2),
                 new Profile("kaleidoscope_end:dream_berry", "UNDERGROUND_DECORATION", 0),
-                new Profile("kaleidoscope_end:ender_mint", "VEGETAL_DECORATION", 0)));
-        getServer().getPluginManager().registerEvents(plantDecoration, this);
-        effects = new EndEffects(this); voidCallback = effects::voidActive;voidDamageCallback=effects::voidDamage;
-        var combat=new ict.minesunshineone.end.effect.VoidCombatSettings();registerParser(combat);
-        enchantments=new ict.minesunshineone.end.item.VoidEnchantments(this,combat);getServer().getPluginManager().registerEvents(enchantments,this);
-        walker=new ict.minesunshineone.addons.item.WalkerEnchantments(this,false);walkerCallback=walker::modify;getServer().getPluginManager().registerEvents(walker,this);
-        var conch=new ict.minesunshineone.end.item.ConchEnchanting();conchCallback=conch::modify;conchHook=new ict.minesunshineone.end.item.ConchMenuHook();
-        endermites=new ict.minesunshineone.end.entity.EndermiteFarming(this);getServer().getPluginManager().registerEvents(endermites,this);
-        getServer().getPluginManager().registerEvents(new ict.minesunshineone.end.block.ChorusFlowerHarvest(),this);
-        if(getServer().getPluginManager().isPluginEnabled("KaleidoscopeCookeryPlugin"))getServer().getPluginManager().registerEvents(new ict.minesunshineone.end.block.EnderMintSickleListener(),this);
-        ict.minesunshineone.end.block.ArchaeologyBehavior.registerEnchantLoot();
-        net.momirealms.craftengine.core.block.behavior.BlockBehaviors.register(net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.block.ArchaeologyBehavior.TYPE),
-                (block,section)->new ict.minesunshineone.end.block.ArchaeologyBehavior(block,section,this));
-        for(String name:java.util.List.of("suspicious_end_stone","suspicious_purpur_block","suspicious_dragon_egg")){
-            var id=net.momirealms.craftengine.core.util.Key.of("kaleidoscope_end:"+name);
-            net.momirealms.craftengine.core.item.behavior.ItemBehaviors.register(id,(pack,path,item,section)->new ict.minesunshineone.addons.item.GuardedBlockItemBehavior(item,id){
-                @Override protected net.momirealms.craftengine.core.block.ImmutableBlockState updateBlockStateProperties(net.momirealms.craftengine.core.block.ImmutableBlockState state,net.momirealms.craftengine.core.item.Item stack){return state;}
+                new Profile("kaleidoscope_end:ender_mint", "VEGETAL_DECORATION", 0)
+        ));
+        getServer().getPluginManager().registerEvents(this.plantDecoration, this);
+
+        this.effects = new EndEffects(this, this.platform);
+        VoidCombatSettings combat = new VoidCombatSettings();
+        registerManagedParser(combat);
+        this.enchantments = new VoidEnchantments(this, combat);
+        getServer().getPluginManager().registerEvents(this.enchantments, this);
+
+        this.walker = new WalkerEnchantments(this, new NamespacedKey("kaleidoscope_end", "void_walker"), WalkerEnchantments.Mode.VOID);
+        getServer().getPluginManager().registerEvents(this.walker, this);
+
+        this.conchHook = this.platform.installConchHook();
+
+        this.endermites = new EndermiteFarming(this, this.platform);
+        getServer().getPluginManager().registerEvents(this.endermites, this);
+
+        getServer().getPluginManager().registerEvents(new ChorusFlowerHarvest(), this);
+        getServer().getPluginManager().registerEvents(new EnderMintSickleListener(), this);
+
+        ArchaeologyBehavior.registerEnchantLoot();
+        BlockBehaviors.register(Key.of(ArchaeologyBehavior.TYPE),
+                (block, section) -> new ArchaeologyBehavior(block, section, this, this.platform));
+        for (String name : List.of("suspicious_end_stone", "suspicious_purpur_block", "suspicious_dragon_egg")) {
+            Key id = Key.of("kaleidoscope_end:" + name);
+            ItemBehaviors.register(id, (pack, path, item, section) -> new GuardedBlockItemBehavior(item, id) {
+                @Override
+                protected ImmutableBlockState updateBlockStateProperties(ImmutableBlockState state, Item stack) {
+                    return state;
+                }
             });
         }
-        archaeologyEggShape=new ict.minesunshineone.addons.block.StateBlockShape("kaleidoscope_end:suspicious_dragon_egg",state->new double[][]{{1,0,1,15,16,15}},true); // shortcut: client collision uses the vanilla egg carrier; revisit when CE has a matching client shape.
-        getServer().getPluginManager().registerEvents(archaeologyEggShape,this);archaeologyEggShape.bind();
-        archaeology=new ict.minesunshineone.end.block.ArchaeologyNative(this);
-        getServer().getPluginManager().registerEvents(new ict.minesunshineone.end.block.ArchaeologyAcquisition(this),this);
-        breathBucket=new ict.minesunshineone.end.item.DragonBreathBucketBehavior();breathCollect=breathBucket::collect;
-        net.momirealms.craftengine.core.item.behavior.ItemBehaviors.register(net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.item.DragonBreathBucketBehavior.ID),(pack,path,id,config)->breathBucket);
-        getServer().getPluginManager().registerEvents(breathBucket,this);breathHook=new ict.minesunshineone.end.item.DragonBreathBucketHook();
-        for(String id:java.util.List.of(ict.minesunshineone.end.block.DreamBerryBehavior.HEAD,ict.minesunshineone.end.block.DreamBerryBehavior.BODY))
-            net.momirealms.craftengine.core.block.behavior.BlockBehaviors.register(net.momirealms.craftengine.core.util.Key.of(id),(block,section)->new ict.minesunshineone.end.block.DreamBerryBehavior(block,id.equals(ict.minesunshineone.end.block.DreamBerryBehavior.HEAD)));
-        net.momirealms.craftengine.core.item.behavior.ItemBehaviors.register(net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.block.DreamBerryBehavior.FRUIT),(pack,path,id,section)->new ict.minesunshineone.addons.item.GuardedBlockItemBehavior(id,net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.block.DreamBerryBehavior.HEAD)));
-        dreamHeadShape=new ict.minesunshineone.addons.block.StateBlockShape(ict.minesunshineone.end.block.DreamBerryBehavior.HEAD,state->new double[][]{{1,0,1,15,16,15}},false);
-        dreamBodyShape=new ict.minesunshineone.addons.block.StateBlockShape(ict.minesunshineone.end.block.DreamBerryBehavior.BODY,state->new double[][]{{1,0,1,15,16,15}},false);
-        getServer().getPluginManager().registerEvents(dreamHeadShape,this);dreamHeadShape.bind();getServer().getPluginManager().registerEvents(dreamBodyShape,this);dreamBodyShape.bind();
-        dragonDust=new ict.minesunshineone.end.item.DragonDustBehavior(this);
-        net.momirealms.craftengine.core.item.behavior.ItemBehaviors.register(net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.item.DragonDustBehavior.ID),(pack,path,id,config)->dragonDust);
-        getServer().getPluginManager().registerEvents(dragonDust,this);
-        net.momirealms.craftengine.core.block.behavior.BlockBehaviors.register(
-                net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.block.EnderMintBehavior.ID),
-                ict.minesunshineone.end.block.EnderMintBehavior::new);
-        net.momirealms.craftengine.core.block.behavior.BlockBehaviors.register(
-                net.momirealms.craftengine.core.util.Key.of(ict.minesunshineone.end.block.DragonEggShellBehavior.ID),
-                (block,config)->new ict.minesunshineone.end.block.DragonEggShellBehavior(block,this));
-        shellShape=new ict.minesunshineone.addons.block.StateBlockShape(ict.minesunshineone.end.block.DragonEggShellBehavior.ID,state->new double[][]{{1,0,1,15,11,15}},true);
-        getServer().getPluginManager().registerEvents(shellShape,this);
-        getServer().getPluginManager().registerEvents(new ict.minesunshineone.end.block.DragonEggShellListener(),this);
-        dreamCallback = effects::dreamOverride;
-        hooks = new EndEffectHooks(); dreamHooks = new DreamHooks(); effects.start();
-    }
-    @Override public void onDisable(){try{if(walker!=null)walker.close();}finally{walkerCallback=null;try{if(conchHook!=null)conchHook.close();}finally{conchCallback=null;try{if(enchantments!=null)enchantments.close();}finally{try{if(endermites!=null)endermites.close();}finally{closeArchaeology();}}}}}
-    private void closeArchaeology() { try{if(archaeology!=null)archaeology.close();}finally{try{if(archaeologyEggShape!=null)archaeologyEggShape.close();}finally{try { if(breathHook!=null)breathHook.close(); } finally { breathCollect=null;if(breathBucket!=null)breathBucket.close();closeDream(); } }} }
-    private void closeDream() { try { if(dreamHeadShape!=null)dreamHeadShape.close(); } finally { try { if(dreamBodyShape!=null)dreamBodyShape.close(); } finally { try { if(shellShape!=null)shellShape.close(); } finally { try { if (dreamHooks != null) dreamHooks.close(); } finally {
-        dreamCallback = null; try { if (hooks != null) hooks.close(); } finally {
-            try { if (plantDecoration != null) plantDecoration.close(); } finally { super.onDisable(); }
+        this.archaeologyEggShape = new StateBlockShape("kaleidoscope_end:suspicious_dragon_egg",
+                state -> new double[][]{{1, 0, 1, 15, 16, 15}}, true);
+        getServer().getPluginManager().registerEvents(this.archaeologyEggShape, this);
+        this.archaeologyEggShape.bind();
+
+        this.archaeology = this.platform.installArchaeologyHook(this);
+        TreasureTargetRegistry.instance().register(this,
+                (world, chunk) -> this.archaeology != null ? ArchaeologyTreasure.scan(world, chunk) : List.of());
+        getServer().getPluginManager().registerEvents(new ArchaeologyAcquisition(this), this);
+
+        this.breathBucket = new DragonBreathBucketBehavior(this.platform);
+        ItemBehaviors.register(Key.of(DragonBreathBucketBehavior.ID), (pack, path, id, config) -> this.breathBucket);
+        getServer().getPluginManager().registerEvents(this.breathBucket, this);
+        this.breathHook = this.platform.installDragonBreathBucketHook(this.breathBucket::collect);
+
+        for (String id : List.of(DreamBerryBehavior.HEAD, DreamBerryBehavior.BODY)) {
+            BlockBehaviors.register(Key.of(id), (block, section) -> new DreamBerryBehavior(block, id.equals(DreamBerryBehavior.HEAD)));
         }
-    } } } } }
+        ItemBehaviors.register(Key.of(DreamBerryBehavior.FRUIT),
+                (pack, path, id, section) -> new GuardedBlockItemBehavior(id, Key.of(DreamBerryBehavior.HEAD)));
+        this.dreamHeadShape = new StateBlockShape(DreamBerryBehavior.HEAD, state -> new double[][]{{1, 0, 1, 15, 16, 15}}, false);
+        this.dreamBodyShape = new StateBlockShape(DreamBerryBehavior.BODY, state -> new double[][]{{1, 0, 1, 15, 16, 15}}, false);
+        getServer().getPluginManager().registerEvents(this.dreamHeadShape, this);
+        this.dreamHeadShape.bind();
+        getServer().getPluginManager().registerEvents(this.dreamBodyShape, this);
+        this.dreamBodyShape.bind();
+
+        this.dragonDust = new DragonDustBehavior(this, this.platform);
+        ItemBehaviors.register(Key.of(DragonDustBehavior.ID), (pack, path, id, config) -> this.dragonDust);
+        getServer().getPluginManager().registerEvents(this.dragonDust, this);
+
+        BlockBehaviors.register(Key.of(EnderMintBehavior.ID), EnderMintBehavior::new);
+        BlockBehaviors.register(Key.of(DragonEggShellBehavior.ID),
+                (block, config) -> new DragonEggShellBehavior(block, this, this.platform));
+        this.shellShape = new StateBlockShape(DragonEggShellBehavior.ID, state -> new double[][]{{1, 0, 1, 15, 11, 15}}, true);
+        getServer().getPluginManager().registerEvents(this.shellShape, this);
+        getServer().getPluginManager().registerEvents(new DragonEggShellListener(), this);
+
+        // Register Void armor/magic bypass at priority 20 (after Nether Crimson armor priority 10).
+        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 20, this.effects::voidBypass);
+        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.MAGIC, 20, this.effects::voidBypass);
+
+        this.effectHooks = this.platform.installEndEffectHooks(this.effects::voidActive, this.effects::voidDamage);
+        this.dreamHooks = this.platform.installDreamHooks(this.effects::dreamOverride);
+        this.effects.start();
+    }
+
+    @Override
+    public void onDisable() {
+        try {
+            if (this.walker != null) {
+                this.walker.close();
+            }
+        } finally {
+            try {
+                closeQuietly(this.conchHook);
+            } finally {
+                try {
+                    if (this.enchantments != null) {
+                        this.enchantments.close();
+                    }
+                } finally {
+                    try {
+                        if (this.endermites != null) {
+                            this.endermites.close();
+                        }
+                    } finally {
+                        closeArchaeology();
+                    }
+                }
+            }
+        }
+    }
+
+    private void closeArchaeology() {
+        try {
+            if (this.archaeology != null) {
+                this.archaeology.close();
+            }
+        } finally {
+            try {
+                if (this.archaeologyEggShape != null) {
+                    this.archaeologyEggShape.close();
+                }
+            } finally {
+                try {
+                    closeQuietly(this.breathHook);
+                } finally {
+                    if (this.breathBucket != null) {
+                        this.breathBucket.close();
+                    }
+                    closeDream();
+                }
+            }
+        }
+    }
+
+    private void closeDream() {
+        try {
+            if (this.dreamHeadShape != null) {
+                this.dreamHeadShape.close();
+            }
+        } finally {
+            try {
+                if (this.dreamBodyShape != null) {
+                    this.dreamBodyShape.close();
+                }
+            } finally {
+                try {
+                    if (this.shellShape != null) {
+                        this.shellShape.close();
+                    }
+                } finally {
+                    try {
+                        closeQuietly(this.dreamHooks);
+                    } finally {
+                        try {
+                            closeQuietly(this.effectHooks);
+                        } finally {
+                            try {
+                                if (this.effects != null) {
+                                    this.effects.close();
+                                }
+                            } finally {
+                                try {
+                                    if (this.plantDecoration != null) {
+                                        this.plantDecoration.close();
+                                    }
+                                } finally {
+                                    super.onDisable();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void closeQuietly(AutoCloseable closeable) {
+        if (closeable == null) {
+            return;
+        }
+        try {
+            closeable.close();
+        } catch (Exception error) {
+            throw new IllegalStateException("Failed to close native hook", error);
+        }
+    }
 }

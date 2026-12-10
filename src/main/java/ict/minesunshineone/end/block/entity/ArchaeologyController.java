@@ -1,10 +1,8 @@
 package ict.minesunshineone.end.block.entity;
 
-import ict.minesunshineone.addons.block.entity.render.ItemDisplaySlots;
+import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.ArchaeologyBehavior;
-import ict.minesunshineone.end.block.ArchaeologyDrops;
-import ict.minesunshineone.end.block.ArchaeologyNative;
-import net.minecraft.world.level.Level;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -15,6 +13,7 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
+import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.context.ContextHolder;
@@ -69,7 +68,8 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     public Location location() {
-        return new Location((org.bukkit.World) this.blockEntity.world.world().platformWorld(), this.blockEntity.pos.x(), this.blockEntity.pos.y(), this.blockEntity.pos.z());
+        return new Location((org.bukkit.World) this.blockEntity.world.world().platformWorld(),
+                this.blockEntity.pos.x(), this.blockEntity.pos.y(), this.blockEntity.pos.z());
     }
 
     private Object level() {
@@ -77,7 +77,7 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     private long time() {
-        return ((Level) level()).getGameTime();
+        return this.behavior.platform.levelGameTime(level());
     }
 
     public int brushes() {
@@ -122,22 +122,51 @@ public final class ArchaeologyController extends BlockEntityController {
         );
     }
 
-    public Object adapter(ArchaeologyNative nativeHook) {
+    public Object adapter(EndPlatform.ArchaeologyBrushHook nativeHook) {
         if (!valid()) {
             return null;
         }
         if (this.adapter == null) {
-            this.adapter = nativeHook.adapter(LocationUtils.toBlockPos(this.blockEntity.pos), this::nativeBrush);
+            this.adapter = nativeHook.createAdapter(LocationUtils.toBlockPos(this.blockEntity.pos), this::nativeBrush);
         }
         return this.adapter;
     }
 
     private Boolean nativeBrush(Object[] args) {
-        Entity entity = EntityProxy.INSTANCE.getBukkitEntity(args[2]);
-        if (!(entity instanceof org.bukkit.entity.Player actor)) {
-            return false;
+        // 1.21.2-26.3: brush(long, ServerLevel, LivingEntity/Player, Direction, ItemStack)
+        if (args.length >= 5) {
+            Entity entity = EntityProxy.INSTANCE.getBukkitEntity(args[2]);
+            if (!(entity instanceof org.bukkit.entity.Player actor)) {
+                return false;
+            }
+            return brush((Long) args[0], actor, Direction.values()[((Enum<?>) args[3]).ordinal()], ItemStackUtils.asCraftMirror(args[4]));
         }
-        return brush((Long) args[0], actor, Direction.values()[((Enum<?>) args[3]).ordinal()], ItemStackUtils.asCraftMirror(args[4]));
+        // 1.21.1: brush(long, Player, Direction)
+        if (args.length == 3) {
+            Entity entity = EntityProxy.INSTANCE.getBukkitEntity(args[1]);
+            if (!(entity instanceof org.bukkit.entity.Player actor)) {
+                return false;
+            }
+            ItemStack tool = resolveActiveBrush(actor);
+            if (tool == null) {
+                return false;
+            }
+            return brush((Long) args[0], actor, Direction.values()[((Enum<?>) args[2]).ordinal()], tool);
+        }
+        return false;
+    }
+
+    private static ItemStack resolveActiveBrush(org.bukkit.entity.Player actor) {
+        ItemStack active = actor.getActiveItem();
+        if (active != null && active.getType() == Material.BRUSH) {
+            return active;
+        }
+        ItemStack main = actor.getInventory().getItemInMainHand();
+        if (main.getType() == Material.BRUSH) {
+            return main;
+        }
+        ItemStack off = actor.getInventory().getItemInOffHand();
+        return off.getType() == Material.BRUSH ? off : null;
     }
 
     private boolean isActorUnchanged(org.bukkit.entity.Player actor, Location before) {
@@ -242,7 +271,7 @@ public final class ArchaeologyController extends BlockEntityController {
             BlockState previous = at.getBlock().getState();
             at.getBlock().setBlockData(proposed, true);
             if (!this.loot.isEmpty()) {
-                ArchaeologyDrops.drop(at, previous, actor, this.face, this.loot);
+                this.behavior.platform.dropArchaeologyLoot(at, previous, actor, this.face, this.loot);
             }
             at.getWorld().playSound(at, Sound.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, SoundCategory.BLOCKS, 1, 1);
             return true;
@@ -280,7 +309,7 @@ public final class ArchaeologyController extends BlockEntityController {
 
     private void sync() {
         ImmutableBlockState state = this.blockEntity.blockState;
-        net.momirealms.craftengine.core.block.property.Property<Integer> property = state.getProperty("dusted");
+        Property<Integer> property = state.getProperty("dusted");
         int dust = stage(this.brushes);
         if (state.get(property) == dust) {
             return;
@@ -415,7 +444,8 @@ public final class ArchaeologyController extends BlockEntityController {
         if (ArchaeologyBehavior.from(state) == null) {
             return null;
         }
-        BlockEntity entity = BukkitAdaptor.adapt(at.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()), true);
+        BlockEntity entity = BukkitAdaptor.adapt(at.getWorld()).storageWorld()
+                .getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()), true);
         return entity == null ? null : entity.controller.get(ArchaeologyController.class, 0);
     }
 }
