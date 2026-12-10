@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.entity.EndermanAttackPlayerEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
+import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.combat.RangedActors;
 import net.kaleidoscope.lib.effect.EffectCategory;
 import net.kaleidoscope.lib.effect.LivingEffects;
@@ -36,6 +37,7 @@ public final class EndEffects extends LivingEffects {
     private final Set<UUID> dreamPlayers = ConcurrentHashMap.newKeySet();
     private final TrackedLivingEffect dreamProjection;
     private volatile Runnable dreamSync;
+    private volatile Runnable voidSync;
 
     public EndEffects(KaleidoscopeEndPlugin plugin, EndPlatform platform) {
         super(plugin, plugin.namespace());
@@ -68,9 +70,25 @@ public final class EndEffects extends LivingEffects {
         }
     }
 
+    public void onVoidUsersChanged(Runnable sync) {
+        this.voidSync = sync;
+        syncVoidHook();
+    }
+
+    private void syncVoidHook() {
+        boolean active = !this.voidUsers.isEmpty();
+        DamageArmorHooks.instance().setActive(this.plugin, DamageArmorHooks.Stage.ARMOR, active);
+        DamageArmorHooks.instance().setActive(this.plugin, DamageArmorHooks.Stage.MAGIC, active);
+        Runnable sync = this.voidSync;
+        if (sync != null) {
+            sync.run();
+        }
+    }
+
     @Override
     public void close() {
         this.dreamSync = null;
+        this.voidSync = null;
         try {
             this.dreamProjection.close();
         } finally {
@@ -117,6 +135,7 @@ public final class EndEffects extends LivingEffects {
         } else {
             this.voidUsers.remove(actor.getUniqueId());
         }
+        syncVoidHook();
         if (actor instanceof Player && has(actor, DREAM)) {
             this.dreamPlayers.add(actor.getUniqueId());
         } else {
@@ -148,6 +167,7 @@ public final class EndEffects extends LivingEffects {
     @Override
     protected void departed(LivingEntity actor) {
         this.voidUsers.remove(actor.getUniqueId());
+        syncVoidHook();
         this.dreamPlayers.remove(actor.getUniqueId());
         syncDreamHook();
         if (actor instanceof Player player) {

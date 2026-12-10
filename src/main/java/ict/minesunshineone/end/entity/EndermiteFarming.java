@@ -129,6 +129,9 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             state.task.cancel();
             state.task = null;
         }
+        if (state.love > 0 && Bukkit.isOwnedByCurrentRegion(mob)) {
+            state.save();
+        }
         if (this.platform.isChangedDimensionRemoval(mob)) {
             state.removedAge = mob.getTicksLived();
             state.partner = null;
@@ -298,7 +301,9 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (state.love % 10 == 0) {
             hearts(state.mob, 1);
         }
-        state.save();
+        if (state.love % 20 == 0 || state.love == 0) {
+            state.save();
+        }
         if (state.love == 0) {
             state.task.cancel();
             state.task = null;
@@ -361,6 +366,9 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         for (State state : this.states.values()) {
             if (state.task != null) {
                 state.task.cancel();
+            }
+            if (state.love > 0 && state.mob.isValid() && Bukkit.isOwnedByCurrentRegion(state.mob)) {
+                state.save();
             }
             if (Bukkit.isStopping()) {
                 continue;

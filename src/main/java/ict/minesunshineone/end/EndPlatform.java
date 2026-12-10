@@ -85,7 +85,7 @@ public interface EndPlatform {
 
     AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback);
 
-    AutoCloseable installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage);
+    ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier voidNeeded);
 
     ActiveHook installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride, BooleanSupplier dreamActive);
 }

@@ -16,6 +16,10 @@ import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescr
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,15 +33,19 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 
 /**
  * Multi-version (1.21.1 LivingEntity.travel / >=1.21.2 shouldTravelInFluid+travelInFluid) Dream movement hooks.
- * Non-player entities short-circuit immediately via instanceof Player, and KEY_DREAM is bound only while at least
- * one player holds the Dream effect so idle ticks allocate zero arrays.
+ * Fast-paths on activeMask (~0.5ns when 0 Dream players) and instanceof Player so idle ticks allocate zero arrays.
  */
 final class DreamHooks implements EndPlatform.ActiveHook {
     public static final String KEY_DREAM = "kaleidoscope_end:dream";
 
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
     private final ClassLoader serverLoader;
     private final Instrumentation instrumentation;
     private final ResettableClassFileTransformer transformer;
+    private final int slot;
     private final BiFunction<Object, Object[], Object> callback;
     private final BooleanSupplier activeCheck;
     private final Object bindingLock = new Object();
@@ -68,12 +76,12 @@ final class DreamHooks implements EndPlatform.ActiveHook {
         this.serverLoader = LivingEntity.class.getClassLoader();
         this.callback = callback;
         this.activeCheck = activeCheck;
-        // Inject NativeHookRegistry into serverLoader before weaving advice, but leave KEY_DREAM unbound while idle.
-        NativeHookInstaller.ensureRegistryInjected(this.serverLoader);
+        this.slot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_DREAM);
 
         this.instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Set<String> applied = ConcurrentHashMap.newKeySet();
+        int boundSlot = this.slot;
         this.transformer = new AgentBuilder.Default()
                 .disableClassFormatChanges()
                 .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
@@ -91,19 +99,25 @@ final class DreamHooks implements EndPlatform.ActiveHook {
                 .type(namedOneOf(targets.toArray(String[]::new)))
                 .transform((builder, type, loader, module, domain) -> {
                     if (type.getName().endsWith(".Player")) {
-                        return builder.visit(Advice.to(TravelAdvice.class).on(named("travel").and(takesArguments(1))));
+                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                .to(TravelAdvice.class).on(named("travel").and(takesArguments(1))));
                     }
                     if (type.getName().endsWith(".LivingEntity")) {
                         if (splitFluidTravel) {
                             return builder
-                                    .visit(Advice.to(BooleanAdvice.class).on(named("shouldTravelInFluid").and(takesArguments(1))))
-                                    .visit(Advice.to(HandledAdvice.class).on(named("travelInFluid").and(takesArguments(1))));
+                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                            .to(BooleanAdvice.class).on(named("shouldTravelInFluid").and(takesArguments(1))))
+                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                            .to(HandledAdvice.class).on(named("travelInFluid").and(takesArguments(1))));
                         }
-                        return builder.visit(Advice.to(LegacyFluidTravelAdvice.class).on(named("travel").and(takesArguments(1))));
+                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                .to(LegacyFluidTravelAdvice.class).on(named("travel").and(takesArguments(1))));
                     }
                     return builder
-                            .visit(Advice.to(BooleanAdvice.class).on(namedOneOf("isVisuallyCrawling", "canSpawnSprintParticle").and(takesArguments(0))))
-                            .visit(Advice.to(HandledAdvice.class).on(named("updateSwimming").and(takesArguments(0))));
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                    .to(BooleanAdvice.class).on(namedOneOf("isVisuallyCrawling", "canSpawnSprintParticle").and(takesArguments(0))))
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot)
+                                    .to(HandledAdvice.class).on(named("updateSwimming").and(takesArguments(0))));
                 })
                 .installOn(this.instrumentation);
         if (failure.get() != null || !applied.containsAll(targets)) {
@@ -124,9 +138,9 @@ final class DreamHooks implements EndPlatform.ActiveHook {
                 return;
             }
             if (want) {
-                NativeHookInstaller.bind(this.serverLoader, KEY_DREAM, this.callback);
+                NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.callback);
             } else {
-                NativeHookInstaller.unbind(this.serverLoader, KEY_DREAM, this.callback);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.callback);
             }
             this.bound = want;
         }
@@ -137,7 +151,7 @@ final class DreamHooks implements EndPlatform.ActiveHook {
         synchronized (this.bindingLock) {
             this.closed = true;
             if (this.bound) {
-                NativeHookInstaller.unbind(this.serverLoader, KEY_DREAM, this.callback);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.callback);
                 this.bound = false;
             }
         }
@@ -149,12 +163,12 @@ final class DreamHooks implements EndPlatform.ActiveHook {
     public static final class BooleanAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.This Object actor, @Advice.Origin("#m") String method,
+        public static Boolean enter(@Advice.This Object actor, @HookSlot int slot, @Advice.Origin("#m") String method,
                                     @Advice.Argument(value = 0, optional = true) Object input) {
-            if (!(actor instanceof net.minecraft.world.entity.player.Player)) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || !(actor instanceof net.minecraft.world.entity.player.Player)) {
                 return null;
             }
-            Object callback = NativeHookRegistry.get(KEY_DREAM);
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiFunction function ? (Boolean) function.apply(actor, new Object[]{method, input}) : null;
         }
 
@@ -169,12 +183,12 @@ final class DreamHooks implements EndPlatform.ActiveHook {
     public static final class HandledAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object actor, @Advice.Origin("#m") String method,
+        public static boolean enter(@Advice.This Object actor, @HookSlot int slot, @Advice.Origin("#m") String method,
                                     @Advice.Argument(value = 0, optional = true) Object input) {
-            if (!(actor instanceof net.minecraft.world.entity.player.Player)) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || !(actor instanceof net.minecraft.world.entity.player.Player)) {
                 return false;
             }
-            Object callback = NativeHookRegistry.get(KEY_DREAM);
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiFunction function && Boolean.TRUE.equals(function.apply(actor, new Object[]{method, input}));
         }
     }
@@ -182,11 +196,11 @@ final class DreamHooks implements EndPlatform.ActiveHook {
     public static final class LegacyFluidTravelAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object actor, @Advice.Argument(0) Object travelVector) {
-            if (!(actor instanceof net.minecraft.world.entity.player.Player)) {
+        public static boolean enter(@Advice.This Object actor, @HookSlot int slot, @Advice.Argument(0) Object travelVector) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || !(actor instanceof net.minecraft.world.entity.player.Player)) {
                 return false;
             }
-            Object callback = NativeHookRegistry.get(KEY_DREAM);
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiFunction function
                     && Boolean.TRUE.equals(function.apply(actor, new Object[]{"legacyTravel", travelVector}));
         }
@@ -195,11 +209,11 @@ final class DreamHooks implements EndPlatform.ActiveHook {
     public static final class TravelAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object actor) {
-            if (!(actor instanceof net.minecraft.world.entity.player.Player)) {
+        public static void enter(@Advice.This Object actor, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || !(actor instanceof net.minecraft.world.entity.player.Player)) {
                 return;
             }
-            Object callback = NativeHookRegistry.get(KEY_DREAM);
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (callback instanceof BiFunction function) {
                 function.apply(actor, new Object[]{"travel"});
             }

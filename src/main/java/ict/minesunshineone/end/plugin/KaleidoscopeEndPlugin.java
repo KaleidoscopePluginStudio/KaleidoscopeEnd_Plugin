@@ -47,7 +47,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     private EndEffects effects;
     private VoidEnchantments enchantments;
     private EndermiteFarming endermites;
-    private AutoCloseable effectHooks;
+    private EndPlatform.ActiveHook effectHooks;
     private EndPlatform.ActiveHook dreamHooks;
     private StateBlockShape shellShape;
     private EndPlatform.ArchaeologyBrushHook archaeology;
@@ -212,8 +212,11 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         // Register Void armor/magic bypass at priority 20 (after Nether Crimson armor priority 10).
         DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 20, this.effects::voidBypass);
         DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.MAGIC, 20, this.effects::voidBypass);
+        DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.ARMOR, false);
+        DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.MAGIC, false);
 
-        this.effectHooks = this.platform.installEndEffectHooks(this.effects::voidActive, this.effects::voidDamage);
+        this.effectHooks = this.platform.installEndEffectHooks(this.effects::voidActive, this.effects::voidDamage, this.effects::voidNeeded);
+        this.effects.onVoidUsersChanged(this.effectHooks::syncActive);
         this.dreamHooks = this.platform.installDreamHooks(this.effects::dreamOverride, this.effects::dreamNeeded);
         this.effects.onDreamUsersChanged(this.dreamHooks::syncActive);
         this.effects.start();

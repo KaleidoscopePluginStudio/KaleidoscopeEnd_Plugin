@@ -58,6 +58,7 @@ public final class EndPlatformImpl implements EndPlatform {
     private static final MethodHandle GET_KEY_COOLDOWN = resolveOptional(Player.class, "getCooldown", Key.class);
     private static final MethodHandle SET_KEY_COOLDOWN = resolveOptional(Player.class, "setCooldown", Key.class, int.class);
     private static final MethodHandle GET_REMOVAL_REASON = resolveOptional(Entity.class, "getRemovalReason");
+    private static final Attribute TEMPT_RANGE = resolveTemptRange();
     private static final FoliaCaptureAccess FOLIA_CAPTURE = resolveFoliaCapture();
 
     private record FoliaCaptureAccess(MethodHandle currentWorldData, MethodHandle captureBlockStates,
@@ -79,6 +80,14 @@ public final class EndPlatformImpl implements EndPlatform {
         } catch (ReflectiveOperationException absentOnOlderPaper) {
             return null;
         }
+    }
+
+    private static Attribute resolveTemptRange() {
+        Attribute range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("tempt_range"));
+        if (range == null) {
+            range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.tempt_range"));
+        }
+        return range;
     }
 
     private static FoliaCaptureAccess resolveFoliaCapture() {
@@ -220,10 +229,7 @@ public final class EndPlatformImpl implements EndPlatform {
 
     @Override
     public Object attachEndermiteTemptGoal(Endermite mob, BooleanSupplier enabled) {
-        Attribute range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("tempt_range"));
-        if (range == null) {
-            range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.tempt_range"));
-        }
+        Attribute range = TEMPT_RANGE;
         if (range == null) {
             throw new IllegalStateException("Missing native temptation range attribute");
         }
@@ -280,8 +286,8 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public AutoCloseable installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage) {
-        return new EndEffectHooks(voidActive, voidDamage);
+    public ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier voidNeeded) {
+        return new EndEffectHooks(voidActive, voidDamage, voidNeeded);
     }
 
     @Override

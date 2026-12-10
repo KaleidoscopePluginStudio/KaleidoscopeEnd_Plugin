@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.compat;
 
+import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.server.level.ServerLevel;
@@ -19,18 +20,19 @@ import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassVisitor;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.MethodVisitor;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.Opcodes;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.LivingEntity;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -39,22 +41,32 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
 /**
- * Multi-version (1.21.1-26.3) native hooks for End Void effect:
+ * Multi-version (1.21.1-26.3) native hooks for End Void effect via NativeHookRegistry dynamic slots & activeMask:
  * - setHealth / die / hurt (1.21.1) or hurtServer (>=1.21.2)
  * - resistance lambda stage (matches MobEffects.RESISTANCE or 1.21.1-1.21.4 DAMAGE_RESISTANCE)
- * Armor and magic reduction bypass are delegated to DamageArmorHooks in kaleidoscope-lib.
+ * When 0 entities hold Void Erosion, both slots are unbound and activeMask bits are cleared (~0.5ns idle fast path).
  */
-final class EndEffectHooks implements AutoCloseable {
+final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final String KEY_VOID = "kaleidoscope_end:void";
     public static final String KEY_VOID_DAMAGE = "kaleidoscope_end:void_damage";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
 
     private final ClassLoader serverLoader;
     private final Instrumentation instrumentation;
     private final ResettableClassFileTransformer transformer;
+    private final int voidSlot;
+    private final int voidDamageSlot;
     private final Predicate<UUID> voidActive;
     private final Predicate<Object> voidDamage;
+    private final BooleanSupplier activeCheck;
+    private final Object bindingLock = new Object();
+    private boolean bound;
+    private boolean closed;
 
-    EndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage) {
+    EndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier activeCheck) {
         boolean useHurtServer = VersionHelper.isOrAbove1_21_2;
         String resistance;
         Class<net.minecraft.world.entity.LivingEntity> living = net.minecraft.world.entity.LivingEntity.class;
@@ -74,13 +86,16 @@ final class EndEffectHooks implements AutoCloseable {
         this.serverLoader = living.getClassLoader();
         this.voidActive = voidActive;
         this.voidDamage = voidDamage;
-        NativeHookInstaller.bind(this.serverLoader, KEY_VOID, voidActive);
-        NativeHookInstaller.bind(this.serverLoader, KEY_VOID_DAMAGE, voidDamage);
+        this.activeCheck = activeCheck;
+        this.voidSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID);
+        this.voidDamageSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID_DAMAGE);
 
         this.instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Set<String> applied = ConcurrentHashMap.newKeySet();
         String resistanceName = resistance;
+        int boundVoidSlot = this.voidSlot;
+        int boundDamageSlot = this.voidDamageSlot;
         this.transformer = new AgentBuilder.Default(new ByteBuddy().ignore(none()))
                 .disableClassFormatChanges()
                 .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
@@ -97,16 +112,21 @@ final class EndEffectHooks implements AutoCloseable {
                 })
                 .type(namedOneOf("net.minecraft.world.entity.LivingEntity", "net.minecraft.server.level.ServerPlayer"))
                 .transform((builder, type, loader, module, domain) -> {
-                    builder = builder.visit(Advice.to(DeathAdvice.class).on(named("die").and(takesArguments(1))));
+                    builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
+                            .to(DeathAdvice.class).on(named("die").and(takesArguments(1))));
                     if (type.getName().endsWith(".LivingEntity")) {
-                        builder = builder.visit(Advice.to(HealthAdvice.class).on(named("setHealth").and(takesArguments(float.class))));
+                        builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
+                                .to(HealthAdvice.class).on(named("setHealth").and(takesArguments(float.class))));
                         if (useHurtServer) {
-                            builder = builder.visit(Advice.to(IncomingServerAdvice.class).on(named("hurtServer").and(takesArguments(3))));
+                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
+                                    .to(IncomingServerAdvice.class).on(named("hurtServer").and(takesArguments(3))));
                         } else {
-                            builder = builder.visit(Advice.to(IncomingLegacyAdvice.class).on(named("hurt").and(takesArguments(2))));
+                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
+                                    .to(IncomingLegacyAdvice.class).on(named("hurt").and(takesArguments(2))));
                         }
                         if (resistanceName != null) {
-                            builder = builder.visit(Advice.to(ResistanceAdvice.class).on(named(resistanceName)));
+                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundDamageSlot)
+                                    .to(ResistanceAdvice.class).on(named(resistanceName)));
                         }
                     }
                     return builder;
@@ -114,10 +134,9 @@ final class EndEffectHooks implements AutoCloseable {
                 .installOn(this.instrumentation);
         if (failure.get() != null || applied.size() != 2) {
             this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            NativeHookInstaller.unbind(this.serverLoader, KEY_VOID, voidActive);
-            NativeHookInstaller.unbind(this.serverLoader, KEY_VOID_DAMAGE, voidDamage);
             throw new IllegalStateException("Native End effects were not fully installed: " + applied, failure.get());
         }
+        syncActive();
     }
 
     /** CraftBukkit moved resistance out of getDamageAfterMagicAbsorb; discover its lambda by content, not ordinal. */
@@ -149,9 +168,36 @@ final class EndEffectHooks implements AutoCloseable {
     }
 
     @Override
+    public void syncActive() {
+        synchronized (this.bindingLock) {
+            if (this.closed) {
+                return;
+            }
+            boolean want = this.activeCheck.getAsBoolean();
+            if (want == this.bound) {
+                return;
+            }
+            if (want) {
+                NativeHookInstaller.bindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.bindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+            } else {
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+            }
+            this.bound = want;
+        }
+    }
+
+    @Override
     public void close() {
-        NativeHookInstaller.unbind(this.serverLoader, KEY_VOID, this.voidActive);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_VOID_DAMAGE, this.voidDamage);
+        synchronized (this.bindingLock) {
+            this.closed = true;
+            if (this.bound) {
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+                this.bound = false;
+            }
+        }
         if (!this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
             throw new IllegalStateException("Native End effect reset rejected");
         }
@@ -160,8 +206,12 @@ final class EndEffectHooks implements AutoCloseable {
     public static final class HealthAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @Advice.Argument(value = 0, readOnly = false) float health) {
-            Object callback = NativeHookRegistry.get(KEY_VOID);
+        public static void enter(@Advice.This Object target, @HookSlot int slot,
+                                 @Advice.Argument(value = 0, readOnly = false) float health) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof Predicate check)) {
                 return;
             }
@@ -175,8 +225,12 @@ final class EndEffectHooks implements AutoCloseable {
     public static final class IncomingServerAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @Advice.Argument(value = 2, readOnly = false) float damage) {
-            Object callback = NativeHookRegistry.get(KEY_VOID);
+        public static void enter(@Advice.This Object target, @HookSlot int slot,
+                                 @Advice.Argument(value = 2, readOnly = false) float damage) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof Predicate check)) {
                 return;
             }
@@ -189,8 +243,12 @@ final class EndEffectHooks implements AutoCloseable {
     public static final class IncomingLegacyAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @Advice.Argument(value = 1, readOnly = false) float damage) {
-            Object callback = NativeHookRegistry.get(KEY_VOID);
+        public static void enter(@Advice.This Object target, @HookSlot int slot,
+                                 @Advice.Argument(value = 1, readOnly = false) float damage) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof Predicate check)) {
                 return;
             }
@@ -203,20 +261,18 @@ final class EndEffectHooks implements AutoCloseable {
     public static final class DeathAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object target) {
-            Object callback = NativeHookRegistry.get(KEY_VOID);
+        public static boolean enter(@Advice.This Object target, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof Predicate check)) {
                 return false;
             }
-            Entity nativeEntity = (Entity) target;
-            if (check.test(nativeEntity.getUUID())) {
-                LivingEntity living = (LivingEntity) nativeEntity.getBukkitEntity();
-                Attribute maxHealthAttr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("max_health"));
-                if (maxHealthAttr == null) {
-                    maxHealthAttr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.max_health"));
-                }
-                AttributeInstance instance = maxHealthAttr == null ? null : living.getAttribute(maxHealthAttr);
-                double cap = instance == null ? 1d : Math.min(1d, instance.getValue());
+            net.minecraft.world.entity.LivingEntity nativeLiving = (net.minecraft.world.entity.LivingEntity) target;
+            if (check.test(nativeLiving.getUUID())) {
+                LivingEntity living = (LivingEntity) nativeLiving.getBukkitEntity();
+                double cap = Math.max(0d, Math.min(1d, nativeLiving.getMaxHealth()));
                 living.setHealth(cap);
                 return true;
             }
@@ -227,8 +283,11 @@ final class EndEffectHooks implements AutoCloseable {
     public static final class ResistanceAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.Argument(0) Object source) {
-            Object callback = NativeHookRegistry.get(KEY_VOID_DAMAGE);
+        public static boolean enter(@Advice.Argument(0) Object source, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof Predicate check && check.test(source);
         }
 
