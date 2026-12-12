@@ -10,6 +10,7 @@
   "item.kaleidoscope_end.dragon_tooth": "Dragon Tooth",
   "item.kaleidoscope_end.dragon_tooth.description": "Obtained by defeating the Ender Dragon",
   "block.kaleidoscope_end.dragon_egg_shell": "Dragon Egg Shell",
+  "tooltip.kaleidoscope_end.dragon_egg_shell": "Placeable",
   "item.kaleidoscope_end.endermite_egg": "Endermite Egg",
   "item.kaleidoscope_end.ender_dragon_smithing_template": "Smithing Template",
   "item.kaleidoscope_end.ender_mint": "Ender Mint",
@@ -174,6 +175,9 @@
   "config.kaleidoscope_end.void_echo.radius.comment": "Radius of the area damage dealt by Void Echo (in blocks)",
   "enchantment.kaleidoscope_end.void_shot": "Void Shot",
   "enchantment.kaleidoscope_end.void_shot.desc": "Based on enchantment level, has a chance to deal multiplied projectile damage",
+  "tooltip.kaleidoscope_end.kitchen_knife": "Used to kill pigs/piglins/hoglins to get oil.",
+  "tooltip.kaleidoscope_end.placeable": "Placeable",
+  "tooltip.kaleidoscope_end.placeable_sneak": "[Sneak + Right-click] Place",
   "category.kaleidoscope_end.foods": "Food and Tea",
   "category.kaleidoscope_end.others": "Other Items",
   "category.kaleidoscope_end.dolls": "Dolls"
