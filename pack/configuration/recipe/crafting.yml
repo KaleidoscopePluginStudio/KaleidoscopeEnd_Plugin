@@ -98,7 +98,9 @@ recipes:
     type: smithing_transform
     template_type: kaleidoscope_end:ender_dragon_smithing_template
     base: kaleidoscopecookery:netherite_kitchen_knife
-    addition: kaleidoscope_end:dragon_dust
+    addition:
+      - kaleidoscope_end:dragon_dust
+      - kaleidoscope_end:dragon_tooth
     result:
       id: kaleidoscope_end:dragon_tooth_knife
       count: 1

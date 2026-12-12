@@ -6,21 +6,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
 import net.momirealms.craftengine.core.util.VersionHelper;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.minecraft.world.InteractionResultProxy;
 
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -38,8 +30,7 @@ final class DragonBreathBucketHook implements AutoCloseable {
     private record LegacyResultHolder(MethodHandle fail, MethodHandle sidedSuccess) { }
 
     private final ClassLoader serverLoader;
-    private final Instrumentation instrumentation;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final BiFunction<Object, Object, Object> wrappedCallback;
 
     private static LegacyResultHolder resolveLegacyHolder() {
@@ -76,40 +67,25 @@ final class DragonBreathBucketHook implements AutoCloseable {
             }
         };
         NativeHookInstaller.bind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-
-        this.instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicInteger applied = new AtomicInteger();
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module, boolean loaded, DynamicType dynamic) {
-                        applied.incrementAndGet();
-                    }
-                })
-                .type(named("net.minecraft.world.item.BucketItem"))
-                .transform((builder, type, loader, module, domain) -> builder.visit(
-                        Advice.to(Use.class).on(named("use").and(takesArguments(3)))))
-                .installOn(this.instrumentation);
-        if (failure.get() != null || applied.get() != 1) {
-            this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    "Native dragon-breath bucket",
+                    named("net.minecraft.world.item.BucketItem"),
+                    1,
+                    (builder, type, loader, module, domain) -> builder.visit(
+                            Advice.to(Use.class).on(named("use").and(takesArguments(3)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-            throw new IllegalStateException("Native dragon-breath bucket hook not installed", failure.get());
+            throw error;
         }
     }
 
     @Override
     public void close() {
-        NativeHookInstaller.unbind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-        if (!this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Native dragon-breath bucket reset rejected");
+        try {
+            this.hook.close();
+        } finally {
+            NativeHookInstaller.unbind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
         }
     }
 

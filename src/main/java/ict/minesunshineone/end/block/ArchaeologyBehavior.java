@@ -51,6 +51,7 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
     public final EndPlatform platform;
     public final Material turnsInto;
     public final LootTable loot;
+    private final boolean emptyPurpurLoot;
 
     public ArchaeologyBehavior(BlockDefinition block, ConfigSection section, JavaPlugin plugin, EndPlatform platform) {
         super(block);
@@ -63,7 +64,15 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         if (this.turnsInto != Material.END_STONE && this.turnsInto != Material.PURPUR_BLOCK && this.turnsInto != Material.DRAGON_EGG) {
             throw new IllegalArgumentException("Unknown archaeology substrate");
         }
-        this.loot = LootTable.fromConfig(section.getNonNullSection("brush_loot"));
+        ConfigSection brushLoot = section.getNonNullSection("brush_loot");
+        this.loot = LootTable.fromConfig(brushLoot);
+        this.emptyPurpurLoot = this.turnsInto == Material.PURPUR_BLOCK
+                && brushLoot.get("pools") instanceof java.util.List<?> pools
+                && pools.isEmpty();
+    }
+
+    public boolean emptyPurpurLoot() {
+        return this.emptyPurpurLoot;
     }
 
     public static ArchaeologyBehavior from(ImmutableBlockState state) {

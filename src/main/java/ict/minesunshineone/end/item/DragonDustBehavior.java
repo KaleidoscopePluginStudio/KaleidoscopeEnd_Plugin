@@ -3,6 +3,7 @@ package ict.minesunshineone.end.item;
 import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.block.behavior.CropBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
@@ -133,12 +134,9 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
         int radius;
         if (BonemealableBlockProxy.CLASS.isInstance(block)) {
             ImmutableBlockState custom = CraftEngineBlocks.getCustomBlockState(at.getBlock());
-            String id = custom == null ? "" : custom.owner().value().id().asString();
             boolean crop = data instanceof Ageable
-                    || id.equals("kaleidoscope_end:ender_mint")
-                    || id.equals("kaleidoscope_chinesefood:eggplant_crop")
-                    || id.equals("kaleidoscope_nether:poisonous_fruit")
-                    || id.equals("kaleidoscope_nether:soul_pepper");
+                    || (custom != null
+                    && (custom.behavior().getFirst(CropBlockBehavior.class) != null || custom.getProperty("age") != null));
             radius = crop ? 1 : 32;
         } else {
             Location side = at.clone().add(context.getClickedFace().stepX(), context.getClickedFace().stepY(), context.getClickedFace().stepZ());
