@@ -159,10 +159,10 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         LootFunctions.register(Key.of(NS + "archaeology_enchantment"), section -> {
             Key key = section.getNonNullIdentifier("enchantment");
             Enchantment enchantment = Registry.ENCHANTMENT.get(NamespacedKey.fromString(key.asString()));
-            if (enchantment == null) {
-                throw new IllegalArgumentException("Unknown archaeology enchantment " + key);
-            }
             NumberProvider level = section.getNonNullNumber("level");
+            if (enchantment == null) {
+                return (Item item, LootContext context) -> item;
+            }
             return (Item item, LootContext context) -> {
                 ItemStack stack = ItemStackUtils.getBukkitStack(item);
                 if (!(stack.getItemMeta() instanceof EnchantmentStorageMeta meta)) {

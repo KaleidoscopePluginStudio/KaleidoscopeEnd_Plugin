@@ -3,6 +3,7 @@ package ict.minesunshineone.end.compat;
 import ict.minesunshineone.end.effect.EndEffectRules;
 import ict.minesunshineone.end.effect.EndEffects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
@@ -34,8 +35,14 @@ final class DreamNativeAccess {
             method.setAccessible(true);
             return MethodHandles.lookup().unreflect(method)
                     .asType(MethodType.methodType(double.class, LivingEntity.class));
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Native dream gravity API changed", error);
+        } catch (ReflectiveOperationException absentOn1211) {
+            try {
+                Method method = Entity.class.getMethod("getGravity");
+                return MethodHandles.publicLookup().unreflect(method)
+                        .asType(MethodType.methodType(double.class, LivingEntity.class));
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Native dream gravity API changed", error);
+            }
         }
     }
 

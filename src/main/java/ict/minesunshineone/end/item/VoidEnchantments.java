@@ -38,7 +38,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -57,9 +56,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
 
     private final KaleidoscopeEndPlugin plugin;
     private final VoidCombatSettings combat;
-    private final Enchantment assault = enchantment("void_assault");
-    private final Enchantment shot = enchantment("void_shot");
-    private final Enchantment echo = enchantment("void_echo");
+    private final Enchantment assault;
+    private final Enchantment shot;
+    private final Enchantment echo;
     private final Map<UUID, Weapon> weapons = new ConcurrentHashMap<>();
     private final Map<EntityDamageEvent, Proc> pending = new ConcurrentHashMap<>();
     private final ThreadLocal<Boolean> echoing = new ThreadLocal<>();
@@ -69,6 +68,12 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     public VoidEnchantments(KaleidoscopeEndPlugin plugin, VoidCombatSettings combat) {
         this.plugin = plugin;
         this.combat = combat;
+        this.assault = enchantment("void_assault");
+        this.shot = enchantment("void_shot");
+        this.echo = enchantment("void_echo");
+        if (this.assault == null || this.shot == null || this.echo == null) {
+            plugin.getLogger().warning("Native Void enchantments are not registered yet (install generated enchantment datapack and restart on Paper 1.21.1); void enchantment procs paused.");
+        }
         this.equipmentListener = EquipmentChangeCompat.register(plugin, EquipmentSlot.HAND, actor -> {
             if (!this.closed && Bukkit.isOwnedByCurrentRegion(actor)) {
                 snapshot(actor);
@@ -77,8 +82,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     }
 
     private static Enchantment enchantment(String path) {
-        return Objects.requireNonNull(Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", path)),
-                "Missing native enchantment: " + path);
+        return Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", path));
     }
 
     private Weapon snapshot(LivingEntity actor) {
@@ -90,9 +94,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
             }
             return null;
         }
-        int assaultLevel = hand.getEnchantmentLevel(this.assault);
-        int shotLevel = hand.getEnchantmentLevel(this.shot);
-        int echoes = hand.getEnchantmentLevel(this.echo);
+        int assaultLevel = this.assault == null ? 0 : hand.getEnchantmentLevel(this.assault);
+        int shotLevel = this.shot == null ? 0 : hand.getEnchantmentLevel(this.shot);
+        int echoes = this.echo == null ? 0 : hand.getEnchantmentLevel(this.echo);
         boolean dragonKnife = Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
         if (assaultLevel == 0 && shotLevel == 0 && echoes == 0 && !dragonKnife) {
             if (!this.weapons.isEmpty()) {

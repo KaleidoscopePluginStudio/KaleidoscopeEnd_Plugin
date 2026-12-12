@@ -8,7 +8,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -53,7 +52,7 @@ final class DreamHooks implements EndPlatform.ActiveHook {
     private boolean closed;
 
     DreamHooks(BiFunction<Object, Object[], Object> callback, BooleanSupplier activeCheck) {
-        boolean splitFluidTravel = VersionHelper.isOrAbove1_21_2;
+        boolean splitFluidTravel = hasSplitFluidTravel();
         Set<String> targets = Set.of(
                 "net.minecraft.world.entity.Entity",
                 "net.minecraft.world.entity.LivingEntity",
@@ -125,6 +124,16 @@ final class DreamHooks implements EndPlatform.ActiveHook {
             throw new IllegalStateException("Native dream hooks were not installed", failure.get());
         }
         syncActive();
+    }
+
+    private static boolean hasSplitFluidTravel() {
+        try {
+            LivingEntity.class.getDeclaredMethod("shouldTravelInFluid", FluidState.class);
+            LivingEntity.class.getDeclaredMethod("travelInFluid", Vec3.class);
+            return true;
+        } catch (NoSuchMethodException absentBefore1_21_5) {
+            return false;
+        }
     }
 
     @Override
