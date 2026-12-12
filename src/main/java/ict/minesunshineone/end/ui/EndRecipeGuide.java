@@ -3,11 +3,9 @@ package ict.minesunshineone.end.ui;
 import ict.minesunshineone.end.block.ArchaeologyBehavior;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
+import net.kaleidoscope.lib.ui.GuiIcons;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.BlockDefinition;
-import net.momirealms.craftengine.core.item.recipe.CustomCookingRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomShapedRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomShapelessRecipe;
 import net.momirealms.craftengine.core.item.recipe.CustomSmithingTransformRecipe;
 import net.momirealms.craftengine.core.item.recipe.Ingredient;
 import net.momirealms.craftengine.core.item.recipe.Recipe;
@@ -19,10 +17,8 @@ import net.momirealms.craftengine.core.util.UniqueKey;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,7 +38,7 @@ public final class EndRecipeGuide {
                         "smithing",
                         "末地锻造升级",
                         "minecraft:smithing_table",
-                        List.of("使用末影龙锻造模板在锻造台升级厨刀", "保留原装备组件并强化为龙牙刀"),
+                        List.of("使用末影龙锻造模板在锻造台升级厨刀", "保留原装备组件并强化为龙之刃"),
                         EndRecipeGuide::smithingEntries
                 ),
                 RecipeHub.Station.of(
@@ -58,26 +54,12 @@ public final class EndRecipeGuide {
                         "kaleidoscope_end:void_conch",
                         List.of("附魔台以虚空海螺替代青金石触发双重附魔合并", "60% 概率附加末地专属虚空附魔"),
                         EndRecipeGuide::voidConchEntries
-                ),
-                RecipeHub.Station.of(
-                        "crafting",
-                        "末地工作台合成",
-                        "minecraft:crafting_table",
-                        List.of("末地专属甜点、茶包、龙蛋壳与锻造模板合成"),
-                        EndRecipeGuide::craftingEntries
-                ),
-                RecipeHub.Station.of(
-                        "cooking",
-                        "末地熔炼与炙烤",
-                        "minecraft:smoker",
-                        List.of("熔炉、烟熏炉与营火加工末地食材"),
-                        EndRecipeGuide::cookingEntries
                 )
         );
     }
 
     public static Set<String> stationIds() {
-        return Set.of("smithing", "archaeology", "void_conch", "crafting", "cooking");
+        return Set.of("smithing", "archaeology", "void_conch");
     }
 
     public static List<String> describe(String station) {
@@ -118,6 +100,7 @@ public final class EndRecipeGuide {
                     .note("在锻造台按顺序放入：锻造模板 → 基底装备 → 升级材料")
                     .searchTerm("锻造")
                     .searchTerm("smithing")
+                    .searchTerm("龙之刃")
                     .searchTerm("龙牙刀");
             if (!templateIds.isEmpty()) {
                 builder.input(new RecipeEntry.InputSlot(
@@ -179,7 +162,7 @@ public final class EndRecipeGuide {
                 case "suspicious_dragon_egg" -> "可疑龙蛋 · 考古战利品";
                 default -> name + " · 考古战利品";
             };
-            String turnsIntoName = "minecraft:" + behavior.turnsInto.name().toLowerCase(Locale.ROOT);
+            String turnsIntoName = GuiIcons.itemReference("minecraft:" + behavior.turnsInto.name().toLowerCase(Locale.ROOT));
             int totalWeight = previews.stream().mapToInt(ArchaeologyBehavior.LootPreview::weight).sum();
 
             List<String> summaryLore = new ArrayList<>();
@@ -191,7 +174,7 @@ public final class EndRecipeGuide {
                         : "×" + preview.minCount() + "~" + preview.maxCount();
                 String pct = String.format(Locale.ROOT, "%.1f%%", preview.probability() * 100.0);
                 String extra = preview.note().isEmpty() ? "" : "（" + preview.note() + "）";
-                summaryLore.add("· " + shortName(preview.itemId()) + " " + countText + extra + " [" + pct + "]");
+                summaryLore.add("· " + GuiIcons.itemReference(preview.itemId()) + " " + countText + extra + " [" + pct + "]");
             }
 
             RecipeEntry.Builder builder = RecipeEntry.builder(key.asString(), key.asString(), 1)
@@ -236,7 +219,7 @@ public final class EndRecipeGuide {
                         preview.probability(),
                         lootLore
                 ));
-                builder.note("· " + shortName(preview.itemId()) + " " + countText
+                builder.note("· " + GuiIcons.itemReference(preview.itemId()) + " " + countText
                         + (preview.note().isEmpty() ? "" : " · " + preview.note())
                         + "（权重 " + preview.weight() + "/" + totalWeight + "，" + pct + "）");
                 builder.searchTerm(preview.itemId());
@@ -340,139 +323,6 @@ public final class EndRecipeGuide {
                 .build();
     }
 
-    private static List<RecipeEntry> craftingEntries() {
-        RecipeManager manager = CraftEngine.instance().recipeManager();
-        List<RecipeEntry> list = new ArrayList<>();
-        for (Recipe recipe : manager.recipesByType(RecipeType.CRAFTING)) {
-            if (!NAMESPACE.equals(recipe.id().namespace())) {
-                continue;
-            }
-            if (recipe instanceof CustomShapedRecipe shaped) {
-                RecipeEntry entry = buildShapedEntry(shaped);
-                if (entry != null) {
-                    list.add(entry);
-                }
-            } else if (recipe instanceof CustomShapelessRecipe shapeless) {
-                RecipeEntry entry = buildShapelessEntry(shapeless);
-                if (entry != null) {
-                    list.add(entry);
-                }
-            }
-        }
-        list.sort(Comparator.comparing(RecipeEntry::id));
-        return list;
-    }
-
-    private static List<RecipeEntry> cookingEntries() {
-        RecipeManager manager = CraftEngine.instance().recipeManager();
-        List<RecipeEntry> list = new ArrayList<>();
-        collectCooking(manager, RecipeType.SMELTING, "熔炉烧炼", list);
-        collectCooking(manager, RecipeType.SMOKING, "烟熏炉熏制", list);
-        collectCooking(manager, RecipeType.CAMPFIRE_COOKING, "营火炙烤", list);
-        collectCooking(manager, RecipeType.BLASTING, "高炉熔炼", list);
-        list.sort(Comparator.comparing(RecipeEntry::id));
-        return list;
-    }
-
-    private static void collectCooking(RecipeManager manager, RecipeType type, String label, List<RecipeEntry> out) {
-        for (Recipe recipe : manager.recipesByType(type)) {
-            if (!NAMESPACE.equals(recipe.id().namespace()) || !(recipe instanceof CustomCookingRecipe cooking)) {
-                continue;
-            }
-            List<String> choices = ingredientIds(cooking.ingredient());
-            if (choices.isEmpty()) {
-                continue;
-            }
-            RecipeEntry.Builder builder = RecipeEntry.builder(
-                            cooking.id().asString(),
-                            cooking.result().item().id().asString(),
-                            clampCount(cooking.result().count())
-                    )
-                    .input(choices, clampCount(cooking.ingredient().count()))
-                    .note("加工设备：" + label)
-                    .note("耗时：" + formatSeconds(cooking.cookingTime()) + "（" + cooking.cookingTime() + " tick）")
-                    .searchTerm(label)
-                    .searchTerm(type.id());
-            if (cooking.experience() > 0f) {
-                builder.note("经验产出：" + cooking.experience());
-            }
-            out.add(builder.build());
-        }
-    }
-
-    private static RecipeEntry buildShapedEntry(CustomShapedRecipe shaped) {
-        String[] rows = shaped.pattern().pattern();
-        Map<Character, Ingredient> map = shaped.pattern().ingredients();
-        Map<List<String>, Integer> aggregated = new LinkedHashMap<>();
-        for (String row : rows) {
-            for (int i = 0; i < row.length(); i++) {
-                char symbol = row.charAt(i);
-                if (symbol == ' ') {
-                    continue;
-                }
-                Ingredient ingredient = map.get(symbol);
-                if (ingredient == null) {
-                    continue;
-                }
-                List<String> choices = ingredientIds(ingredient);
-                if (choices.isEmpty()) {
-                    return null;
-                }
-                aggregated.merge(choices, Math.max(1, ingredient.count()), Integer::sum);
-            }
-        }
-        if (aggregated.isEmpty()) {
-            return null;
-        }
-        RecipeEntry.Builder builder = RecipeEntry.builder(
-                shaped.id().asString(),
-                shaped.result().item().id().asString(),
-                clampCount(shaped.result().count())
-        );
-        int slots = 0;
-        for (Map.Entry<List<String>, Integer> entry : aggregated.entrySet()) {
-            if (slots >= RecipeEntry.MAX_INPUTS) {
-                break;
-            }
-            builder.input(entry.getKey(), clampCount(entry.getValue()));
-            slots++;
-        }
-        builder.note("有序合成（工作台）");
-        builder.note("排布格式：" + String.join(" / ", rows));
-        builder.searchTerm("工作台");
-        return builder.build();
-    }
-
-    private static RecipeEntry buildShapelessEntry(CustomShapelessRecipe shapeless) {
-        Map<List<String>, Integer> aggregated = new LinkedHashMap<>();
-        for (Ingredient ingredient : shapeless.ingredientsInUse()) {
-            List<String> choices = ingredientIds(ingredient);
-            if (choices.isEmpty()) {
-                return null;
-            }
-            aggregated.merge(choices, Math.max(1, ingredient.count()), Integer::sum);
-        }
-        if (aggregated.isEmpty()) {
-            return null;
-        }
-        RecipeEntry.Builder builder = RecipeEntry.builder(
-                shapeless.id().asString(),
-                shapeless.result().item().id().asString(),
-                clampCount(shapeless.result().count())
-        );
-        int slots = 0;
-        for (Map.Entry<List<String>, Integer> entry : aggregated.entrySet()) {
-            if (slots >= RecipeEntry.MAX_INPUTS) {
-                break;
-            }
-            builder.input(entry.getKey(), clampCount(entry.getValue()));
-            slots++;
-        }
-        builder.note("无序合成（工作台）");
-        builder.searchTerm("工作台");
-        return builder.build();
-    }
-
     private static List<String> ingredientIds(Ingredient ingredient) {
         if (ingredient == null) {
             return List.of();
@@ -490,17 +340,5 @@ public final class EndRecipeGuide {
 
     private static int clampCount(int count) {
         return Math.max(1, Math.min(64, count));
-    }
-
-    private static String shortName(String itemId) {
-        int colon = itemId.indexOf(':');
-        return colon >= 0 ? itemId.substring(colon + 1) : itemId;
-    }
-
-    private static String formatSeconds(int ticks) {
-        if (ticks % 20 == 0) {
-            return (ticks / 20) + " 秒";
-        }
-        return (ticks / 20.0) + " 秒";
     }
 }

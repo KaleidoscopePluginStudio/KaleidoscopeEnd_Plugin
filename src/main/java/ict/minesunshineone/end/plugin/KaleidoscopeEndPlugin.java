@@ -220,7 +220,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         registerRecipeHub(
                 "森罗末地",
                 "kaleidoscope_end:void_conch",
-                List.of("末地锻造升级、可疑方块考古、虚空海螺附魔强化与合成"),
+                List.of("末地锻造升级、可疑方块考古与虚空海螺附魔强化"),
                 EndRecipeGuide.stations()
         );
         registerRecipeHubCommand();

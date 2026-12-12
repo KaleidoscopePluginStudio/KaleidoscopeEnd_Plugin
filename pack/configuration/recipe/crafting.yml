@@ -98,9 +98,7 @@ recipes:
     type: smithing_transform
     template_type: kaleidoscope_end:ender_dragon_smithing_template
     base: kaleidoscopecookery:netherite_kitchen_knife
-    addition:
-      - kaleidoscope_end:dragon_dust
-      - kaleidoscope_end:dragon_tooth
+    addition: kaleidoscope_end:dragon_dust
     result:
       id: kaleidoscope_end:dragon_tooth_knife
       count: 1
@@ -225,7 +223,9 @@ recipes:
     result:
       id: kaleidoscope_end:cooked_ender_dragon_meat
       count: 1
-    time: 100
+    time:
+      $$>=26.3: 200
+      $$<26.3: 100
     experience: 0.35
   kaleidoscope_end:imported/kaleidoscope_end/smoking/roasted_endermite_meat:
     type: smoking
@@ -235,7 +235,9 @@ recipes:
     result:
       id: kaleidoscope_end:roasted_endermite_meat
       count: 1
-    time: 100
+    time:
+      $$>=26.3: 200
+      $$<26.3: 100
     experience: 0.35
   kaleidoscope_end:imported/kaleidoscope_end/void_tea_bag:
     type: shaped

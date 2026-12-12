@@ -11,7 +11,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -33,7 +33,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -58,6 +58,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.chorus_flower_tea.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
     model: kaleidoscope_end:item/chorus_flower_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -83,7 +84,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -117,7 +118,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -137,7 +138,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/cooked_ender_dragon_meat
@@ -163,13 +164,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dark_dragon_egg_stew.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dark_dragon_egg_stew
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -189,13 +191,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dark_dragon_steak.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dark_dragon_steak
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -225,7 +228,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -245,7 +248,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -263,7 +266,7 @@ items:
         minecraft:consumable:
           consume_seconds: 0.8
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -296,13 +299,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_custard.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dragon_egg_custard
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -322,13 +326,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_ice_cream.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dragon_egg_ice_cream
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -346,7 +351,7 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:rarity: epic
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/dragon_egg_liquid
@@ -367,7 +372,7 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_end.dragon_egg_shell>
       lore:
-        - <!i><dark_gray><lang:tooltip.kaleidoscope_end.dragon_egg_shell>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dragon_egg_shell
     behavior:
       type: block_item
@@ -387,13 +392,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_head_with_sauce.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dragon_head_with_sauce
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -412,7 +418,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -455,6 +461,8 @@ items:
           id: minecraft:base_attack_speed
           amount: -2.4
           operation: add_value
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_end.kitchen_knife>
     model: kaleidoscope_end:item/dragon_tooth_knife
     settings:
       trigger_advancement: true
@@ -470,9 +478,11 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/dream_berry
     behavior:
       type: kaleidoscope_end:dream_berry
@@ -490,7 +500,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/end_caterpillar
@@ -509,13 +519,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.end_caterpillar_sashimi.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/end_caterpillar_sashimi
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -533,13 +544,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.end_salad.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/end_salad
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -548,6 +560,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:block.kaleidoscope_end.end_stove>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/end_stove
     behavior:
       type: block_item
@@ -585,6 +599,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.ender_dragon_tea.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
     model: kaleidoscope_end:item/ender_dragon_tea
     events:
       - on: consume
@@ -613,6 +628,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:item.kaleidoscope_end.ender_mint>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/ender_mint
     behavior:
       type: block_item
@@ -631,7 +648,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -658,6 +675,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.ender_mint_tea.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
     model: kaleidoscope_end:item/ender_mint_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -679,7 +697,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -697,7 +715,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -717,7 +735,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -737,7 +755,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -757,7 +775,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -775,7 +793,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/optic_nerve
@@ -794,13 +812,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.optic_nerve_sweet_and_sour_pork.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/optic_nerve_sweet_and_sour_pork
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -817,7 +836,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/raw_ender_dragon_meat
@@ -835,7 +854,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/raw_endermite_meat
@@ -863,7 +882,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/roasted_endermite_meat
@@ -883,7 +902,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -901,7 +920,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
     model: kaleidoscope_end:item/shulker_shell_meat
@@ -931,7 +950,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -951,7 +970,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -971,7 +990,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -991,7 +1010,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -1009,7 +1028,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -1021,6 +1040,8 @@ items:
       item_name: <!i><lang:block.kaleidoscope_end.suspicious_dragon_egg>
       components:
         minecraft:rarity: epic
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/suspicious_dragon_egg
     behavior:
       type: kaleidoscope_end:suspicious_dragon_egg
@@ -1028,6 +1049,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:block.kaleidoscope_end.suspicious_end_stone>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/suspicious_end_stone
     behavior:
       type: kaleidoscope_end:suspicious_end_stone
@@ -1035,6 +1058,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:block.kaleidoscope_end.suspicious_purpur_block>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/suspicious_purpur_block
     behavior:
       type: kaleidoscope_end:suspicious_purpur_block
@@ -1061,7 +1086,7 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       lore:
@@ -1080,13 +1105,14 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      $$>=26.1:
+      $$>=26.3:
         remove_components:
           - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.void_mutton_steak.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
     model: kaleidoscope_end:item/void_mutton_steak
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1110,6 +1136,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.void_tea.maxim>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
     model: kaleidoscope_end:item/void_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
