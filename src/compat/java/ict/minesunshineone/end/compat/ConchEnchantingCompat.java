@@ -34,7 +34,7 @@ final class ConchEnchantingCompat {
     private final Field random;
     private final Method getList;
     private final List<Holder<net.minecraft.world.item.enchantment.Enchantment>> extra = new ArrayList<>();
-    private final ThreadLocal<Boolean> merging = ThreadLocal.withInitial(() -> false);
+    private final ThreadLocal<Boolean> merging = new ThreadLocal<>();
 
     private static MethodHandle resolveEnchantmentAccessor() {
         try {
@@ -106,7 +106,7 @@ final class ConchEnchantingCompat {
 
     @SuppressWarnings("unchecked")
     Object modify(Object menu, Object[] args) {
-        if (this.merging.get()) {
+        if (Boolean.TRUE.equals(this.merging.get())) {
             return args[4];
         }
         try {
@@ -131,9 +131,10 @@ final class ConchEnchantingCompat {
                         }
                         int newer = levelOf(candidate);
                         int previous = levelOf(old);
+                        int maxLevel = holder.value().getMaxLevel();
                         if (newer > previous) {
                             result.set(i, candidate);
-                        } else if (newer == previous) {
+                        } else if (newer == previous && newer < maxLevel) {
                             result.set(i, new EnchantmentInstance(holder, newer + 1));
                         }
                         merged = true;
@@ -145,9 +146,11 @@ final class ConchEnchantingCompat {
                 }
                 RandomSource rng = (RandomSource) this.random.get(menu);
                 if (rng.nextFloat() <= 0.6f) {
+                    // 26.x erases ItemInstance.is(T) to is(Object); 1.21.x only has is(Item).
+                    boolean isBook = targetStack.getItem() == net.minecraft.world.item.Items.BOOK;
                     List<Holder<net.minecraft.world.item.enchantment.Enchantment>> eligible = new ArrayList<>();
                     for (Holder<net.minecraft.world.item.enchantment.Enchantment> holder : this.extra) {
-                        if (holder.value().canEnchant(targetStack) && compatibleWith(result, holder)) {
+                        if ((isBook || holder.value().canEnchant(targetStack)) && compatibleWith(result, holder)) {
                             eligible.add(holder);
                         }
                     }

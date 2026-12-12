@@ -19,6 +19,7 @@ import net.momirealms.craftengine.core.loot.LootContext;
 import net.momirealms.craftengine.core.loot.LootTable;
 import net.momirealms.craftengine.core.loot.function.LootFunctions;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
+import net.momirealms.craftengine.core.plugin.config.ConfigValue;
 import net.momirealms.craftengine.core.plugin.context.number.NumberProvider;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
@@ -43,15 +44,22 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 public final class ArchaeologyBehavior extends BukkitBlockBehavior implements EntityBlock, BukkitFallableBlock {
     public static final String NS = "kaleidoscope_end:";
     public static final String TYPE = NS + "archaeology";
+
+    public record LootPreview(String itemId, int minCount, int maxCount, int weight, double probability, String note) { }
 
     public final JavaPlugin plugin;
     public final EndPlatform platform;
     public final Material turnsInto;
     public final LootTable loot;
     private final boolean emptyPurpurLoot;
+    private final List<LootPreview> lootPreviews;
 
     public ArchaeologyBehavior(BlockDefinition block, ConfigSection section, JavaPlugin plugin, EndPlatform platform) {
         super(block);
@@ -67,12 +75,107 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         ConfigSection brushLoot = section.getNonNullSection("brush_loot");
         this.loot = LootTable.fromConfig(brushLoot);
         this.emptyPurpurLoot = this.turnsInto == Material.PURPUR_BLOCK
-                && brushLoot.get("pools") instanceof java.util.List<?> pools
+                && brushLoot.get("pools") instanceof List<?> pools
                 && pools.isEmpty();
+        this.lootPreviews = parseLootPreviews(brushLoot);
     }
 
     public boolean emptyPurpurLoot() {
         return this.emptyPurpurLoot;
+    }
+
+    public List<LootPreview> lootPreviews() {
+        return this.lootPreviews;
+    }
+
+    public String blockId() {
+        return this.blockDefinition.id().asString();
+    }
+
+    private static List<LootPreview> parseLootPreviews(ConfigSection brushLoot) {
+        List<ConfigSection> pools = brushLoot.getList("pools", ConfigValue::getAsSection);
+        if (pools.isEmpty()) {
+            return List.of();
+        }
+        List<LootPreview> previews = new ArrayList<>();
+        for (ConfigSection pool : pools) {
+            List<ConfigSection> entries = pool.getList("entries", ConfigValue::getAsSection);
+            int totalWeight = 0;
+            for (ConfigSection entry : entries) {
+                if ("item".equals(entry.getString("type", "item")) && entry.get("item") != null) {
+                    totalWeight += Math.max(1, entry.getInt("weight", 1));
+                }
+            }
+            if (totalWeight <= 0) {
+                continue;
+            }
+            for (ConfigSection entry : entries) {
+                if (!"item".equals(entry.getString("type", "item")) || entry.get("item") == null) {
+                    continue;
+                }
+                String itemId = entry.getNonNullIdentifier("item").asString();
+                int weight = Math.max(1, entry.getInt("weight", 1));
+                int minCount = 1;
+                int maxCount = 1;
+                StringBuilder note = new StringBuilder();
+                List<ConfigSection> functions = entry.getList("functions", ConfigValue::getAsSection);
+                for (ConfigSection fn : functions) {
+                    String fnType = fn.getString("type", "");
+                    if ("set_count".equals(fnType)) {
+                        ConfigValue countVal = fn.getValue("count");
+                        if (countVal != null && (countVal.is(Map.class) || countVal.is(ConfigSection.class))) {
+                            ConfigSection countSec = countVal.getAsSection();
+                            minCount = Math.max(1, countSec.getInt("min", 1));
+                            maxCount = Math.max(minCount, countSec.getInt("max", minCount));
+                        } else if (countVal != null) {
+                            minCount = Math.max(1, countVal.getAsInt());
+                            maxCount = minCount;
+                        }
+                    } else if ((NS + "archaeology_enchantment").equals(fnType) && fn.get("enchantment") != null) {
+                        String enchantId = fn.getNonNullIdentifier("enchantment").asString();
+                        int minLv = 1;
+                        int maxLv = 1;
+                        ConfigValue lvVal = fn.getValue("level");
+                        if (lvVal != null && (lvVal.is(Map.class) || lvVal.is(ConfigSection.class))) {
+                            ConfigSection lvSec = lvVal.getAsSection();
+                            minLv = Math.max(1, lvSec.getInt("min", 1));
+                            maxLv = Math.max(minLv, lvSec.getInt("max", minLv));
+                        } else if (lvVal != null) {
+                            minLv = Math.max(1, lvVal.getAsInt());
+                            maxLv = minLv;
+                        }
+                        if (!note.isEmpty()) {
+                            note.append("，");
+                        }
+                        note.append("附魔 ").append(enchantLabel(enchantId));
+                        note.append(minLv == maxLv ? " " + roman(minLv) : " " + roman(minLv) + "~" + roman(maxLv));
+                    }
+                }
+                double probability = (double) weight / (double) totalWeight;
+                previews.add(new LootPreview(itemId, minCount, maxCount, weight, probability, note.toString()));
+            }
+        }
+        return List.copyOf(previews);
+    }
+
+    private static String enchantLabel(String id) {
+        return switch (id) {
+            case "minecraft:sharpness" -> "锋利";
+            case "minecraft:protection" -> "保护";
+            case "minecraft:unbreaking" -> "耐久";
+            default -> id;
+        };
+    }
+
+    private static String roman(int level) {
+        return switch (level) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            default -> Integer.toString(level);
+        };
     }
 
     public static ArchaeologyBehavior from(ImmutableBlockState state) {

@@ -2,7 +2,6 @@ package ict.minesunshineone.end.item;
 
 import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.item.Items;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
@@ -44,22 +43,15 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /** Event-only bucket transactions; the native cloud owns effects, growth and expiry. */
 public final class DragonBreathBucketBehavior extends ItemBehavior implements Listener, AutoCloseable {
     public static final String ID = "kaleidoscope_end:dragon_breath_bucket";
     private static final NamespacedKey MARK = new NamespacedKey("kaleidoscope_end", "bucket_dragon_breath");
 
-    private final EndPlatform platform;
-    private final Map<UUID, Object> sources = new ConcurrentHashMap<>();
     private final ThreadLocal<Boolean> active = new ThreadLocal<>();
     private final DragonBreathPourFence pourFence = new DragonBreathPourFence();
 
     public DragonBreathBucketBehavior(EndPlatform platform) {
-        this.platform = platform;
     }
 
     private record Use(Player actor, EquipmentSlot slot, ItemStack held, Location before) {
@@ -143,9 +135,9 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 if (!Bukkit.isOwnedByCurrentRegion(cloud) || !cloud.isValid() || cloud.isDead()) {
                     continue;
                 }
-                // The source requires a currently resolved dragon owner. A poured cloud's
-                // provenance tag survives loading, but its detached owner does not.
-                if (!(cloud.getSource() instanceof EnderDragon)) {
+                boolean dragonBreath = cloud.getSource() instanceof EnderDragon
+                        || cloud.getPersistentDataContainer().getOrDefault(MARK, PersistentDataType.BYTE, (byte) 0) == (byte) 1;
+                if (!dragonBreath) {
                     continue;
                 }
                 Location at = cloud.getLocation();
@@ -211,11 +203,6 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         }
         this.active.set(true);
         try {
-            // The source owner is never spawned or ticked; keep one per world instead of sharing a dragon from another world.
-            Object source = this.sources.computeIfAbsent(
-                    actor.getWorld().getUID(),
-                    id -> BukkitAdaptor.adapt(actor.getWorld().createEntity(at, EnderDragon.class)).minecraftEntity()
-            );
             AreaEffectCloud cloud = actor.getWorld().spawn(at, AreaEffectCloud.class, entity -> {
                 if (Particle.DRAGON_BREATH.getDataType() == Float.class) {
                     entity.setParticle(Particle.DRAGON_BREATH, 1f);
@@ -226,7 +213,6 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 entity.setDuration(600);
                 entity.setRadiusPerTick((7 - radius) / 600);
                 entity.addCustomEffect(new PotionEffect(PotionEffectType.INSTANT_DAMAGE, 1, 1), true);
-                this.platform.setCloudOwner(entity, source);
                 entity.getPersistentDataContainer().set(MARK, PersistentDataType.BYTE, (byte) 1);
             });
             if (!cloud.isValid() || !allowed(use, at)) {
@@ -251,13 +237,11 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
 
     @EventHandler
     public void unload(WorldUnloadEvent event) {
-        this.sources.remove(event.getWorld().getUID());
         this.pourFence.unloaded(event.getWorld().getUID());
     }
 
     @Override
     public void close() {
-        this.sources.clear();
         this.pourFence.clear();
         this.active.remove();
     }

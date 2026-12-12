@@ -41,12 +41,14 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /** Only in-love mites tick; primitive PDC values preserve the two fields saved by the source. */
 public final class EndermiteFarming implements Listener, AutoCloseable {
     private static final NamespacedKey FED = new NamespacedKey("kaleidoscope_end", "endermite_fed");
     private static final NamespacedKey LOVE = new NamespacedKey("kaleidoscope_end", "endermite_in_love");
     private static final GoalKey<Endermite> LOCK = GoalKey.of(Endermite.class, new NamespacedKey("kaleidoscope_end", "breed_movement"));
+    private static final long MIGRATION_TTL_NANOS = TimeUnit.SECONDS.toNanos(30);
 
     private final JavaPlugin plugin;
     private final EndPlatform platform;
@@ -65,6 +67,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         int removedAge;
         long ready;
         volatile boolean migrating;
+        volatile long migratingSince;
         State partner;
         ItemStack food = ItemStack.of(Material.AMETHYST_SHARD);
 
@@ -135,16 +138,33 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (this.platform.isChangedDimensionRemoval(mob)) {
             state.removedAge = mob.getTicksLived();
             state.partner = null;
+            state.migratingSince = System.nanoTime();
             state.migrating = true;
+            UUID mobId = mob.getUniqueId();
+            if (!this.closed && this.plugin.isEnabled()) {
+                Bukkit.getAsyncScheduler().runDelayed(this.plugin, task -> this.states.remove(mobId, state), 30, TimeUnit.SECONDS);
+            }
         } else {
             this.states.remove(mob.getUniqueId(), state);
         }
+    }
+
+    private void pruneExpiredMigrations() {
+        if (this.states.size() <= 64) {
+            return;
+        }
+        long now = System.nanoTime();
+        this.states.entrySet().removeIf(entry -> {
+            State value = entry.getValue();
+            return value.migrating && (now - value.migratingSince) > MIGRATION_TTL_NANOS;
+        });
     }
 
     private State attach(Endermite mob) {
         if (this.closed || !Bukkit.isOwnedByCurrentRegion(mob)) {
             return null;
         }
+        pruneExpiredMigrations();
         Object raw = BukkitAdaptor.adapt(mob).minecraftEntity();
         State state = this.states.compute(mob.getUniqueId(), (id, old) -> {
             if (this.closed) {
@@ -155,7 +175,8 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             }
             State next = new State(mob, raw);
             // Folia copies native entities on same-world transfers; source transient progress must survive those copies only.
-            if (old != null && old.migrating && old.world == next.world) {
+            if (old != null && old.migrating && old.world == next.world
+                    && (System.nanoTime() - old.migratingSince) <= MIGRATION_TTL_NANOS) {
                 next.time = old.time;
                 next.ready = (long) mob.getTicksLived() + Math.max(0, old.ready - old.removedAge);
                 next.food = old.food.clone();

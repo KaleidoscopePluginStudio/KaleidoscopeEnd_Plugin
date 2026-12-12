@@ -444,6 +444,14 @@ public final class ArchaeologyController extends BlockEntityController {
         this.cooldown = data.getLong("cooldown", 0);
     }
 
+    public void copyFrom(CompoundTag tag) {
+        loadCustomData(tag);
+        changed();
+        if (this.loaded) {
+            render();
+        }
+    }
+
     public static ArchaeologyController at(Location at) {
         if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) || !Bukkit.isOwnedByCurrentRegion(at)) {
             return null;

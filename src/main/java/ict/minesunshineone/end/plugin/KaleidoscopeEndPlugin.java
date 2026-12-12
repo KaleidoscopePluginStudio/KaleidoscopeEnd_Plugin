@@ -17,11 +17,16 @@ import ict.minesunshineone.end.entity.EndermiteFarming;
 import ict.minesunshineone.end.item.DragonBreathBucketBehavior;
 import ict.minesunshineone.end.item.DragonDustBehavior;
 import ict.minesunshineone.end.item.VoidEnchantments;
+import ict.minesunshineone.end.ui.EndRecipeGuide;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kaleidoscope.lib.block.GuardedBlockItemBehavior;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.item.WalkerEnchantments;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration.Profile;
 import net.kaleidoscope.lib.world.TreasureTargetRegistry;
@@ -35,6 +40,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -81,6 +87,16 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     @Override
     protected boolean registerNativeItemUses() {
         return true;
+    }
+
+    @Override
+    protected Set<String> additionalStations() {
+        return EndRecipeGuide.stationIds();
+    }
+
+    @Override
+    protected List<String> additionalRecipeDescriptions(String station) {
+        return EndRecipeGuide.describe(station);
     }
 
     @Override
@@ -200,5 +216,55 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 this.effects::dreamOverride, this.effects::dreamNeeded));
         this.effects.onDreamUsersChanged(dreamHooks::syncActive);
         this.effects.start();
+
+        registerRecipeHub(
+                "森罗末地",
+                "kaleidoscope_end:void_conch",
+                List.of("末地锻造升级、可疑方块考古、虚空海螺附魔强化与合成"),
+                EndRecipeGuide.stations()
+        );
+        registerRecipeHubCommand();
+    }
+
+    private void registerRecipeHubCommand() {
+        String cmdName = commandName() + "recipe";
+        String perm = namespace() + ".recipe.browse";
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
+                event.registrar().register(cmdName, new BasicCommand() {
+                    @Override
+                    public void execute(CommandSourceStack source, String[] args) {
+                        CommandSender sender = source.getSender();
+                        if (!sender.hasPermission(perm)) {
+                            sender.sendMessage("没有配方浏览权限");
+                            return;
+                        }
+                        if (!(sender instanceof org.bukkit.entity.Player player)) {
+                            sender.sendMessage("该命令仅限玩家使用");
+                            return;
+                        }
+                        if (args.length > 0 && RecipeHub.hasStation(namespace(), args[0])) {
+                            RecipeHub.openStation(player, namespace(), args[0]);
+                        } else {
+                            RecipeHub.openAddon(player, namespace());
+                        }
+                    }
+
+                    @Override
+                    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+                        if (args.length <= 1) {
+                            String prefix = args.length == 0 ? "" : args[0];
+                            return EndRecipeGuide.stationIds().stream()
+                                    .filter(id -> id.startsWith(prefix))
+                                    .sorted()
+                                    .toList();
+                        }
+                        return List.of();
+                    }
+
+                    @Override
+                    public String permission() {
+                        return perm;
+                    }
+                }));
     }
 }
