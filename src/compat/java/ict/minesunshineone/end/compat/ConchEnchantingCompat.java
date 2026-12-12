@@ -21,7 +21,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Multi-version (1.21.1-26.3) Void Conch enchanting table modifier:
@@ -95,8 +94,10 @@ final class ConchEnchantingCompat {
             this.getList = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", RegistryAccess.class, ItemStack.class, int.class, int.class);
             this.getList.setAccessible(true);
             for (String id : List.of("void_assault", "void_echo", "void_shot", "void_walker")) {
-                Enchantment bukkitEnchantment = Objects.requireNonNull(Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", id)));
-                this.extra.add(CraftEnchantment.bukkitToMinecraftHolder(bukkitEnchantment));
+                Enchantment bukkitEnchantment = Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", id));
+                if (bukkitEnchantment != null) {
+                    this.extra.add(CraftEnchantment.bukkitToMinecraftHolder(bukkitEnchantment));
+                }
             }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native conch enchantment menu API changed", error);
