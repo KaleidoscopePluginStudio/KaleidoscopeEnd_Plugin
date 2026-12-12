@@ -225,7 +225,7 @@ recipes:
     result:
       id: kaleidoscope_end:cooked_ender_dragon_meat
       count: 1
-    time: 200
+    time: 100
     experience: 0.35
   kaleidoscope_end:imported/kaleidoscope_end/smoking/roasted_endermite_meat:
     type: smoking
@@ -235,7 +235,7 @@ recipes:
     result:
       id: kaleidoscope_end:roasted_endermite_meat
       count: 1
-    time: 200
+    time: 100
     experience: 0.35
   kaleidoscope_end:imported/kaleidoscope_end/void_tea_bag:
     type: shaped

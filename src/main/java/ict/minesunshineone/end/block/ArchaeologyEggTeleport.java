@@ -1,9 +1,11 @@
 package ict.minesunshineone.end.block;
 
+import ict.minesunshineone.end.block.entity.ArchaeologyController;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
+import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockFromToEvent;
@@ -26,8 +28,20 @@ public final class ArchaeologyEggTeleport {
             if(!protection.test(actor,Flag.PLACE,target)||!same(actor,before,at,state))return false;
             var event=new BlockFromToEvent(at.getBlock(),target.getBlock());
             if(!event.callEvent()||!same(actor,before,at,state)||!known(target)||!border.isInside(target)||!target.getBlock().getType().isAir())return false;
+            ArchaeologyController source = ArchaeologyController.at(at);
+            CompoundTag saved = null;
+            if (source != null) {
+                saved = new CompoundTag();
+                source.saveCustomData(saved);
+            }
             if(!CraftEngineBlocks.place(target,state,false))return false;
             if(!same(actor,before,at,state)||!known(target)||CraftEngineBlocks.getCustomBlockState(target.getBlock())!=state){if(known(target)&&CraftEngineBlocks.getCustomBlockState(target.getBlock())==state)CraftEngineBlocks.remove(target.getBlock(),null,false,false,false);return false;}
+            if (saved != null) {
+                ArchaeologyController destination = ArchaeologyController.at(target);
+                if (destination != null) {
+                    destination.copyFrom(saved);
+                }
+            }
             at.getBlock().setType(Material.AIR,false);
             if(CraftEngineBlocks.getCustomBlockState(at.getBlock())==state){CraftEngineBlocks.remove(target.getBlock(),null,false,false,false);return false;}
             at.getWorld().spawnParticle(Particle.PORTAL,at.clone().add(.5,.5,.5),32,.5,.5,.5,0);

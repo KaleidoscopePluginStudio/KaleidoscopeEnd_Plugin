@@ -225,7 +225,10 @@ public final class DragonEggShellController extends BlockEntityController {
             }
         }
         if (this.creativeShell) {
-            world().dropItem(at, Items.create(DragonEggShellBehavior.ID, 1));
+            ItemStack shell = Items.create(DragonEggShellBehavior.ID, 1);
+            if (shell != null && !shell.isEmpty()) {
+                world().dropItem(at, shell);
+            }
         }
     }
 

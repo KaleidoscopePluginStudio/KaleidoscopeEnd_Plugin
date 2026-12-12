@@ -25,5 +25,7 @@ dependencies:
       required: true
       join-classpath: true
 permissions:
+  kaleidoscope_end.recipe.browse:
+    default: op
   kaleidoscope_end.admin:
     default: op

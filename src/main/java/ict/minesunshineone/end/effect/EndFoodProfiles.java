@@ -174,10 +174,10 @@ public final class EndFoodProfiles extends IdSectionConfigParser {
     }
 
     private static int qualityDuration(int ticks, double chance, int quality) {
-        if (quality < 0 || quality >= RATIOS.length) {
+        if (quality < 0 || quality >= RATIOS.length || ticks == INFINITE_TICKS) {
             return ticks;
         }
-        return ticks == INFINITE_TICKS || chance < 1.0 ? 0 : (int) Math.min(Integer.MAX_VALUE, Math.round(RATIOS[quality] * ticks));
+        return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, Math.round(RATIOS[quality] * ticks)));
     }
 
     private void apply(LivingEntity actor, Profile profile, int quality) {

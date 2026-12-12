@@ -60,42 +60,58 @@ blocks:
           max: 7
       appearances:
         '0':
-          state: minecraft:wheat[age=0]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/0
         '1':
-          state: minecraft:wheat[age=1]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/1
         '2':
-          state: minecraft:wheat[age=2]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/2
         '3':
-          state: minecraft:wheat[age=3]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/3
         '4':
-          state: minecraft:wheat[age=4]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/4
         '5':
-          state: minecraft:wheat[age=5]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/5
         '6':
-          state: minecraft:wheat[age=6]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/6
         '7':
-          state: minecraft:wheat[age=7]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_end/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/ender_mint/7
