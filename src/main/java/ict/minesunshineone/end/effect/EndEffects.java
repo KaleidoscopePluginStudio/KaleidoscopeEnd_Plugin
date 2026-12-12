@@ -9,6 +9,7 @@ import net.kaleidoscope.lib.combat.RangedActors;
 import net.kaleidoscope.lib.effect.EffectCategory;
 import net.kaleidoscope.lib.effect.LivingEffects;
 import net.kaleidoscope.lib.effect.TrackedLivingEffect;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -26,7 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class EndEffects extends LivingEffects {
+public final class EndEffects extends LivingEffects implements AutoCloseable {
     public static final String VOID = "kaleidoscope_end:void_erosion";
     public static final String MINT = "kaleidoscope_end:mint";
     public static final String DREAM = "kaleidoscope_end:dream";
@@ -87,6 +88,10 @@ public final class EndEffects extends LivingEffects {
 
     @Override
     public void close() {
+        this.voidUsers.clear();
+        this.dreamPlayers.clear();
+        syncVoidHook();
+        syncDreamHook();
         this.dreamSync = null;
         this.voidSync = null;
         try {
@@ -186,8 +191,10 @@ public final class EndEffects extends LivingEffects {
     }
 
     private void rebind(Player actor) {
-        this.dreamProjection.departed(actor);
-        this.dreamProjection.update(actor, has(actor, DREAM));
+        SafeScheduler.runEntityOrNow(this.plugin, actor, () -> {
+            this.dreamProjection.departed(actor);
+            this.dreamProjection.update(actor, has(actor, DREAM));
+        });
     }
 
     public boolean dreamNeeded() {

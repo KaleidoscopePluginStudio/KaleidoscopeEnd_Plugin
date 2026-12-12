@@ -235,7 +235,7 @@ public final class DragonEggShellController extends BlockEntityController {
         data.putInt("version", 1);
         for (int slot = 0; slot < 8; slot++) {
             if (!this.items[slot].isEmpty()) {
-                data.putString("slot_" + slot, Base64.getEncoder().encodeToString(this.items[slot].serializeAsBytes()));
+                data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes(this.items[slot]));
             }
         }
         tag.put(DragonEggShellBehavior.ID, data);
@@ -253,12 +253,9 @@ public final class DragonEggShellController extends BlockEntityController {
         ItemStack[] prepared = new ItemStack[8];
         for (int slot = 0; slot < 8; slot++) {
             String encoded = data.getString("slot_" + slot, "");
-            if (encoded.length() > 2_800_000) {
-                throw new IllegalArgumentException("Oversized dragon shell stack");
-            }
             ItemStack stack;
             try {
-                stack = encoded.isEmpty() ? ItemStack.empty() : ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded));
+                stack = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000);
             } catch (RuntimeException error) {
                 throw new IllegalArgumentException("Invalid saved dragon shell item in slot " + slot, error);
             }

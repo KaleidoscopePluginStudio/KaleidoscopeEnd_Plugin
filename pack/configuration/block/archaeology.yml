@@ -120,7 +120,78 @@ blocks:
       type: kaleidoscope_end:archaeology
       turns_into: minecraft:purpur_block
       brush_loot:
-        pools: []
+        pools:
+          - rolls: 1.0
+            entries:
+              - type: item
+                item: kaleidoscope_end:void_conch
+                weight: 2
+              - type: item
+                item: minecraft:shulker_shell
+                weight: 2
+                functions:
+                  - type: set_count
+                    count:
+                      type: uniform
+                      min: 1
+                      max: 2
+              - type: item
+                item: minecraft:diamond
+                weight: 2
+                functions:
+                  - type: set_count
+                    count:
+                      type: uniform
+                      min: 1
+                      max: 3
+              - type: item
+                item: minecraft:emerald
+                weight: 2
+                functions:
+                  - type: set_count
+                    count:
+                      type: uniform
+                      min: 1
+                      max: 3
+              - type: item
+                item: minecraft:gold_ingot
+                weight: 2
+                functions:
+                  - type: set_count
+                    count:
+                      type: uniform
+                      min: 1
+                      max: 5
+              - type: item
+                item: minecraft:enchanted_book
+                weight: 1
+                functions:
+                  - type: kaleidoscope_end:archaeology_enchantment
+                    enchantment: minecraft:sharpness
+                    level:
+                      type: uniform
+                      min: 1
+                      max: 3
+              - type: item
+                item: minecraft:enchanted_book
+                weight: 1
+                functions:
+                  - type: kaleidoscope_end:archaeology_enchantment
+                    enchantment: minecraft:protection
+                    level:
+                      type: uniform
+                      min: 1
+                      max: 3
+              - type: item
+                item: minecraft:enchanted_book
+                weight: 1
+                functions:
+                  - type: kaleidoscope_end:archaeology_enchantment
+                    enchantment: minecraft:unbreaking
+                    level:
+                      type: uniform
+                      min: 1
+                      max: 3
     states:
       properties:
         dusted:
@@ -205,16 +276,12 @@ blocks:
       appearances:
         '0':
           state: minecraft:dragon_egg
-          transparent: true
         '1':
           state: minecraft:dragon_egg
-          transparent: true
         '2':
           state: minecraft:dragon_egg
-          transparent: true
         '3':
           state: minecraft:dragon_egg
-          transparent: true
       variants:
         dusted=0:
           appearance: '0'

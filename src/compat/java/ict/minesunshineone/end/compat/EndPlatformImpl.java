@@ -2,8 +2,9 @@ package ict.minesunshineone.end.compat;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.effect.EndEffects;
-import net.kyori.adventure.key.Key;
-import net.minecraft.server.level.ServerLevel;
+import net.kaleidoscope.lib.compat.ItemCompat;
+import net.kaleidoscope.lib.compat.RegistryCompat;
+import net.kaleidoscope.lib.util.compat.CapturedBlockWrite;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Mob;
@@ -55,15 +56,8 @@ import java.util.function.Predicate;
 /** Multi-version (1.21.1-26.3) NMS and ByteBuddy adapter for Kaleidoscope End. */
 public final class EndPlatformImpl implements EndPlatform {
     private static final MethodHandle GOAL_SELECTOR = resolveGoalSelector();
-    private static final MethodHandle GET_KEY_COOLDOWN = resolveOptional(Player.class, "getCooldown", Key.class);
-    private static final MethodHandle SET_KEY_COOLDOWN = resolveOptional(Player.class, "setCooldown", Key.class, int.class);
     private static final MethodHandle GET_REMOVAL_REASON = resolveOptional(Entity.class, "getRemovalReason");
-    private static final Attribute TEMPT_RANGE = resolveTemptRange();
-    private static final FoliaCaptureAccess FOLIA_CAPTURE = resolveFoliaCapture();
-
-    private record FoliaCaptureAccess(MethodHandle currentWorldData, MethodHandle captureBlockStates,
-                                      MethodHandle captureTreeGeneration, MethodHandle capturedBlockStates,
-                                      MethodHandle capturedTileEntities) { }
+    private static final Attribute TEMPT_RANGE = RegistryCompat.attribute("tempt_range", "generic.tempt_range");
 
     private static MethodHandle resolveGoalSelector() {
         try {
@@ -78,40 +72,6 @@ public final class EndPlatformImpl implements EndPlatform {
         try {
             return MethodHandles.publicLookup().unreflect(owner.getMethod(name, params));
         } catch (ReflectiveOperationException absentOnOlderPaper) {
-            return null;
-        }
-    }
-
-    private static Attribute resolveTemptRange() {
-        Attribute range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("tempt_range"));
-        if (range == null) {
-            range = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.tempt_range"));
-        }
-        return range;
-    }
-
-    private static FoliaCaptureAccess resolveFoliaCapture() {
-        if (!VersionHelper.hasFoliaPatch) {
-            return null;
-        }
-        try {
-            Method getter = ServerLevel.class.getMethod("getCurrentWorldData");
-            Class<?> dataClass = getter.getReturnType();
-            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-            MethodHandle currentWorldData = lookup.unreflect(getter)
-                    .asType(MethodType.methodType(Object.class, Object.class));
-            Field fBlock = dataClass.getField("captureBlockStates");
-            Field fTree = dataClass.getField("captureTreeGeneration");
-            Field fBlocks = dataClass.getField("capturedBlockStates");
-            Field fTiles = dataClass.getField("capturedTileEntities");
-            return new FoliaCaptureAccess(
-                    currentWorldData,
-                    lookup.unreflectGetter(fBlock).asType(MethodType.methodType(boolean.class, Object.class)),
-                    lookup.unreflectGetter(fTree).asType(MethodType.methodType(boolean.class, Object.class)),
-                    lookup.unreflectGetter(fBlocks).asType(MethodType.methodType(Map.class, Object.class)),
-                    lookup.unreflectGetter(fTiles).asType(MethodType.methodType(Map.class, Object.class))
-            );
-        } catch (ReflectiveOperationException absentOnNonFolia) {
             return null;
         }
     }
@@ -174,21 +134,7 @@ public final class EndPlatformImpl implements EndPlatform {
 
     @Override
     public boolean boneMealTransactionAvailable(Object nativeServerLevel) {
-        if (FOLIA_CAPTURE == null) {
-            return true;
-        }
-        try {
-            Object data = FOLIA_CAPTURE.currentWorldData.invokeExact(nativeServerLevel);
-            if (data == null) {
-                return false;
-            }
-            return !(boolean) FOLIA_CAPTURE.captureBlockStates.invokeExact(data)
-                    && !(boolean) FOLIA_CAPTURE.captureTreeGeneration.invokeExact(data)
-                    && ((Map<?, ?>) FOLIA_CAPTURE.capturedBlockStates.invokeExact(data)).isEmpty()
-                    && ((Map<?, ?>) FOLIA_CAPTURE.capturedTileEntities.invokeExact(data)).isEmpty();
-        } catch (Throwable error) {
-            throw new IllegalStateException("Cannot inspect Folia capture state", error);
-        }
+        return !VersionHelper.hasFoliaPatch || CapturedBlockWrite.isTransactionIdle(nativeServerLevel);
     }
 
     @Override
@@ -198,27 +144,12 @@ public final class EndPlatformImpl implements EndPlatform {
 
     @Override
     public boolean hasKeyCooldown(Player player, String namespacedKey, Material fallbackMaterial) {
-        if (GET_KEY_COOLDOWN != null) {
-            try {
-                return (int) GET_KEY_COOLDOWN.invoke(player, Key.key(namespacedKey)) > 0;
-            } catch (Throwable error) {
-                throw new IllegalStateException("Cannot query key cooldown", error);
-            }
-        }
-        return player.hasCooldown(fallbackMaterial);
+        return ItemCompat.hasKeyCooldown(player, namespacedKey, fallbackMaterial);
     }
 
     @Override
     public void setKeyCooldown(Player player, String namespacedKey, Material fallbackMaterial, int ticks) {
-        if (SET_KEY_COOLDOWN != null) {
-            try {
-                SET_KEY_COOLDOWN.invoke(player, Key.key(namespacedKey), ticks);
-                return;
-            } catch (Throwable error) {
-                throw new IllegalStateException("Cannot set key cooldown", error);
-            }
-        }
-        player.setCooldown(fallbackMaterial, ticks);
+        ItemCompat.setKeyCooldown(player, namespacedKey, fallbackMaterial, ticks);
     }
 
     @Override

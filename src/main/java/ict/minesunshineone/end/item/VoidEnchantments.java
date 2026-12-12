@@ -156,7 +156,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void incoming(EntityDamageEvent event) {
-        if (this.closed || !(event.getEntity() instanceof LivingEntity target)) {
+        if (this.closed || Boolean.TRUE.equals(this.echoing.get()) || !(event.getEntity() instanceof LivingEntity target)) {
             return;
         }
         LivingEntity attacker = RangedActors.attacker(event.getDamageSource());
@@ -188,7 +188,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (damage != event.getDamage()) {
             event.setDamage(damage);
         }
-        boolean echoTriggered = held.echo > 0 && !Boolean.TRUE.equals(this.echoing.get()) && random.nextFloat() < settings.echoChance();
+        boolean echoTriggered = held.echo > 0 && random.nextFloat() < settings.echoChance();
         double extra = echoTriggered ? settings.echoDamage(damage, held.echo) : 0;
         if (echoTriggered || sounds > 0) {
             this.pending.put(event, new Proc(

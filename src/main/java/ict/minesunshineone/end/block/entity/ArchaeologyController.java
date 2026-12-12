@@ -256,6 +256,14 @@ public final class ArchaeologyController extends BlockEntityController {
                     .withParameter(DirectContextParameters.ITEM_IN_HAND, ItemStackUtils.wrap(tool))
                     .build();
             List<Item> items = this.behavior.loot.getRandomItems(holder, world, cePlayer);
+            if (items.isEmpty() && this.behavior.emptyPurpurLoot()) {
+                net.momirealms.craftengine.core.block.BlockDefinition fallbackBlock =
+                        CraftEngineBlocks.byId(net.momirealms.craftengine.core.util.Key.of("kaleidoscope_end:suspicious_end_stone"));
+                ArchaeologyBehavior fallback = fallbackBlock == null ? null : ArchaeologyBehavior.from(fallbackBlock.defaultState());
+                if (fallback != null) {
+                    items = fallback.loot.getRandomItems(holder, world, cePlayer);
+                }
+            }
             if (items.size() > 1) {
                 throw new IllegalStateException("Archaeology table must produce at most one stack");
             }
@@ -397,7 +405,7 @@ public final class ArchaeologyController extends BlockEntityController {
         data.putLong("cooldown", this.cooldown);
         data.putInt("face", this.face == null ? -1 : this.face.ordinal());
         if (!this.loot.isEmpty()) {
-            data.putString("loot", Base64.getEncoder().encodeToString(ItemStackUtils.getBukkitStack(this.loot).serializeAsBytes()));
+            data.putString("loot", net.kaleidoscope.lib.item.Items.encodeBytes(ItemStackUtils.getBukkitStack(this.loot)));
         }
         tag.put(DATA, data);
     }
@@ -423,7 +431,7 @@ public final class ArchaeologyController extends BlockEntityController {
         boolean wasRolled = data.getBoolean("rolled", false);
         String encoded = data.getString("loot", "");
         validateSavedState(data, count, direction, wasRolled, encoded);
-        Item value = encoded.isEmpty() ? Item.empty() : ItemStackUtils.wrap(ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded)));
+        Item value = encoded.isEmpty() ? Item.empty() : ItemStackUtils.wrap(net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 131072));
         if (!value.isEmpty() && (value.count() < 1 || value.count() > 64)) {
             throw new IllegalArgumentException("Invalid archaeology loot count");
         }

@@ -504,6 +504,13 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:item.kaleidoscope_end.ender_dragon_smithing_template>
+      lore:
+        - <!i><lang:item.kaleidoscope_end.ender_dragon_smithing_template.ingredients_description>
+        - ''
+        - <!i><gray><lang:item.minecraft.smithing_template.applies_to>
+        - <!i> <lang:item.kaleidoscope_end.ender_dragon_smithing_template.upgrade_description>
+        - <!i><gray><lang:item.minecraft.smithing_template.ingredients>
+        - <!i> <lang:item.kaleidoscope_end.ender_dragon_smithing_template.applies_to_description>
     model: kaleidoscope_end:item/ender_dragon_smithing_template
     settings:
       trigger_advancement: true
