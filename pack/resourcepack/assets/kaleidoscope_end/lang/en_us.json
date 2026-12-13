@@ -179,6 +179,5 @@
   "tooltip.kaleidoscope_end.placeable": "Placeable",
   "tooltip.kaleidoscope_end.placeable_sneak": "[Sneak + Right-click] Place",
   "category.kaleidoscope_end.foods": "Food and Tea",
-  "category.kaleidoscope_end.others": "Other Items",
-  "category.kaleidoscope_end.dolls": "Dolls"
+  "category.kaleidoscope_end.others": "Other Items"
 }
