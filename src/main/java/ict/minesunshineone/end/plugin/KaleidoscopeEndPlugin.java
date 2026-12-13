@@ -23,17 +23,12 @@ import ict.minesunshineone.end.item.VoidLunchBagContents;
 import ict.minesunshineone.end.item.VoidLunchBagEating;
 import ict.minesunshineone.end.item.VoidLunchBagListener;
 import ict.minesunshineone.end.ui.EndRecipeGuide;
-import io.papermc.paper.command.brigadier.BasicCommand;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
-import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kaleidoscope.lib.block.GuardedBlockItemBehavior;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
-import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
 import net.kaleidoscope.lib.hud.BlockHudService;
 import net.kaleidoscope.lib.item.WalkerEnchantments;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
-import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration.Profile;
 import net.kaleidoscope.lib.world.TreasureTargetRegistry;
@@ -43,17 +38,12 @@ import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.NamespacedKey;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.inventory.ItemStack;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
 public final class KaleidoscopeEndPlugin extends AddonPlugin {
     private EndPlatform platform;
-    private SourceFoodEffectProfiles foodProfiles;
     private EndEffects effects;
     private EndPlatform.ArchaeologyBrushHook archaeology;
 
@@ -103,7 +93,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 3;
+        return 4;
     }
 
     @Override
@@ -114,28 +104,6 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     @Override
     protected List<String> additionalRecipeDescriptions(String station) {
         return EndRecipeGuide.describe(station);
-    }
-
-    @Override
-    protected void additionalStatus(CommandSender sender) {
-        if (this.foodProfiles != null) {
-            Set<String> unresolved = this.foodProfiles.unresolved();
-            if (!unresolved.isEmpty()) {
-                sender.sendMessage("尚无效果提供者：" + String.join(", ", unresolved));
-            }
-        }
-    }
-
-    private void consumed(LivingEntity actor, ItemStack food) {
-        if (this.foodProfiles != null) {
-            this.foodProfiles.apply(actor, food);
-        }
-    }
-
-    private void afterConsumed(LivingEntity actor, ItemStack food) {
-        if (this.foodProfiles != null) {
-            this.foodProfiles.finish(actor, food);
-        }
     }
 
     @Override
@@ -152,18 +120,11 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 List.of("末地锻造升级、可疑方块考古与虚空海螺附魔强化"),
                 EndRecipeGuide.stations()
         );
-        registerRecipeHubCommand();
+        registerRecipeBrowser();
     }
 
     private void registerFoodsAndWorld() {
-        this.foodProfiles = new SourceFoodEffectProfiles(this);
-        registerManagedParser(this.foodProfiles);
-
-        registerConsumption(this::consumed, (actor, food) -> {
-            consumed(actor, food);
-            afterConsumed(actor, food);
-        });
-        ConsumptionService.instance().registerAfter(this, this::afterConsumed);
+        registerSourceFoods(new SourceFoodEffectProfiles(this), null, null);
 
         SourceFeatureDecoration plantDecoration = manage(new SourceFeatureDecoration(getClassLoader(), List.of(
                 new Profile("kaleidoscope_end:suspicious_end_stone_buried", "UNDERGROUND_ORES", 0),
@@ -259,47 +220,5 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 this.effects, this.effects.dreamPlayers(), this.effects::dreamNeeded));
         this.effects.onDreamUsersChanged(dreamHooks::syncActive);
         this.effects.start();
-    }
-
-    private void registerRecipeHubCommand() {
-        String cmdName = commandName() + "recipe";
-        String perm = namespace() + ".recipe.browse";
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(cmdName, new BasicCommand() {
-                    @Override
-                    public void execute(CommandSourceStack source, String[] args) {
-                        CommandSender sender = source.getSender();
-                        if (!sender.hasPermission(perm)) {
-                            sender.sendMessage("没有配方浏览权限");
-                            return;
-                        }
-                        if (!(sender instanceof org.bukkit.entity.Player player)) {
-                            sender.sendMessage("该命令仅限玩家使用");
-                            return;
-                        }
-                        if (args.length > 0 && RecipeHub.hasStation(namespace(), args[0])) {
-                            RecipeHub.openStation(player, namespace(), args[0]);
-                        } else {
-                            RecipeHub.openAddon(player, namespace());
-                        }
-                    }
-
-                    @Override
-                    public Collection<String> suggest(CommandSourceStack source, String[] args) {
-                        if (args.length <= 1) {
-                            String prefix = args.length == 0 ? "" : args[0];
-                            return EndRecipeGuide.stationIds().stream()
-                                    .filter(id -> id.startsWith(prefix))
-                                    .sorted()
-                                    .toList();
-                        }
-                        return List.of();
-                    }
-
-                    @Override
-                    public String permission() {
-                        return perm;
-                    }
-                }));
     }
 }

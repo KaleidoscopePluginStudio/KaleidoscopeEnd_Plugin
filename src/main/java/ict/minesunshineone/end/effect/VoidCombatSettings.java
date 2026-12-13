@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.effect;
 
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
@@ -7,10 +8,9 @@ import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.entity.EntityType;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Consumer;
 
 /** Source combat settings compile once per CE reload, then publish as one immutable snapshot. */
-public final class VoidCombatSettings extends IdSectionConfigParser {
+public final class VoidCombatSettings extends RetainingSectionParser {
     public record Settings(Set<EntityType> endMobs,double assaultChance,double assaultBase,double shotChance,double shotBase,
                            double echoChance,double echoPercent,double echoPerLevel,double echoFlat,double echoFlatPerLevel,double echoRadius) {
         public Settings {
@@ -24,7 +24,7 @@ public final class VoidCombatSettings extends IdSectionConfigParser {
     public static final Settings DEFAULTS=new Settings(Set.of(EntityType.ENDERMAN,EntityType.ENDERMITE,EntityType.SHULKER,EntityType.ENDER_DRAGON),.15,1,.15,1,.25,.4,.15,2,1,4);
     private final LoadingStage stage=new LoadingStage("end void combat");
     private volatile Settings active=DEFAULTS;
-    private Settings pending;private boolean failed;
+    private Settings pending;
     private static void range(double value,double min,double max){if(!Double.isFinite(value)||value<min||value>max)throw new IllegalArgumentException("Void combat value outside source range "+min+".."+max);}
     public Settings current(){return active;}
     @Override public Key type(){return Key.of("kaleidoscope_end:void_combat");}
@@ -32,13 +32,12 @@ public final class VoidCombatSettings extends IdSectionConfigParser {
     @Override public LoadingStage loadingStage(){return stage;}
     @Override public List<LoadingStage> dependencies(){return List.of();}
     @Override public int count(){return pending==null?0:1;}
-    @Override public void preProcess(){pending=null;failed=false;clearIdToPath();}
-    @Override public void setErrorHandler(Consumer<ResourceException> handler){super.setErrorHandler(error->{failed=true;handler.accept(error);});}
+    @Override public void preProcess(){pending=null;clearIdToPath();}
     @Override protected synchronized void parseSection(Pack pack,Path path,Key id,ConfigSection section){
         if(pending!=null)throw new IllegalArgumentException("Only one End combat settings section is supported");
         pending=read(section);
     }
-    @Override public void postProcess(){if(!failed)active=pending==null?DEFAULTS:pending;}
+    @Override public void postProcess(){if(!loadFailed())active=pending==null?DEFAULTS:pending;}
     static Settings read(ConfigSection section){
         Set<EntityType> types=EnumSet.noneOf(EntityType.class);
         for(String id:section.getStringList("extra_end_mobs",List.of("minecraft:enderman","minecraft:endermite","minecraft:shulker","minecraft:ender_dragon"))){

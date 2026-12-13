@@ -57,6 +57,8 @@ dependencies {
     compileOnly "net.kaleidoscope:kaleidoscope-lib:${kaleidoscopeLibVersion}"
     compileOnly "net.kaleidoscope:kaleidoscope-cookery:${kaleidoscopeCookeryVersion}"
 
+    testRuntimeOnly fileTree(new File(serverHome, 'plugins/CraftEngine/libs')) { include 'org/snakeyaml/**/*-remapped.jar' }
+
     // Compat sourceSet isolates multi-version NMS / ByteBuddy adapters while still compiling to Java 21 (major 65).
     compatCompileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
     if (nativeRuntimeFile != null && nativeRuntimeFile.isFile()) {

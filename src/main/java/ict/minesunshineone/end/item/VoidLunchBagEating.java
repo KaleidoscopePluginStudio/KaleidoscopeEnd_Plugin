@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.effect.EndEffects;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
@@ -180,7 +181,7 @@ public final class VoidLunchBagEating {
 
         ItemStack remainder = event.getReplacement() != null ? event.getReplacement() : result;
         if ((remainder == null || remainder.isEmpty()) && event.getReplacement() == null) {
-            Key carrier = DishCarriers.of(ItemStackUtils.wrap(eaten).id());
+            Key carrier = DishCarriers.of(Items.key(eaten));
             if (carrier != null) {
                 Item built = Item.byId(carrier);
                 if (!ItemUtils.isEmpty(built)) {
