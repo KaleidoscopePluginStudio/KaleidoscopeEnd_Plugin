@@ -4,7 +4,6 @@ import io.papermc.paper.event.block.DragonEggFormEvent;
 import net.kaleidoscope.lib.combat.RangedActors;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
-import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
@@ -63,7 +62,7 @@ public final class ArchaeologyAcquisition implements Listener {
                 ItemStack original = inventory.getItem(slot);
                 if (original == null
                         || original.getType() != Material.DRAGON_EGG
-                        || !ItemStackUtils.wrap(original).id().equals(Key.of("minecraft:dragon_egg"))) {
+                        || !Items.key(original).equals(Key.of("minecraft:dragon_egg"))) {
                     continue;
                 }
                 ItemStack replacement = Items.create(EGG, original.getAmount());

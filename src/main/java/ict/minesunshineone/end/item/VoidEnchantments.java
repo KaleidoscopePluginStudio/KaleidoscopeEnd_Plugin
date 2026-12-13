@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import ict.minesunshineone.end.effect.EndEffects;
@@ -240,14 +241,14 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
             return;
         }
         if (proc.sounds > 0) {
-            proc.attacker.getScheduler().run(this.plugin, task -> {
+            SafeScheduler.runEntity(this.plugin, proc.attacker, () -> {
                 if (this.closed) {
                     return;
                 }
                 for (int i = 0; i < proc.sounds; i++) {
                     proc.attacker.getWorld().playSound(proc.attacker.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1, 1);
                 }
-            }, null);
+            });
         }
         if (!proc.echoTriggered) {
             return;
@@ -286,7 +287,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
                     foreign.add(new ChunkPos(x, z));
                     continue;
                 }
-                for (Entity entity : world.getChunkAt(x, z).getEntities()) {
+                var chunk = world.getChunkAt(x, z, false);
+                if (!chunk.isEntitiesLoaded()) continue;
+                for (Entity entity : chunk.getEntities()) {
                     if (entity instanceof LivingEntity living
                             && Bukkit.isOwnedByCurrentRegion(living)
                             && area.overlaps(living.getBoundingBox())) {
@@ -297,7 +300,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         }
         strike(proc, local, hit, true);
         for (ChunkPos position : foreign) {
-            Bukkit.getRegionScheduler().execute(this.plugin, world, position.x, position.z,
+            SafeScheduler.runRegion(this.plugin, world, position.x, position.z,
                     () -> strikeChunk(proc, world, position.x, position.z, hit));
         }
     }
@@ -321,7 +324,8 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (this.closed || !Bukkit.isOwnedByCurrentRegion(world, x, z) || !world.isChunkLoaded(x, z)) {
             return;
         }
-        strike(proc, Arrays.asList(world.getChunkAt(x, z).getEntities()), hit, false);
+        var chunk = world.getChunkAt(x, z, false);
+        if (chunk.isEntitiesLoaded()) strike(proc, Arrays.asList(chunk.getEntities()), hit, false);
     }
 
     private void strike(Proc proc, Iterable<? extends Entity> candidates, Set<UUID> hit, boolean localRegion) {

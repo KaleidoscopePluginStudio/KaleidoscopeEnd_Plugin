@@ -1,9 +1,9 @@
 package ict.minesunshineone.end.block;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.entity.DragonEggShellController;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -63,12 +63,7 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
     }
 
     public static DragonEggShellController controller(Location at) {
-        if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) || !Bukkit.isOwnedByCurrentRegion(at)) {
-            return null;
-        }
-        BlockEntity entity = BukkitAdaptor.adapt(at.getWorld()).storageWorld()
-                .getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()));
-        return entity == null ? null : entity.controller.get(DragonEggShellController.class, 0);
+        return BlockControllers.interactive(at, DragonEggShellController.class);
     }
 
     @Override

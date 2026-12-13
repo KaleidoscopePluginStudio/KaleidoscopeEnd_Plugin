@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.end.EndPlatform;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import net.kaleidoscope.cookery.block.behavior.FruitBasketBehavior;
@@ -7,13 +8,9 @@ import net.kaleidoscope.cookery.block.entity.FruitBasketController;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
-import net.momirealms.craftengine.bukkit.world.BukkitWorldManager;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
-import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.ItemUtils;
-import net.momirealms.craftengine.core.world.BlockPos;
-import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -87,12 +84,7 @@ public final class VoidLunchBagListener implements Listener {
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, at)) {
             return;
         }
-        CEWorld ceWorld = BukkitWorldManager.instance().getWorld(block.getWorld().getUID()).storageWorld();
-        BlockEntity blockEntity = ceWorld.getBlockEntityAtIfLoaded(new BlockPos(block.getX(), block.getY(), block.getZ()));
-        if (blockEntity == null || !blockEntity.isValid()) {
-            return;
-        }
-        FruitBasketController controller = blockEntity.controller.get(FruitBasketController.class, 0);
+        FruitBasketController controller = BlockControllers.interactive(at, FruitBasketController.class);
         if (controller == null) {
             return;
         }

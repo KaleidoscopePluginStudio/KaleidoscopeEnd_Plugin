@@ -10,9 +10,9 @@ public final class EndBootstrap implements PluginBootstrap {
     public void bootstrap(BootstrapContext context) {
         // This call must live in the addon: an older core cannot know our minimum ABI.
         try {
-            net.kaleidoscope.lib.plugin.KaleidoscopeLibVersion.requireApiLevel(null, 3);
+            net.kaleidoscope.lib.plugin.KaleidoscopeLibVersion.requireApiLevel(null, 5);
         } catch (NoClassDefFoundError | NoSuchMethodError missingApi) {
-            throw new IllegalStateException("请先更新 KaleidoscopeCookeryPlugin（需要 kaleidoscope-lib API >= 3）", missingApi);
+            throw new IllegalStateException("请先更新 KaleidoscopeCookeryPlugin（需要 kaleidoscope-lib API >= 5）", missingApi);
         }
         SourceDataBootstrap.register(context, "enchantment-data.zip", "enchantments");
     }
