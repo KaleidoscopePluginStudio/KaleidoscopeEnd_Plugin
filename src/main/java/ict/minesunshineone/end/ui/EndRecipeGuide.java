@@ -37,21 +37,21 @@ public final class EndRecipeGuide {
                         "末地锻造升级",
                         "minecraft:smithing_table",
                         List.of("使用末影龙锻造模板在锻造台升级末地装备", "可将厨刀、镰刀与嬗变饭袋强化为龙之刃、龙牙镰刀与虚空饭袋"),
-                        EndRecipeGuide::smithingEntries
+                        RecipeHub.indexed(EndRecipeGuide::smithingEntries)
                 ),
                 RecipeHub.Station.of(
                         "archaeology",
                         "可疑方块考古",
                         "minecraft:brush",
                         List.of("使用刷子刷扫末地可疑方块发掘珍稀战利品", "展示全部可能产出、数量区间与权重概率"),
-                        EndRecipeGuide::archaeologyEntries
+                        RecipeHub.indexed(EndRecipeGuide::archaeologyEntries)
                 ),
                 RecipeHub.Station.of(
                         "void_conch",
                         "虚空海螺附魔强化",
                         "kaleidoscope_end:void_conch",
                         List.of("附魔台以虚空海螺替代青金石触发双重附魔合并", "60% 概率附加末地专属虚空附魔"),
-                        EndRecipeGuide::voidConchEntries
+                        RecipeHub.indexed(EndRecipeGuide::voidConchEntries)
                 )
         );
     }

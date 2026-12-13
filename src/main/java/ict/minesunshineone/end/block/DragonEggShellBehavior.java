@@ -30,6 +30,8 @@ import org.bukkit.entity.Player;
 
 public final class DragonEggShellBehavior extends WaterloggedBlockBehavior implements EntityBlock {
     public static final String ID = "kaleidoscope_end:dragon_egg_shell";
+    private record PendingFacing(int x, int y, int z, Direction facing, long nanos) { }
+    private static final ThreadLocal<PendingFacing> PENDING_FACING = new ThreadLocal<>();
     private final KaleidoscopeEndPlugin plugin;
     private final EndPlatform platform;
 
@@ -46,7 +48,18 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
 
     @Override
     public BlockEntityController createBlockEntityController(BlockEntity entity) {
-        return new DragonEggShellController(entity, this.plugin, this.platform);
+        PendingFacing pending = PENDING_FACING.get();
+        Direction facing = null;
+        if (pending != null) {
+            long age = System.nanoTime() - pending.nanos();
+            if (age < 1_000_000_000L && pending.x() == entity.pos.x() && pending.y() == entity.pos.y() && pending.z() == entity.pos.z()) {
+                PENDING_FACING.remove();
+                facing = pending.facing();
+            } else if (age >= 1_000_000_000L) {
+                PENDING_FACING.remove();
+            }
+        }
+        return new DragonEggShellController(entity, this.plugin, this.platform, facing);
     }
 
     public static DragonEggShellController controller(Location at) {
@@ -60,8 +73,9 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
 
     @Override
     public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
-        return super.updateStateForPlacement(context, state)
-                .with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite());
+        BlockPos pos = context.getClickedPos();
+        PENDING_FACING.set(new PendingFacing(pos.x(), pos.y(), pos.z(), context.getHorizontalDirection().opposite(), System.nanoTime()));
+        return super.updateStateForPlacement(context, state);
     }
 
     @Override

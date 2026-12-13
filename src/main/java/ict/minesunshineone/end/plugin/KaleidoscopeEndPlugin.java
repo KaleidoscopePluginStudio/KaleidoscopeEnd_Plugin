@@ -97,8 +97,13 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     }
 
     @Override
+    protected java.util.List<String> requiredBlockPaths() {
+        return java.util.List.of("end_stove", "end_salad", "void_tea", "suspicious_end_stone", "ender_mint");
+    }
+
+    @Override
     protected int requiredLibApiLevel() {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -136,6 +141,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     @Override
     public void onEnable() {
         super.onEnable();
+        if (!isEnabled()) return;
         this.platform = EndPlatform.load();
         registerFoodsAndWorld();
         registerArchaeologyAndBlocks();

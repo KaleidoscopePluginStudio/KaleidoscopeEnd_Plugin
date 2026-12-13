@@ -16,7 +16,7 @@ on:
         required: false
         default: ''
       create_release:
-        description: 'Create/update GitHub Release for this version'
+        description: 'Publish an existing v<version> tag (requires matching dependency tags)'
         required: false
         type: boolean
         default: false
@@ -49,21 +49,35 @@ jobs:
       - name: Resolve build version & release mode
         id: meta
         shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          CREATE_RELEASE: ${{ inputs.create_release }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.version }}" ]]; then
-            VER="${{ inputs.version }}"
-          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             VER="${GITHUB_REF_NAME#v}"
+            if [[ "$GITHUB_REF_NAME" != "v${VER}" || ( -n "$REQUESTED_VERSION" && "$REQUESTED_VERSION" != "$VER" ) ]]; then
+              echo "::error::Version must match the selected v<version> tag"
+              exit 1
+            fi
+          elif [[ -n "$REQUESTED_VERSION" ]]; then
+            VER="$REQUESTED_VERSION"
           else
             VER=$(grep -E "orElse\('[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?'\)" build.gradle | head -n1 | sed -E "s/.*orElse\('([^']+)'\).*/\1/")
           fi
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version"
+            exit 1
+          fi
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
-          if [[ "${{ github.ref_type }}" == "tag" || ( "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.create_release }}" == "true" ) ]]; then
+          if [[ "$GITHUB_REF_TYPE" == tag || "$CREATE_RELEASE" == true ]]; then
+            # A manual release from a branch must also build the tagged source.
+            git checkout --detach "refs/tags/v${VER}"
+            echo "dependency_ref=refs/tags/v${VER}" >> "$GITHUB_OUTPUT"
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
+            echo "dependency_ref=refs/heads/main" >> "$GITHUB_OUTPUT"
             echo "should_release=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "Resolved version=${VER}"
 
       - name: Cache Paper 26.3 + relocated CraftEngine libs
         id: cache-ci-server
@@ -76,17 +90,18 @@ jobs:
         if: steps.cache-ci-server.outputs.cache-hit != 'true'
         run: python3 .github/scripts/prepare_ci_server.py "${{ runner.temp }}/ci-server"
 
-      - name: Checkout & install KaleidoscopeCookery (kaleidoscope-lib)
+      - name: Checkout KaleidoscopeCookery
+        uses: actions/checkout@v4
+        with:
+          repository: KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin
+          ref: ${{ steps.meta.outputs.dependency_ref }}
+          path: .ci-deps/kitchen
+          persist-credentials: false
+
+      - name: Install KaleidoscopeCookery dependencies
+        working-directory: .ci-deps/kitchen
         run: |
           VER="${{ steps.meta.outputs.version }}"
-          TAG="v${VER}"
-          rm -rf "${{ runner.temp }}/kitchen"
-          if git ls-remote --tags https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "refs/tags/${TAG}" | grep -q "${TAG}"; then
-            git clone --depth 1 --branch "${TAG}" https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
-          else
-            git clone --depth 1 --branch main https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
-          fi
-          cd "${{ runner.temp }}/kitchen"
           chmod +x gradlew
           ./gradlew :lib:publishToMavenLocal :plugin:publishToMavenLocal \
             -PserverDir="${{ runner.temp }}/ci-server" \
@@ -151,5 +166,5 @@ jobs:
             gh release create "${TAG}" dist-release/*.jar dist-release/SHA256SUMS.txt \
               --title "${TITLE}" \
               --notes-file dist-release/release-notes.md \
-              --target "${{ github.sha }}"
+              --verify-tag
           fi

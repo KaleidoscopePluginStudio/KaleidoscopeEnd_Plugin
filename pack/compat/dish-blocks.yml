@@ -45,97 +45,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_salad/3
             yaw: 90
@@ -244,121 +228,101 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/4
             yaw: 90
@@ -467,97 +431,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3
             yaw: 90
@@ -658,97 +606,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/void_mutton_steak/3
             yaw: 90
@@ -863,385 +795,321 @@ blocks:
       appearances:
         bites=0,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_0
             yaw: 270
         bites=0,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_1
             yaw: 270
         bites=0,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_0
             yaw: 180
         bites=0,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_1
             yaw: 180
         bites=0,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_0
             yaw: 0
         bites=0,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_1
             yaw: 0
         bites=0,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_0
             yaw: 90
         bites=0,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/0_1
             yaw: 90
         bites=1,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_0
             yaw: 270
         bites=1,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_1
             yaw: 270
         bites=1,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_0
             yaw: 180
         bites=1,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_1
             yaw: 180
         bites=1,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_0
             yaw: 0
         bites=1,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_1
             yaw: 0
         bites=1,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_0
             yaw: 90
         bites=1,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/1_1
             yaw: 90
         bites=2,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_0
             yaw: 270
         bites=2,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_1
             yaw: 270
         bites=2,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_0
             yaw: 180
         bites=2,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_1
             yaw: 180
         bites=2,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_0
             yaw: 0
         bites=2,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_1
             yaw: 0
         bites=2,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_0
             yaw: 90
         bites=2,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/2_1
             yaw: 90
         bites=3,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_0
             yaw: 270
         bites=3,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_1
             yaw: 270
         bites=3,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_0
             yaw: 180
         bites=3,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_1
             yaw: 180
         bites=3,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_0
             yaw: 0
         bites=3,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_1
             yaw: 0
         bites=3,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_0
             yaw: 90
         bites=3,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/3_1
             yaw: 90
         bites=4,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_0
             yaw: 270
         bites=4,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_1
             yaw: 270
         bites=4,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_0
             yaw: 180
         bites=4,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_1
             yaw: 180
         bites=4,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_0
             yaw: 0
         bites=4,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_1
             yaw: 0
         bites=4,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_0
             yaw: 90
         bites=4,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/4_1
             yaw: 90
         bites=5,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_0
             yaw: 270
         bites=5,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_1
             yaw: 270
         bites=5,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_0
             yaw: 180
         bites=5,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_1
             yaw: 180
         bites=5,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_0
             yaw: 0
         bites=5,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_1
             yaw: 0
         bites=5,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_0
             yaw: 90
         bites=5,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/5_1
             yaw: 90
         bites=6,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_0
             yaw: 270
         bites=6,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_1
             yaw: 270
         bites=6,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_0
             yaw: 180
         bites=6,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_1
             yaw: 180
         bites=6,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_0
             yaw: 0
         bites=6,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_1
             yaw: 0
         bites=6,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_0
             yaw: 90
         bites=6,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/6_1
             yaw: 90
         bites=7,facing=east,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_0
             yaw: 270
         bites=7,facing=east,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1
             yaw: 270
         bites=7,facing=north,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_0
             yaw: 180
         bites=7,facing=north,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1
             yaw: 180
         bites=7,facing=south,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_0
             yaw: 0
         bites=7,facing=south,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1
             yaw: 0
         bites=7,facing=west,position=0:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_0
             yaw: 90
         bites=7,facing=west,position=1:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1
             yaw: 90
@@ -1441,97 +1309,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/3
             yaw: 90
@@ -1640,121 +1492,101 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/4
             yaw: 90
@@ -1871,97 +1703,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/3
             yaw: 90
@@ -2070,97 +1886,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/3
             yaw: 90

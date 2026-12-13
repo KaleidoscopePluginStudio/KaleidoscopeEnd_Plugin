@@ -7,6 +7,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import ict.minesunshineone.end.EndPlatform;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import net.kaleidoscope.lib.effect.EffectEntities;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -55,6 +56,20 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private volatile boolean closed;
 
+    static final class SearchCooldown {
+        private static final int INTERVAL = 10;
+        private int remaining;
+
+        boolean tick() {
+            if (this.remaining > 0) {
+                this.remaining--;
+                return false;
+            }
+            this.remaining = INTERVAL - 1;
+            return true;
+        }
+    }
+
     private final class State implements Goal<Endermite> {
         final Endermite mob;
         final Object raw;
@@ -63,7 +78,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         ScheduledTask task;
         int love;
         int time;
-        int search;
+        final SearchCooldown search = new SearchCooldown();
         int removedAge;
         long ready;
         volatile boolean migrating;
@@ -178,6 +193,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             if (old != null && old.migrating && old.world == next.world
                     && (System.nanoTime() - old.migratingSince) <= MIGRATION_TTL_NANOS) {
                 next.time = old.time;
+                next.search.remaining = old.search.remaining;
                 next.ready = (long) mob.getTicksLived() + Math.max(0, old.ready - old.removedAge);
                 next.food = old.food.clone();
             }
@@ -197,7 +213,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     }
 
     private static boolean canCompleteFeeding(Player actor, Endermite mob, EquipmentSlot slot, ItemStack before) {
-        if (!mob.isValid() || mob.isDead() || !Bukkit.isOwnedByCurrentRegion(mob)) {
+        if (!Bukkit.isOwnedByCurrentRegion(mob) || !mob.isValid() || mob.isDead()) {
             return false;
         }
         if (!Bukkit.isOwnedByCurrentRegion(actor) || actor.isDead() || actor.getGameMode() == GameMode.SPECTATOR) {
@@ -233,6 +249,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         }
         if (mob.getTicksLived() >= state.ready) {
             state.love = 600;
+            state.search.remaining = 0;
             state.food = before.clone();
             state.food.setAmount(1);
             mob.getPersistentDataContainer().set(FED, PersistentDataType.BYTE, (byte) 1);
@@ -253,6 +270,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void target(EntityTargetLivingEntityEvent event) {
         if (event.getEntity() instanceof Endermite mob
+                && Bukkit.isOwnedByCurrentRegion(mob)
                 && event.getTarget() instanceof Player
                 && event.getReason() == EntityTargetEvent.TargetReason.CLOSEST_PLAYER
                 && mob.getPersistentDataContainer().getOrDefault(FED, PersistentDataType.BYTE, (byte) 0) == 1) {
@@ -264,51 +282,53 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (state.task != null) {
             return;
         }
+        UUID id = state.mob.getUniqueId();
         state.task = state.mob.getScheduler().runAtFixedRate(this.plugin, task -> {
-            if (this.closed || !state.mob.isValid() || state.mob.isDead() || state.love <= 0) {
+            if (this.closed || this.states.get(id) != state || state.migrating
+                    || !Bukkit.isOwnedByCurrentRegion(state.mob) || !state.mob.isValid()
+                    || state.mob.isDead() || state.love <= 0) {
                 task.cancel();
                 state.task = null;
                 return;
             }
             tick(state);
         }, () -> {
-            this.states.remove(state.mob.getUniqueId(), state);
+            this.states.remove(id, state);
             state.task = null;
         }, 1, 1);
     }
 
     private boolean isValidPartner(State state, State other) {
-        if (other == null || other == state || other.migrating || other.love <= 0) {
-            return false;
-        }
-        if (this.states.get(other.mob.getUniqueId()) != other) {
-            return false;
-        }
-        if (!Bukkit.isOwnedByCurrentRegion(other.mob) || !other.mob.isValid() || other.mob.isDead()) {
+        if (other == null || other == state || other.migrating || !Bukkit.isOwnedByCurrentRegion(other.mob)
+                || this.states.get(other.mob.getUniqueId()) != other || other.love <= 0
+                || !other.mob.isValid() || other.mob.isDead()) {
             return false;
         }
         return other.mob.getWorld() == state.mob.getWorld()
                 && state.mob.getBoundingBox().expand(8).overlaps(other.mob.getBoundingBox());
     }
 
-    private void tick(State state) {
-        if (!isValidPartner(state, state.partner) || state.search-- <= 0) {
-            state.partner = null;
-            for (Entity entity : state.mob.getNearbyEntities(8, 8, 8)) {
-                if (entity instanceof Endermite other && Bukkit.isOwnedByCurrentRegion(other)) {
-                    State candidate = this.states.get(other.getUniqueId());
-                    if (isValidPartner(state, candidate)) {
-                        state.partner = candidate;
-                        break;
-                    }
-                }
+    private State findPartner(State state) {
+        var area = state.mob.getBoundingBox().expand(8);
+        for (Endermite other : EffectEntities.nearbyOwned(state.mob, area, Endermite.class)) {
+            State candidate = this.states.get(other.getUniqueId());
+            if (candidate != null && candidate.mob == other && isValidPartner(state, candidate)) {
+                return candidate;
             }
-            state.search = 10;
         }
-        if (isValidPartner(state, state.partner)) {
+        return null;
+    }
+
+    private void tick(State state) {
+        // Advance even when there is no partner; losing a partner must not bypass the cooldown.
+        boolean refresh = state.search.tick();
+        if (!isValidPartner(state, state.partner)) {
+            state.partner = refresh ? findPartner(state) : null;
+        }
+        if (state.partner != null) {
             State other = state.partner;
             double distance = state.mob.getLocation().distanceSquared(other.mob.getLocation());
-            if (distance >= 9 && (state.search == 10 || !state.mob.getPathfinder().hasPath())) {
+            if (distance >= 9 && (refresh || !state.mob.getPathfinder().hasPath())) {
                 state.mob.getPathfinder().moveTo(other.mob, 1);
             }
             state.mob.lookAt(other.mob, 30, 30);
@@ -372,8 +392,8 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     }
 
     private void removeGoals(State state) {
-        if (state.mob.isValid()
-                && Bukkit.isOwnedByCurrentRegion(state.mob)
+        if (Bukkit.isOwnedByCurrentRegion(state.mob)
+                && state.mob.isValid()
                 && BukkitAdaptor.adapt(state.mob).minecraftEntity() == state.raw) {
             this.platform.removeEndermiteTemptGoal(state.mob, state.temptation);
             Bukkit.getMobGoals().removeGoal(state.mob, state);
@@ -388,7 +408,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             if (state.task != null) {
                 state.task.cancel();
             }
-            if (state.love > 0 && state.mob.isValid() && Bukkit.isOwnedByCurrentRegion(state.mob)) {
+            if (Bukkit.isOwnedByCurrentRegion(state.mob) && state.love > 0 && state.mob.isValid()) {
                 state.save();
             }
             if (Bukkit.isStopping()) {

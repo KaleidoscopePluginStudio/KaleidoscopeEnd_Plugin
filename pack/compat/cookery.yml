@@ -1,4 +1,6 @@
 item_tags:
+  kaleidoscopecookery:caterpillars:
+    - craftengine:kaleidoscope_end:end_caterpillar
   c:cooked_rice:
     - craftengine:kaleidoscopecookery:cooked_rice
   kaleidoscopecookery:kitchen_knife:

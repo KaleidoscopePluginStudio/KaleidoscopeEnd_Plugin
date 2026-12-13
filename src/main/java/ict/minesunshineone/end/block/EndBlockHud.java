@@ -3,6 +3,7 @@ package ict.minesunshineone.end.block;
 import ict.minesunshineone.end.block.entity.ArchaeologyController;
 import ict.minesunshineone.end.block.entity.DragonEggShellController;
 import java.util.List;
+import net.kaleidoscope.lib.hud.BlockHudAccess;
 import net.kaleidoscope.lib.hud.BlockHudSnapshot;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -22,13 +23,15 @@ public final class EndBlockHud {
     }
 
     public static BlockHudSnapshot provide(Player player, Block block, BlockFace face, Location hitLocation) {
-        Location at = block.getLocation();
-        DragonEggShellController shell = DragonEggShellBehavior.controller(at);
+        BlockHudAccess access = BlockHudAccess.target(player, block);
+        var entity = access == null ? null : access.entity();
+        if (entity == null) return null;
+        DragonEggShellController shell = entity.controller.get(DragonEggShellController.class, 0);
         if (shell != null) {
             return provideDragonEggShell(player, shell);
         }
-        ArchaeologyController archaeology = ArchaeologyController.at(at);
-        if (archaeology != null && archaeology.brushes() > 0) {
+        ArchaeologyController archaeology = entity.controller.get(ArchaeologyController.class, 0);
+        if (archaeology != null && ArchaeologyBehavior.from(entity.blockState) != null && archaeology.brushes() > 0) {
             return provideArchaeology(block, archaeology);
         }
         return null;

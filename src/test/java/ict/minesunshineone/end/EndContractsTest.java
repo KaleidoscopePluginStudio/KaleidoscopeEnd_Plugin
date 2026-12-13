@@ -16,6 +16,7 @@ public final class EndContractsTest {
     private static final double EPS = 1e-6;
 
     public static void main(String[] args) throws Exception {
+        ict.minesunshineone.end.entity.EndermiteSearchTest.main(args);
         verifyEffectRules();
         verifyVoidCombatSettings();
         if (args.length > 0) {
@@ -87,6 +88,16 @@ public final class EndContractsTest {
             assertTrue(!yaml.contains("id: kaleidoscope_end/crop_hidden"), rel + " must not use private crop_hidden");
             assertTrue(!yaml.contains("id: kaleidoscope_end/dream_vine_dry"), rel + " must not use private dream_vine_dry");
         }
+
+        // Option 1 state slimming: dragon_egg_shell (no facing) & suspicious_dragon_egg (single state)
+        String shellYaml = Files.readString(packDir.resolve("configuration/furniture/dragon_egg_shell.yml"));
+        assertTrue(!shellYaml.contains("        facing:") && !shellYaml.contains("facing="),
+                "dragon_egg_shell.yml must keep facing in BE");
+        String archYaml = Files.readString(packDir.resolve("configuration/block/archaeology.yml"));
+        int eggSection = archYaml.indexOf("kaleidoscope_end:suspicious_dragon_egg:");
+        assertTrue(eggSection >= 0, "archaeology.yml must define suspicious_dragon_egg");
+        String eggBlock = archYaml.substring(eggSection);
+        assertTrue(!eggBlock.contains("dusted"), "suspicious_dragon_egg must not declare dusted property");
 
         // CP-P3-3: Version-gated 1.21.2+/1.21.5+ item components
         for (String rel : List.of("configuration/item/items.yml", "compat/kitchen-items.yml")) {

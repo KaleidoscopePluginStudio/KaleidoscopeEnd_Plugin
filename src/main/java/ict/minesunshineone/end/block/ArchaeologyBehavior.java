@@ -58,6 +58,7 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
     public final EndPlatform platform;
     public final Material turnsInto;
     public final LootTable loot;
+    private final boolean hasDustedProperty;
     private final boolean emptyPurpurLoot;
     private final List<LootPreview> lootPreviews;
 
@@ -66,11 +67,12 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         this.plugin = plugin;
         this.platform = platform;
         this.turnsInto = Material.matchMaterial(section.getNonEmptyString("turns_into"));
-        if (!(block.<Integer>getProperty("dusted") instanceof IntegerProperty dusted) || dusted.min != 0 || dusted.max != 3) {
-            throw new IllegalArgumentException("Archaeology requires dusted 0..3");
-        }
         if (this.turnsInto != Material.END_STONE && this.turnsInto != Material.PURPUR_BLOCK && this.turnsInto != Material.DRAGON_EGG) {
             throw new IllegalArgumentException("Unknown archaeology substrate");
+        }
+        this.hasDustedProperty = block.<Integer>getProperty("dusted") instanceof IntegerProperty dusted && dusted.min == 0 && dusted.max == 3;
+        if (!this.hasDustedProperty && !egg()) {
+            throw new IllegalArgumentException("Archaeology requires dusted 0..3");
         }
         ConfigSection brushLoot = section.getNonNullSection("brush_loot");
         this.loot = LootTable.fromConfig(brushLoot);
@@ -182,9 +184,13 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         return state == null ? null : state.behavior().getFirst(ArchaeologyBehavior.class);
     }
 
+    public boolean hasDustedProperty() {
+        return this.hasDustedProperty;
+    }
+
     @Override
     public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
-        return state.with(state.<Integer>getProperty("dusted"), 0);
+        return this.hasDustedProperty ? state.with(state.<Integer>getProperty("dusted"), 0) : state;
     }
 
     @Override

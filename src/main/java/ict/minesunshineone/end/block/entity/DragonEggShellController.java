@@ -25,8 +25,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /** Eight stored stacks, no container automation or ticker in the source block. */
@@ -35,16 +35,20 @@ public final class DragonEggShellController extends BlockEntityController {
     private final EndPlatform platform;
     private final ItemStack[] items = new ItemStack[8];
     private final ItemDisplaySlots display;
+    private Direction facing;
+    private boolean persistPending;
     private boolean removed;
     private boolean unloaded;
     private boolean suppressDrops;
     private boolean creativeShell;
     private long breakRevision;
 
-    public DragonEggShellController(BlockEntity entity, KaleidoscopeEndPlugin plugin, EndPlatform platform) {
+    public DragonEggShellController(BlockEntity entity, KaleidoscopeEndPlugin plugin, EndPlatform platform, Direction placedFacing) {
         super(entity);
         this.plugin = plugin;
         this.platform = platform;
+        this.facing = placedFacing != null ? placedFacing : Direction.SOUTH;
+        this.persistPending = placedFacing != null;
         Arrays.setAll(this.items, i -> ItemStack.empty());
         this.display = new ItemDisplaySlots(plugin, entity.pos, 8);
     }
@@ -140,12 +144,11 @@ public final class DragonEggShellController extends BlockEntityController {
 
     private void changed() {
         this.blockEntity.world.blockEntityChanged(this.blockEntity.pos);
-        render(this.blockEntity.blockState);
+        render();
     }
 
-    private void render(ImmutableBlockState state) {
-        Direction facing = state.get(state.<Direction>getProperty("facing"));
-        float angle = switch (facing) {
+    private void render() {
+        float angle = switch (this.facing) {
             case SOUTH -> 0;
             case WEST -> 90;
             case NORTH -> 180;
@@ -186,8 +189,12 @@ public final class DragonEggShellController extends BlockEntityController {
     @Override
     public void onLoad() {
         this.unloaded = false;
+        if (this.persistPending && this.blockEntity.world != null) {
+            this.persistPending = false;
+            this.blockEntity.world.blockEntityChanged(this.blockEntity.pos);
+        }
         this.display.activate();
-        render(this.blockEntity.blockState);
+        render();
     }
 
     @Override
@@ -199,7 +206,7 @@ public final class DragonEggShellController extends BlockEntityController {
     @Override
     public void preBlockStateChange(ImmutableBlockState state) {
         if (owned()) {
-            render(state);
+            render();
         }
     }
 
@@ -249,12 +256,25 @@ public final class DragonEggShellController extends BlockEntityController {
     public void saveCustomData(CompoundTag tag) {
         CompoundTag data = new CompoundTag();
         data.putInt("version", 1);
+        data.putString("facing", this.facing.name().toLowerCase(Locale.ROOT));
         for (int slot = 0; slot < 8; slot++) {
             if (!this.items[slot].isEmpty()) {
                 data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes(this.items[slot]));
             }
         }
         tag.put(DragonEggShellBehavior.ID, data);
+    }
+
+    private static Direction parseFacing(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return Direction.SOUTH;
+        }
+        return switch (raw.toLowerCase(Locale.ROOT)) {
+            case "north" -> Direction.NORTH;
+            case "east" -> Direction.EAST;
+            case "west" -> Direction.WEST;
+            default -> Direction.SOUTH;
+        };
     }
 
     @Override
@@ -266,6 +286,8 @@ public final class DragonEggShellController extends BlockEntityController {
         if (data.getInt("version", 1) != 1) {
             throw new IllegalArgumentException("Unsupported dragon shell inventory version");
         }
+        this.facing = parseFacing(data.getString("facing", "south"));
+        this.persistPending = false;
         ItemStack[] prepared = new ItemStack[8];
         for (int slot = 0; slot < 8; slot++) {
             String encoded = data.getString("slot_" + slot, "");
