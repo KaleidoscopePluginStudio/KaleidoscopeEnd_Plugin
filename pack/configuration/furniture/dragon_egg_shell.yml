@@ -18,47 +18,24 @@ blocks:
       type: kaleidoscope_end:dragon_egg_shell
     states:
       properties:
-        facing:
-          type: 4-direction
-          default: south
         waterlogged:
           type: boolean
           default: false
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dragon_egg_shell
             yaw: 180
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dragon_egg_shell
             yaw: 180
       variants:
-        facing=south,waterlogged=false:
+        waterlogged=false:
           appearance: 'false'
-        facing=south,waterlogged=true:
-          appearance: 'true'
-          settings:
-            fluid_state: water
-        facing=west,waterlogged=false:
-          appearance: 'false'
-        facing=west,waterlogged=true:
-          appearance: 'true'
-          settings:
-            fluid_state: water
-        facing=north,waterlogged=false:
-          appearance: 'false'
-        facing=north,waterlogged=true:
-          appearance: 'true'
-          settings:
-            fluid_state: water
-        facing=east,waterlogged=false:
-          appearance: 'false'
-        facing=east,waterlogged=true:
+        waterlogged=true:
           appearance: 'true'
           settings:
             fluid_state: water

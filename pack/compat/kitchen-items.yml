@@ -440,13 +440,17 @@ items:
       components:
         minecraft:max_stack_size: 1
         minecraft:max_damage: 3542
-        minecraft:enchantable:
-          value: 15
-        minecraft:weapon:
-          item_damage_per_attack: 1
-          disable_blocking_for_seconds: 0
-        minecraft:damage_resistant:
-          types: '#minecraft:is_fire'
+        $$>=1.21.2:
+          minecraft:enchantable:
+            value: 15
+          minecraft:damage_resistant:
+            types: '#minecraft:is_fire'
+        $$<1.21.2:
+          minecraft:fire_resistant: {}
+        $$>=1.21.5:
+          minecraft:weapon:
+            item_damage_per_attack: 1
+            disable_blocking_for_seconds: 0
       $$>=1.21.2:
         remove_components:
           - minecraft:repairable
@@ -464,6 +468,50 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_end.kitchen_knife>
     model: kaleidoscope_end:item/dragon_tooth_knife
+    settings:
+      trigger_advancement: true
+  kaleidoscope_end:dragon_tooth_sickle:
+    material: minecraft:netherite_sword
+    data:
+      item_name: <!i><lang:item.kaleidoscope_end.dragon_tooth_sickle>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:max_damage: 3542
+        $$>=1.21.2:
+          minecraft:enchantable:
+            value: 15
+          minecraft:damage_resistant:
+            types: '#minecraft:is_fire'
+        $$<1.21.2:
+          minecraft:fire_resistant: {}
+        $$>=1.21.5:
+          minecraft:weapon:
+            item_damage_per_attack: 1
+            disable_blocking_for_seconds: 0
+      $$>=1.21.2:
+        remove_components:
+          - minecraft:repairable
+      attribute_modifiers:
+        - type: minecraft:attack_damage
+          slot: mainhand
+          id: minecraft:base_attack_damage
+          amount: 10.0
+          operation: add_value
+        - type: minecraft:attack_speed
+          slot: mainhand
+          id: minecraft:base_attack_speed
+          amount: -2.4
+          operation: add_value
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_end.dragon_tooth_sickle>
+    model: kaleidoscope_end:item/dragon_tooth_sickle
+    behavior:
+      type: kaleidoscopecookery:sickle_range_harvest
+      radius: 2
+      height: 2
+      cooldown: 10
+      chain_same_crop: true
+      bonus_drop_fraction: 0.5
     settings:
       trigger_advancement: true
   kaleidoscope_end:dream_berry:
@@ -1092,6 +1140,69 @@ items:
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.void_conch_noodle_soup.maxim>
     model: kaleidoscope_end:item/void_conch_noodle_soup
+  kaleidoscope_end:void_lunch_bag:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_end.void_lunch_bag>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line1>
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line2>
+    model:
+      type: condition
+      property: custom_model_data
+      index: 0
+      on_true: kaleidoscope_end:item/void_lunch_bag_filled
+      on_false: kaleidoscope_end:item/void_lunch_bag
+    legacy_model:
+      path: kaleidoscope_end:item/void_lunch_bag
+    behavior:
+      type: kaleidoscope_end:void_lunch_bag
+    settings:
+      trigger_advancement: true
+  kaleidoscope_end:void_lunch_bag_eating:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_end.void_lunch_bag>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+        minecraft:food:
+          nutrition: 0
+          saturation: 0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          has_consume_particles: true
+          sound: minecraft:entity.generic.eat
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line1>
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line2>
+    model: kaleidoscope_end:item/void_lunch_bag_filled
+  kaleidoscope_end:void_lunch_bag_drinking:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_end.void_lunch_bag>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:rarity: uncommon
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          has_consume_particles: false
+          sound: minecraft:entity.generic.drink
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line1>
+        - <!i><gray><lang:tooltip.kaleidoscope_end.void_lunch_bag.line2>
+    model: kaleidoscope_end:item/void_lunch_bag_filled
   kaleidoscope_end:void_mutton_steak:
     material: minecraft:apple
     data:

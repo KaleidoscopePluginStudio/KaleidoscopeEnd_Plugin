@@ -51,6 +51,7 @@ public final class ArchaeologyController extends BlockEntityController {
     private final ArchaeologyBehavior behavior;
     private final ItemDisplaySlots display;
     private int brushes;
+    private int lastDust = -1;
     private long resetAt;
     private long cooldown;
     private long scheduledAt;
@@ -235,7 +236,9 @@ public final class ArchaeologyController extends BlockEntityController {
         boolean complete = next >= 10;
         BlockData proposed = complete
                 ? this.behavior.turnsInto.createBlockData()
-                : CraftEngineBlocks.getBukkitBlockData(expected.with(expected.<Integer>getProperty("dusted"), stage(next)));
+                : (this.behavior.hasDustedProperty()
+                        ? CraftEngineBlocks.getBukkitBlockData(expected.with(expected.<Integer>getProperty("dusted"), stage(next)))
+                        : CraftEngineBlocks.getBukkitBlockData(expected));
         if (complete || stage(this.brushes) != stage(next)) {
             EntityChangeBlockEvent event = new EntityChangeBlockEvent(actor, at.getBlock(), proposed);
             if (!event.callEvent() || !unchanged(actor, before, expected, tool)) {
@@ -316,22 +319,29 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     private void sync() {
-        ImmutableBlockState state = this.blockEntity.blockState;
-        Property<Integer> property = state.getProperty("dusted");
         int dust = stage(this.brushes);
-        if (state.get(property) == dust) {
+        if (this.behavior.hasDustedProperty()) {
+            ImmutableBlockState state = this.blockEntity.blockState;
+            Property<Integer> property = state.getProperty("dusted");
+            if (state.get(property) == dust) {
+                return;
+            }
+            ImmutableBlockState next = state.with(property, dust);
+            if (!CraftEngineBlocks.place(location(), next, false)) {
+                throw new IllegalStateException("Cannot update archaeology dust state");
+            }
+            this.blockEntity.setBlockState(next);
+            render();
             return;
         }
-        ImmutableBlockState next = state.with(property, dust);
-        if (!CraftEngineBlocks.place(location(), next, false)) {
-            throw new IllegalStateException("Cannot update archaeology dust state");
+        if (this.lastDust != dust) {
+            render();
         }
-        this.blockEntity.setBlockState(next);
-        render();
     }
 
     private void render() {
         int dust = stage(this.brushes);
+        this.lastDust = dust;
         if (dust == 0 || this.loot.isEmpty() || this.face == null) {
             this.display.publish(List.of());
             return;

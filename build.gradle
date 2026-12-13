@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.9').get()
+version = providers.gradleProperty('version').orElse('26.12.10').get()
 
 repositories {
     mavenLocal()
@@ -11,8 +11,8 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.9').get()
-def kaleidoscopeCookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse('26.12.9').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.10').get()
+def kaleidoscopeCookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse('26.12.10').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 def detectServerJar = { File home ->
@@ -76,6 +76,22 @@ sourceSets.named('compat') {
     compileClasspath = configurations.compatCompileClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
     runtimeClasspath = output + compileClasspath
 }
+
+sourceSets.named('test') {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath
+}
+
+tasks.named('test') { failOnNoDiscoveredTests = false }
+
+def verifyEndContracts = tasks.register('verifyEndContracts', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('ict.minesunshineone.end.EndContractsTest')
+    args layout.projectDirectory.dir('pack').asFile.absolutePath
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+}
+
+tasks.named('check') { dependsOn verifyEndContracts }
 
 tasks.named('compileCompatJava') {
     doFirst {

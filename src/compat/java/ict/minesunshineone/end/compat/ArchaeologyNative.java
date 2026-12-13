@@ -17,30 +17,22 @@ import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.MemberSubstitution;
 import net.momirealms.craftengine.libraries.bytebuddy.description.modifier.FieldManifestation;
 import net.momirealms.craftengine.libraries.bytebuddy.description.modifier.Ownership;
 import net.momirealms.craftengine.libraries.bytebuddy.description.modifier.Visibility;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.loading.ClassLoadingStrategy;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.MethodCall;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -57,8 +49,7 @@ final class ArchaeologyNative implements EndPlatform.ArchaeologyBrushHook {
             state -> ((BlockBehaviour.BlockStateBase) state).getBlock();
 
     private final JavaPlugin plugin;
-    private final Instrumentation instrumentation;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final Field entityLookup;
     private final Field soundLookup;
     private final Field callback;
@@ -116,37 +107,22 @@ final class ArchaeologyNative implements EndPlatform.ArchaeologyBrushHook {
             this.entityLookup.set(null, (BiFunction<Object, Object, Object>) this::entity);
             this.soundLookup.set(null, (Function<Object, Object>) this::soundBlock);
 
-            this.instrumentation = NativeHookInstaller.instrumentation();
-            AtomicReference<Throwable> failure = new AtomicReference<>();
-            AtomicInteger applied = new AtomicInteger();
             Method entityMethod = bridge.getMethod("entity", BlockGetter.class, BlockPos.class);
             Method soundMethod = bridge.getMethod("soundBlock", BlockBehaviour.BlockStateBase.class);
-            this.transformer = new AgentBuilder.Default()
-                    .disableClassFormatChanges()
-                    .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                    .with(new AgentBuilder.Listener.Adapter() {
-                        @Override
-                        public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                            failure.compareAndSet(null, error);
-                        }
-
-                        @Override
-                        public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module, boolean loaded, DynamicType dynamic) {
-                            applied.incrementAndGet();
-                        }
-                    })
-                    .type(is(BrushItem.class))
-                    .transform((builder, type, loader, module, domain) -> builder
-                            .visit(MemberSubstitution.strict()
-                                    .method(named("getBlockEntity").and(takesArguments(BlockPos.class)).and(returns(BlockEntity.class))).replaceWith(entityMethod)
-                                    .method(named("getBlock").and(takesArguments(0)).and(returns(Block.class))).replaceWith(soundMethod)
-                                    .on(named("onUseTick").and(takesArguments(4)))))
-                    .installOn(this.instrumentation);
-            if (failure.get() != null || applied.get() != 1) {
-                this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+            try {
+                this.hook = NativeHookInstaller.retransform(
+                        "kaleidoscope_end:archaeology_brush",
+                        is(BrushItem.class),
+                        1,
+                        (builder, type, loader, module, domain) -> builder
+                                .visit(MemberSubstitution.strict()
+                                        .method(named("getBlockEntity").and(takesArguments(BlockPos.class)).and(returns(BlockEntity.class))).replaceWith(entityMethod)
+                                        .method(named("getBlock").and(takesArguments(0)).and(returns(Block.class))).replaceWith(soundMethod)
+                                        .on(named("onUseTick").and(takesArguments(4)))));
+            } catch (RuntimeException | Error error) {
                 this.entityLookup.set(null, VANILLA_ENTITY);
                 this.soundLookup.set(null, VANILLA_BLOCK);
-                throw new IllegalStateException("Native archaeology brush hook not installed", failure.get());
+                throw error;
             }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native archaeology API changed", error);
@@ -206,15 +182,15 @@ final class ArchaeologyNative implements EndPlatform.ArchaeologyBrushHook {
 
     @Override
     public void close() {
-        boolean reset = this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
         try {
-            this.entityLookup.set(null, VANILLA_ENTITY);
-            this.soundLookup.set(null, VANILLA_BLOCK);
-        } catch (IllegalAccessException error) {
-            throw new IllegalStateException(error);
-        }
-        if (!reset) {
-            throw new IllegalStateException("Native archaeology brush reset rejected");
+            this.hook.close();
+        } finally {
+            try {
+                this.entityLookup.set(null, VANILLA_ENTITY);
+                this.soundLookup.set(null, VANILLA_BLOCK);
+            } catch (IllegalAccessException error) {
+                throw new IllegalStateException(error);
+            }
         }
     }
 }

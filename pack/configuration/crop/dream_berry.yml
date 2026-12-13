@@ -45,14 +45,14 @@ blocks:
         berries=false:
           auto_state:
             type: sugar_cane
-            id: kaleidoscope_end/dream_vine_dry
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dream_vine/dream_berry_head/false
         berries=true:
           auto_state:
             type: sugar_cane
-            id: kaleidoscope_end/dream_vine_dry
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dream_vine/dream_berry_head/true
@@ -199,14 +199,14 @@ blocks:
         berries=false:
           auto_state:
             type: sugar_cane
-            id: kaleidoscope_end/dream_vine_dry
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dream_vine/dream_berry_plant/false
         berries=true:
           auto_state:
             type: sugar_cane
-            id: kaleidoscope_end/dream_vine_dry
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_end/dream_vine/dream_berry_plant/true

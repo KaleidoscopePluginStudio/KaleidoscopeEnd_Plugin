@@ -1,26 +1,24 @@
 package ict.minesunshineone.end.ui;
 
 import ict.minesunshineone.end.block.ArchaeologyBehavior;
+import net.kaleidoscope.lib.recipe.CraftEngineRecipeEntries;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.ui.GuiIcons;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.item.recipe.CustomSmithingTransformRecipe;
-import net.momirealms.craftengine.core.item.recipe.Ingredient;
 import net.momirealms.craftengine.core.item.recipe.Recipe;
 import net.momirealms.craftengine.core.item.recipe.RecipeManager;
 import net.momirealms.craftengine.core.item.recipe.RecipeType;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.util.Key;
-import net.momirealms.craftengine.core.util.UniqueKey;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public final class EndRecipeGuide {
     private static final String NAMESPACE = "kaleidoscope_end";
@@ -38,22 +36,22 @@ public final class EndRecipeGuide {
                         "smithing",
                         "末地锻造升级",
                         "minecraft:smithing_table",
-                        List.of("使用末影龙锻造模板在锻造台升级厨刀", "保留原装备组件并强化为龙之刃"),
-                        EndRecipeGuide::smithingEntries
+                        List.of("使用末影龙锻造模板在锻造台升级末地装备", "可将厨刀、镰刀与嬗变饭袋强化为龙之刃、龙牙镰刀与虚空饭袋"),
+                        RecipeHub.indexed(EndRecipeGuide::smithingEntries)
                 ),
                 RecipeHub.Station.of(
                         "archaeology",
                         "可疑方块考古",
                         "minecraft:brush",
                         List.of("使用刷子刷扫末地可疑方块发掘珍稀战利品", "展示全部可能产出、数量区间与权重概率"),
-                        EndRecipeGuide::archaeologyEntries
+                        RecipeHub.indexed(EndRecipeGuide::archaeologyEntries)
                 ),
                 RecipeHub.Station.of(
                         "void_conch",
                         "虚空海螺附魔强化",
                         "kaleidoscope_end:void_conch",
                         List.of("附魔台以虚空海螺替代青金石触发双重附魔合并", "60% 概率附加末地专属虚空附魔"),
-                        EndRecipeGuide::voidConchEntries
+                        RecipeHub.indexed(EndRecipeGuide::voidConchEntries)
                 )
         );
     }
@@ -63,19 +61,7 @@ public final class EndRecipeGuide {
     }
 
     public static List<String> describe(String station) {
-        List<String> lines = new ArrayList<>();
-        for (RecipeHub.Station entry : stations()) {
-            if (!"all".equalsIgnoreCase(station) && !entry.id().equalsIgnoreCase(station)) {
-                continue;
-            }
-            for (RecipeEntry recipe : entry.snapshot()) {
-                String inputs = recipe.inputs().stream()
-                        .map(slot -> String.join("/", slot.choices()) + (slot.count() > 1 ? " ×" + slot.count() : ""))
-                        .collect(Collectors.joining(" + "));
-                lines.add(entry.title() + ": " + inputs + " → " + recipe.result().itemId() + " ×" + recipe.result().count());
-            }
-        }
-        return lines;
+        return CraftEngineRecipeEntries.describeStations(stations(), station);
     }
 
     private static List<RecipeEntry> smithingEntries() {
@@ -85,27 +71,33 @@ public final class EndRecipeGuide {
             if (!NAMESPACE.equals(recipe.id().namespace()) || !(recipe instanceof CustomSmithingTransformRecipe smithing)) {
                 continue;
             }
-            List<String> templateIds = ingredientIds(smithing.template());
-            List<String> baseIds = ingredientIds(smithing.base());
-            List<String> additionIds = ingredientIds(smithing.addition());
+            List<String> templateIds = CraftEngineRecipeEntries.ingredientIds(smithing.template());
+            List<String> baseIds = CraftEngineRecipeEntries.ingredientIds(smithing.base());
+            List<String> additionIds = CraftEngineRecipeEntries.ingredientIds(smithing.addition());
             if (baseIds.isEmpty()) {
                 continue;
             }
+            String resultId = smithing.result().item().id().asString();
             RecipeEntry.Builder builder = RecipeEntry.builder(
                             smithing.id().asString(),
-                            smithing.result().item().id().asString(),
-                            clampCount(smithing.result().count())
+                            resultId,
+                            CraftEngineRecipeEntries.clampCount(smithing.result().count())
                     )
                     .ordered(true)
                     .note("在锻造台按顺序放入：锻造模板 → 基底装备 → 升级材料")
                     .searchTerm("锻造")
-                    .searchTerm("smithing")
-                    .searchTerm("龙之刃")
-                    .searchTerm("龙牙刀");
+                    .searchTerm("smithing");
+            if (resultId.endsWith(":dragon_tooth_knife")) {
+                builder.searchTerm("龙之刃").searchTerm("龙牙刀");
+            } else if (resultId.endsWith(":dragon_tooth_sickle")) {
+                builder.searchTerm("龙牙镰刀").searchTerm("镰刀").searchTerm("sickle");
+            } else if (resultId.endsWith(":void_lunch_bag")) {
+                builder.searchTerm("虚空饭袋").searchTerm("饭袋").searchTerm("lunch_bag");
+            }
             if (!templateIds.isEmpty()) {
                 builder.input(new RecipeEntry.InputSlot(
                         templateIds,
-                        clampCount(smithing.template().count()),
+                        CraftEngineRecipeEntries.clampCount(smithing.template().count()),
                         false,
                         null,
                         List.of("锻造台槽位 1：锻造模板")
@@ -113,7 +105,7 @@ public final class EndRecipeGuide {
             }
             builder.input(new RecipeEntry.InputSlot(
                     baseIds,
-                    clampCount(smithing.base().count()),
+                    CraftEngineRecipeEntries.clampCount(smithing.base().count()),
                     false,
                     null,
                     List.of("锻造台槽位 2：基底装备")
@@ -121,7 +113,7 @@ public final class EndRecipeGuide {
             if (!additionIds.isEmpty()) {
                 builder.input(new RecipeEntry.InputSlot(
                         additionIds,
-                        clampCount(smithing.addition().count()),
+                        CraftEngineRecipeEntries.clampCount(smithing.addition().count()),
                         false,
                         null,
                         List.of("锻造台槽位 3：升级材料")
@@ -215,7 +207,7 @@ public final class EndRecipeGuide {
                 }
                 builder.byproduct(new RecipeEntry.ByproductSlot(
                         preview.itemId(),
-                        clampCount(preview.maxCount()),
+                        CraftEngineRecipeEntries.clampCount(preview.maxCount()),
                         preview.probability(),
                         lootLore
                 ));
@@ -321,24 +313,5 @@ public final class EndRecipeGuide {
                 .searchTerm(id)
                 .searchTerm(title)
                 .build();
-    }
-
-    private static List<String> ingredientIds(Ingredient ingredient) {
-        if (ingredient == null) {
-            return List.of();
-        }
-        List<String> ids = new ArrayList<>();
-        for (UniqueKey uniqueKey : ingredient.items()) {
-            String key = uniqueKey.key().asString();
-            if (!ids.contains(key)) {
-                ids.add(key);
-            }
-        }
-        ids.sort(String::compareTo);
-        return ids;
-    }
-
-    private static int clampCount(int count) {
-        return Math.max(1, Math.min(64, count));
     }
 }

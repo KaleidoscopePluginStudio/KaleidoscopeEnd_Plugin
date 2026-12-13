@@ -102,6 +102,15 @@ recipes:
     result:
       id: kaleidoscope_end:dragon_tooth_knife
       count: 1
+  kaleidoscope_end:imported/kaleidoscope_end/dragon_tooth_sickle:
+    type: smithing_transform
+    template_type: kaleidoscope_end:ender_dragon_smithing_template
+    base: kaleidoscopecookery:sickle
+    addition: kaleidoscope_end:dragon_tooth
+    merge_components: true
+    result:
+      id: kaleidoscope_end:dragon_tooth_sickle
+      count: 1
   kaleidoscope_end:imported/kaleidoscope_end/end_stove:
     type: shaped
     result:
@@ -239,6 +248,15 @@ recipes:
       $$>=26.3: 200
       $$<26.3: 100
     experience: 0.35
+  kaleidoscope_end:imported/kaleidoscope_end/void_lunch_bag:
+    type: smithing_transform
+    template_type: kaleidoscope_end:ender_dragon_smithing_template
+    base: kaleidoscopecookery:transmutation_lunch_bag
+    addition: kaleidoscope_end:void_conch
+    merge_components: true
+    result:
+      id: kaleidoscope_end:void_lunch_bag
+      count: 1
   kaleidoscope_end:imported/kaleidoscope_end/void_tea_bag:
     type: shaped
     result:

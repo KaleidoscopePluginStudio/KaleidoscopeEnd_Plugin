@@ -79,19 +79,19 @@ blocks:
           default: 0
       appearances:
         '0':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_end_stone_0
         '1':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_end_stone_1
         '2':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_end_stone_2
         '3':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_end_stone_3
       variants:
@@ -201,19 +201,19 @@ blocks:
           default: 0
       appearances:
         '0':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_purpur_block_0
         '1':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_purpur_block_1
         '2':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_purpur_block_2
         '3':
-          auto_state: solid
+          auto_state: note_block
           model:
             path: kaleidoscope_end:block/suspicious_purpur_block_3
       variants:
@@ -266,31 +266,8 @@ blocks:
                       type: uniform
                       min: 1
                       max: 3
-    states:
-      properties:
-        dusted:
-          type: int
-          min: 0
-          max: 3
-          default: 0
-      appearances:
-        '0':
-          state: minecraft:dragon_egg
-        '1':
-          state: minecraft:dragon_egg
-        '2':
-          state: minecraft:dragon_egg
-        '3':
-          state: minecraft:dragon_egg
-      variants:
-        dusted=0:
-          appearance: '0'
-        dusted=1:
-          appearance: '1'
-        dusted=2:
-          appearance: '2'
-        dusted=3:
-          appearance: '3'
+    state:
+      state: minecraft:dragon_egg
     loot:
       pools:
         - rolls: 1

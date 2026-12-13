@@ -205,8 +205,8 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         return this.dreamPlayers.contains(actor);
     }
 
-    public Object dreamOverride(Object actor, Object[] call) {
-        return dreamNeeded() ? this.platform.evaluateDream(this, actor, call) : null;
+    public Set<UUID> dreamPlayers() {
+        return this.dreamPlayers;
     }
 
     public boolean voidNeeded() {
