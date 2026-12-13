@@ -179,6 +179,5 @@
   "tooltip.kaleidoscope_end.placeable": "可放置",
   "tooltip.kaleidoscope_end.placeable_sneak": "[潜行 + 右键] 放置",
   "category.kaleidoscope_end.foods": "食物与茶饮",
-  "category.kaleidoscope_end.others": "其他物品",
-  "category.kaleidoscope_end.dolls": "玩偶"
+  "category.kaleidoscope_end.others": "其他物品"
 }
