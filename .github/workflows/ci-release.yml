@@ -81,10 +81,10 @@ jobs:
           VER="${{ steps.meta.outputs.version }}"
           TAG="v${VER}"
           rm -rf "${{ runner.temp }}/kitchen"
-          if git ls-remote --tags https://github.com/MineSunshineone/KaleidoscopeCookery_Plugin.git "refs/tags/${TAG}" | grep -q "${TAG}"; then
-            git clone --depth 1 --branch "${TAG}" https://github.com/MineSunshineone/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
+          if git ls-remote --tags https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            git clone --depth 1 --branch "${TAG}" https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
           else
-            git clone --depth 1 --branch main https://github.com/MineSunshineone/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
+            git clone --depth 1 --branch main https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin.git "${{ runner.temp }}/kitchen"
           fi
           cd "${{ runner.temp }}/kitchen"
           chmod +x gradlew
