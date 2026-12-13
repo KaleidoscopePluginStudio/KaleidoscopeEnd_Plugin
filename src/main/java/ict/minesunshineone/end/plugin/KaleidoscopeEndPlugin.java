@@ -8,15 +8,20 @@ import ict.minesunshineone.end.block.ChorusFlowerHarvest;
 import ict.minesunshineone.end.block.DragonEggShellBehavior;
 import ict.minesunshineone.end.block.DragonEggShellListener;
 import ict.minesunshineone.end.block.DreamBerryBehavior;
+import ict.minesunshineone.end.block.EndBlockHud;
 import ict.minesunshineone.end.block.EnderMintBehavior;
 import ict.minesunshineone.end.block.EnderMintSickleListener;
 import ict.minesunshineone.end.effect.EndEffects;
-import ict.minesunshineone.end.effect.EndFoodProfiles;
 import ict.minesunshineone.end.effect.VoidCombatSettings;
 import ict.minesunshineone.end.entity.EndermiteFarming;
 import ict.minesunshineone.end.item.DragonBreathBucketBehavior;
 import ict.minesunshineone.end.item.DragonDustBehavior;
+import ict.minesunshineone.end.item.DragonToothSickleAnvilListener;
 import ict.minesunshineone.end.item.VoidEnchantments;
+import ict.minesunshineone.end.item.VoidLunchBagBehavior;
+import ict.minesunshineone.end.item.VoidLunchBagContents;
+import ict.minesunshineone.end.item.VoidLunchBagEating;
+import ict.minesunshineone.end.item.VoidLunchBagListener;
 import ict.minesunshineone.end.ui.EndRecipeGuide;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -24,6 +29,8 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kaleidoscope.lib.block.GuardedBlockItemBehavior;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
+import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
+import net.kaleidoscope.lib.hud.BlockHudService;
 import net.kaleidoscope.lib.item.WalkerEnchantments;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.recipe.RecipeHub;
@@ -46,7 +53,7 @@ import java.util.Set;
 
 public final class KaleidoscopeEndPlugin extends AddonPlugin {
     private EndPlatform platform;
-    private EndFoodProfiles foodProfiles;
+    private SourceFoodEffectProfiles foodProfiles;
     private EndEffects effects;
     private EndPlatform.ArchaeologyBrushHook archaeology;
 
@@ -90,6 +97,11 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     }
 
     @Override
+    protected int requiredLibApiLevel() {
+        return 2;
+    }
+
+    @Override
     protected Set<String> additionalStations() {
         return EndRecipeGuide.stationIds();
     }
@@ -125,7 +137,20 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     public void onEnable() {
         super.onEnable();
         this.platform = EndPlatform.load();
-        this.foodProfiles = new EndFoodProfiles(this);
+        registerFoodsAndWorld();
+        registerArchaeologyAndBlocks();
+        registerCombatAndEffects();
+        registerRecipeHub(
+                "森罗末地",
+                "kaleidoscope_end:void_conch",
+                List.of("末地锻造升级、可疑方块考古与虚空海螺附魔强化"),
+                EndRecipeGuide.stations()
+        );
+        registerRecipeHubCommand();
+    }
+
+    private void registerFoodsAndWorld() {
+        this.foodProfiles = new SourceFoodEffectProfiles(this);
         registerManagedParser(this.foodProfiles);
 
         registerConsumption(this::consumed, (actor, food) -> {
@@ -143,24 +168,13 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         )));
         getServer().getPluginManager().registerEvents(plantDecoration, this);
 
-        this.effects = manage(new EndEffects(this, this.platform));
-        VoidCombatSettings combat = new VoidCombatSettings();
-        registerManagedParser(combat);
-        VoidEnchantments enchantments = manage(new VoidEnchantments(this, combat));
-        getServer().getPluginManager().registerEvents(enchantments, this);
-
-        WalkerEnchantments walker = manage(new WalkerEnchantments(
-                this, new NamespacedKey("kaleidoscope_end", "void_walker"), WalkerEnchantments.Mode.VOID));
-        getServer().getPluginManager().registerEvents(walker, this);
-
-        manage(this.platform.installConchHook());
-
         EndermiteFarming endermites = manage(new EndermiteFarming(this, this.platform));
         getServer().getPluginManager().registerEvents(endermites, this);
-
         getServer().getPluginManager().registerEvents(new ChorusFlowerHarvest(), this);
         getServer().getPluginManager().registerEvents(new EnderMintSickleListener(), this);
+    }
 
+    private void registerArchaeologyAndBlocks() {
         ArchaeologyBehavior.registerEnchantLoot();
         BlockBehaviors.register(Key.of(ArchaeologyBehavior.TYPE),
                 (block, section) -> new ArchaeologyBehavior(block, section, this, this.platform));
@@ -197,11 +211,34 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         ItemBehaviors.register(Key.of(DragonDustBehavior.ID), (pack, path, id, config) -> dragonDust);
         getServer().getPluginManager().registerEvents(dragonDust, this);
 
+        getServer().getPluginManager().registerEvents(new DragonToothSickleAnvilListener(), this);
+        manage(this.platform.installDragonToothSickleEnchanting(this));
+
+        VoidLunchBagEating voidLunchBagEating = new VoidLunchBagEating(this, this.platform);
+        VoidLunchBagBehavior voidLunchBagBehavior = new VoidLunchBagBehavior(voidLunchBagEating);
+        ItemBehaviors.register(VoidLunchBagContents.ID_KEY, (pack, path, id, config) -> voidLunchBagBehavior);
+        getServer().getPluginManager().registerEvents(new VoidLunchBagListener(this.platform, voidLunchBagEating), this);
+
         BlockBehaviors.register(Key.of(EnderMintBehavior.ID), EnderMintBehavior::new);
         BlockBehaviors.register(Key.of(DragonEggShellBehavior.ID),
                 (block, config) -> new DragonEggShellBehavior(block, this, this.platform));
         registerBlockShape(DragonEggShellBehavior.ID, state -> new double[][]{{1, 0, 1, 15, 11, 15}}, true);
         getServer().getPluginManager().registerEvents(new DragonEggShellListener(), this);
+        BlockHudService.instance().register(this, EndBlockHud::provide);
+    }
+
+    private void registerCombatAndEffects() {
+        this.effects = manage(new EndEffects(this, this.platform));
+        VoidCombatSettings combat = new VoidCombatSettings();
+        registerManagedParser(combat);
+        VoidEnchantments enchantments = manage(new VoidEnchantments(this, combat));
+        getServer().getPluginManager().registerEvents(enchantments, this);
+
+        WalkerEnchantments walker = manage(new WalkerEnchantments(
+                this, new NamespacedKey("kaleidoscope_end", "void_walker"), WalkerEnchantments.Mode.VOID));
+        getServer().getPluginManager().registerEvents(walker, this);
+
+        manage(this.platform.installConchHook());
 
         // Register Void armor/magic bypass at priority 20 (after Nether Crimson armor priority 10).
         DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 20, this.effects::voidBypass);
@@ -213,17 +250,9 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 this.effects::voidActive, this.effects::voidDamage, this.effects::voidNeeded));
         this.effects.onVoidUsersChanged(effectHooks::syncActive);
         EndPlatform.ActiveHook dreamHooks = manage(this.platform.installDreamHooks(
-                this.effects::dreamOverride, this.effects::dreamNeeded));
+                this.effects, this.effects.dreamPlayers(), this.effects::dreamNeeded));
         this.effects.onDreamUsersChanged(dreamHooks::syncActive);
         this.effects.start();
-
-        registerRecipeHub(
-                "森罗末地",
-                "kaleidoscope_end:void_conch",
-                List.of("末地锻造升级、可疑方块考古与虚空海螺附魔强化"),
-                EndRecipeGuide.stations()
-        );
-        registerRecipeHubCommand();
     }
 
     private void registerRecipeHubCommand() {

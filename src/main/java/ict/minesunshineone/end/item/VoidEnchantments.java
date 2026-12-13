@@ -29,7 +29,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
-import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -50,7 +49,15 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     private static final NamespacedKey END_DIMENSION = NamespacedKey.minecraft("the_end");
     private static final NamespacedKey VOID_SHOT_LEVEL = new NamespacedKey("kaleidoscope_end", "void_shot_level");
 
-    private record Weapon(int assault, int echo, boolean dragonKnife, boolean inEnd) { }
+    private record Weapon(int assault, int echo, boolean dragonKnife, boolean inEnd, ItemStack hand) {
+        boolean active() {
+            return this.assault > 0 || this.echo > 0 || this.dragonKnife;
+        }
+
+        boolean matches(ItemStack current, boolean currentInEnd) {
+            return this.inEnd == currentInEnd && this.hand != null && this.hand.equals(current);
+        }
+    }
 
     private record Proc(LivingEntity attacker, Location origin, BoundingBox area, double echo,
                         boolean echoTriggered, int sounds) { }
@@ -91,7 +98,11 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     private Weapon snapshot(LivingEntity actor) {
         EntityEquipment equipment = actor.getEquipment();
         ItemStack hand = equipment == null ? null : equipment.getItemInMainHand();
-        if (hand == null || hand.isEmpty()) {
+        return snapshot(actor, hand, actor.getWorld().getKey().equals(END_DIMENSION), false);
+    }
+
+    private Weapon snapshot(LivingEntity actor, ItemStack hand, boolean inEnd, boolean cacheInactive) {
+        if (hand == null || hand.isEmpty() || !hand.hasItemMeta()) {
             if (!this.weapons.isEmpty()) {
                 this.weapons.remove(actor.getUniqueId());
             }
@@ -101,19 +112,40 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         int echoes = this.echo == null ? 0 : hand.getEnchantmentLevel(this.echo);
         boolean dragonKnife = Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
         if (assaultLevel == 0 && echoes == 0 && !dragonKnife) {
+            if (cacheInactive) {
+                Weapon inactive = new Weapon(0, 0, false, inEnd, hand.clone());
+                this.weapons.put(actor.getUniqueId(), inactive);
+                return null;
+            }
             if (!this.weapons.isEmpty()) {
                 this.weapons.remove(actor.getUniqueId());
             }
             return null;
         }
-        Weapon value = new Weapon(
-                assaultLevel,
-                echoes,
-                dragonKnife,
-                actor.getWorld().getKey().equals(END_DIMENSION)
-        );
+        Weapon value = new Weapon(assaultLevel, echoes, dragonKnife, inEnd, hand.clone());
         this.weapons.put(actor.getUniqueId(), value);
         return value;
+    }
+
+    private Weapon resolveAttackerWeapon(LivingEntity attacker) {
+        if (!Bukkit.isOwnedByCurrentRegion(attacker)) {
+            Weapon cached = this.weapons.get(attacker.getUniqueId());
+            return cached != null && cached.active() ? cached : null;
+        }
+        EntityEquipment equipment = attacker.getEquipment();
+        ItemStack hand = equipment == null ? null : equipment.getItemInMainHand();
+        if (hand == null || hand.isEmpty() || !hand.hasItemMeta()) {
+            if (!this.weapons.isEmpty()) {
+                this.weapons.remove(attacker.getUniqueId());
+            }
+            return null;
+        }
+        boolean inEnd = attacker.getWorld().getKey().equals(END_DIMENSION);
+        Weapon cached = this.weapons.get(attacker.getUniqueId());
+        if (cached != null && cached.matches(hand, inEnd)) {
+            return cached.active() ? cached : null;
+        }
+        return snapshot(attacker, hand, inEnd, true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -135,18 +167,6 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     public void added(EntityAddToWorldEvent event) {
         if (!this.closed && event.getEntity() instanceof LivingEntity actor && Bukkit.isOwnedByCurrentRegion(actor)) {
             snapshot(actor);
-        }
-    }
-
-    @EventHandler
-    public void loaded(EntitiesLoadEvent event) {
-        if (this.closed) {
-            return;
-        }
-        for (Entity entity : event.getEntities()) {
-            if (entity instanceof LivingEntity actor && Bukkit.isOwnedByCurrentRegion(actor)) {
-                snapshot(actor);
-            }
         }
     }
 
@@ -174,7 +194,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (this.plugin.effects().has(target.getUniqueId(), EndEffects.VOID) && target.getHealth() <= 1) {
             return;
         }
-        Weapon held = Bukkit.isOwnedByCurrentRegion(attacker) ? snapshot(attacker) : this.weapons.get(attacker.getUniqueId());
+        Weapon held = resolveAttackerWeapon(attacker);
         int shotLevel = 0;
         if (event.getDamageSource().getDirectEntity() instanceof Projectile projectile) {
             shotLevel = projectile.getPersistentDataContainer().getOrDefault(VOID_SHOT_LEVEL, PersistentDataType.INTEGER, 0);

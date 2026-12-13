@@ -37,6 +37,8 @@ public interface EndPlatform {
         void close();
     }
 
+    record FoodStats(int nutrition, float saturation) { }
+
     static EndPlatform load() {
         try {
             return (EndPlatform) Class.forName("ict.minesunshineone.end.compat.EndPlatformImpl")
@@ -53,13 +55,15 @@ public interface EndPlatform {
 
     boolean isFallDamage(DamageSource source);
 
-    Object evaluateDream(EndEffects effects, Object nativeActor, Object[] call);
-
     long levelGameTime(Object nativeLevel);
 
     void disableFallingDrop(Object nativeFallingBlockEntity);
 
     boolean canFitInsideContainer(ItemStack stack);
+
+    ItemStack finishUsingItem(Player player, ItemStack single);
+
+    FoodStats foodStats(ItemStack stack);
 
     void dropArchaeologyLoot(Location at, BlockState previous, Player actor, Direction face, Item loot);
 
@@ -87,5 +91,7 @@ public interface EndPlatform {
 
     ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier voidNeeded);
 
-    ActiveHook installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride, BooleanSupplier dreamActive);
+    ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, BooleanSupplier dreamActive);
+
+    AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin);
 }

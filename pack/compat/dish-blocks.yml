@@ -42,11 +42,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -145,165 +140,37 @@ blocks:
             item: show:kaleidoscope_end/dish/end_salad/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:
@@ -374,11 +241,6 @@ blocks:
           min: 0
           max: 4
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -501,205 +363,45 @@ blocks:
             item: show:kaleidoscope_end/dish/dark_dragon_steak/4
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
-          appearance: bites=3,facing=west
-        bites=4,facing=east,quality=0:
+        bites=4,facing=east:
           appearance: bites=4,facing=east
-        bites=4,facing=east,quality=1:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=2:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=3:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=4:
-          appearance: bites=4,facing=east
-        bites=4,facing=north,quality=0:
+        bites=4,facing=north:
           appearance: bites=4,facing=north
-        bites=4,facing=north,quality=1:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=2:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=3:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=4:
-          appearance: bites=4,facing=north
-        bites=4,facing=south,quality=0:
+        bites=4,facing=south:
           appearance: bites=4,facing=south
-        bites=4,facing=south,quality=1:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=2:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=3:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=4:
-          appearance: bites=4,facing=south
-        bites=4,facing=west,quality=0:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=1:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=2:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=3:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=4:
+        bites=4,facing=west:
           appearance: bites=4,facing=west
     loot:
       pools:
@@ -762,11 +464,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -865,165 +562,37 @@ blocks:
             item: show:kaleidoscope_end/dish/optic_nerve_sweet_and_sour_pork/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:
@@ -1086,11 +655,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -1189,165 +753,37 @@ blocks:
             item: show:kaleidoscope_end/dish/void_mutton_steak/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:
@@ -1419,11 +855,6 @@ blocks:
           min: 0
           max: 7
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
         position:
           type: int
           min: 0
@@ -1815,645 +1246,133 @@ blocks:
             item: show:kaleidoscope_end/dish/dragon_head_with_sauce/7_1
             yaw: 90
       variants:
-        bites=0,facing=east,position=0,quality=0:
+        bites=0,facing=east,position=0:
           appearance: bites=0,facing=east,position=0
-        bites=0,facing=east,position=0,quality=1:
-          appearance: bites=0,facing=east,position=0
-        bites=0,facing=east,position=0,quality=2:
-          appearance: bites=0,facing=east,position=0
-        bites=0,facing=east,position=0,quality=3:
-          appearance: bites=0,facing=east,position=0
-        bites=0,facing=east,position=0,quality=4:
-          appearance: bites=0,facing=east,position=0
-        bites=0,facing=east,position=1,quality=0:
+        bites=0,facing=east,position=1:
           appearance: bites=0,facing=east,position=1
-        bites=0,facing=east,position=1,quality=1:
-          appearance: bites=0,facing=east,position=1
-        bites=0,facing=east,position=1,quality=2:
-          appearance: bites=0,facing=east,position=1
-        bites=0,facing=east,position=1,quality=3:
-          appearance: bites=0,facing=east,position=1
-        bites=0,facing=east,position=1,quality=4:
-          appearance: bites=0,facing=east,position=1
-        bites=0,facing=north,position=0,quality=0:
+        bites=0,facing=north,position=0:
           appearance: bites=0,facing=north,position=0
-        bites=0,facing=north,position=0,quality=1:
-          appearance: bites=0,facing=north,position=0
-        bites=0,facing=north,position=0,quality=2:
-          appearance: bites=0,facing=north,position=0
-        bites=0,facing=north,position=0,quality=3:
-          appearance: bites=0,facing=north,position=0
-        bites=0,facing=north,position=0,quality=4:
-          appearance: bites=0,facing=north,position=0
-        bites=0,facing=north,position=1,quality=0:
+        bites=0,facing=north,position=1:
           appearance: bites=0,facing=north,position=1
-        bites=0,facing=north,position=1,quality=1:
-          appearance: bites=0,facing=north,position=1
-        bites=0,facing=north,position=1,quality=2:
-          appearance: bites=0,facing=north,position=1
-        bites=0,facing=north,position=1,quality=3:
-          appearance: bites=0,facing=north,position=1
-        bites=0,facing=north,position=1,quality=4:
-          appearance: bites=0,facing=north,position=1
-        bites=0,facing=south,position=0,quality=0:
+        bites=0,facing=south,position=0:
           appearance: bites=0,facing=south,position=0
-        bites=0,facing=south,position=0,quality=1:
-          appearance: bites=0,facing=south,position=0
-        bites=0,facing=south,position=0,quality=2:
-          appearance: bites=0,facing=south,position=0
-        bites=0,facing=south,position=0,quality=3:
-          appearance: bites=0,facing=south,position=0
-        bites=0,facing=south,position=0,quality=4:
-          appearance: bites=0,facing=south,position=0
-        bites=0,facing=south,position=1,quality=0:
+        bites=0,facing=south,position=1:
           appearance: bites=0,facing=south,position=1
-        bites=0,facing=south,position=1,quality=1:
-          appearance: bites=0,facing=south,position=1
-        bites=0,facing=south,position=1,quality=2:
-          appearance: bites=0,facing=south,position=1
-        bites=0,facing=south,position=1,quality=3:
-          appearance: bites=0,facing=south,position=1
-        bites=0,facing=south,position=1,quality=4:
-          appearance: bites=0,facing=south,position=1
-        bites=0,facing=west,position=0,quality=0:
+        bites=0,facing=west,position=0:
           appearance: bites=0,facing=west,position=0
-        bites=0,facing=west,position=0,quality=1:
-          appearance: bites=0,facing=west,position=0
-        bites=0,facing=west,position=0,quality=2:
-          appearance: bites=0,facing=west,position=0
-        bites=0,facing=west,position=0,quality=3:
-          appearance: bites=0,facing=west,position=0
-        bites=0,facing=west,position=0,quality=4:
-          appearance: bites=0,facing=west,position=0
-        bites=0,facing=west,position=1,quality=0:
+        bites=0,facing=west,position=1:
           appearance: bites=0,facing=west,position=1
-        bites=0,facing=west,position=1,quality=1:
-          appearance: bites=0,facing=west,position=1
-        bites=0,facing=west,position=1,quality=2:
-          appearance: bites=0,facing=west,position=1
-        bites=0,facing=west,position=1,quality=3:
-          appearance: bites=0,facing=west,position=1
-        bites=0,facing=west,position=1,quality=4:
-          appearance: bites=0,facing=west,position=1
-        bites=1,facing=east,position=0,quality=0:
+        bites=1,facing=east,position=0:
           appearance: bites=1,facing=east,position=0
-        bites=1,facing=east,position=0,quality=1:
-          appearance: bites=1,facing=east,position=0
-        bites=1,facing=east,position=0,quality=2:
-          appearance: bites=1,facing=east,position=0
-        bites=1,facing=east,position=0,quality=3:
-          appearance: bites=1,facing=east,position=0
-        bites=1,facing=east,position=0,quality=4:
-          appearance: bites=1,facing=east,position=0
-        bites=1,facing=east,position=1,quality=0:
+        bites=1,facing=east,position=1:
           appearance: bites=1,facing=east,position=1
-        bites=1,facing=east,position=1,quality=1:
-          appearance: bites=1,facing=east,position=1
-        bites=1,facing=east,position=1,quality=2:
-          appearance: bites=1,facing=east,position=1
-        bites=1,facing=east,position=1,quality=3:
-          appearance: bites=1,facing=east,position=1
-        bites=1,facing=east,position=1,quality=4:
-          appearance: bites=1,facing=east,position=1
-        bites=1,facing=north,position=0,quality=0:
+        bites=1,facing=north,position=0:
           appearance: bites=1,facing=north,position=0
-        bites=1,facing=north,position=0,quality=1:
-          appearance: bites=1,facing=north,position=0
-        bites=1,facing=north,position=0,quality=2:
-          appearance: bites=1,facing=north,position=0
-        bites=1,facing=north,position=0,quality=3:
-          appearance: bites=1,facing=north,position=0
-        bites=1,facing=north,position=0,quality=4:
-          appearance: bites=1,facing=north,position=0
-        bites=1,facing=north,position=1,quality=0:
+        bites=1,facing=north,position=1:
           appearance: bites=1,facing=north,position=1
-        bites=1,facing=north,position=1,quality=1:
-          appearance: bites=1,facing=north,position=1
-        bites=1,facing=north,position=1,quality=2:
-          appearance: bites=1,facing=north,position=1
-        bites=1,facing=north,position=1,quality=3:
-          appearance: bites=1,facing=north,position=1
-        bites=1,facing=north,position=1,quality=4:
-          appearance: bites=1,facing=north,position=1
-        bites=1,facing=south,position=0,quality=0:
+        bites=1,facing=south,position=0:
           appearance: bites=1,facing=south,position=0
-        bites=1,facing=south,position=0,quality=1:
-          appearance: bites=1,facing=south,position=0
-        bites=1,facing=south,position=0,quality=2:
-          appearance: bites=1,facing=south,position=0
-        bites=1,facing=south,position=0,quality=3:
-          appearance: bites=1,facing=south,position=0
-        bites=1,facing=south,position=0,quality=4:
-          appearance: bites=1,facing=south,position=0
-        bites=1,facing=south,position=1,quality=0:
+        bites=1,facing=south,position=1:
           appearance: bites=1,facing=south,position=1
-        bites=1,facing=south,position=1,quality=1:
-          appearance: bites=1,facing=south,position=1
-        bites=1,facing=south,position=1,quality=2:
-          appearance: bites=1,facing=south,position=1
-        bites=1,facing=south,position=1,quality=3:
-          appearance: bites=1,facing=south,position=1
-        bites=1,facing=south,position=1,quality=4:
-          appearance: bites=1,facing=south,position=1
-        bites=1,facing=west,position=0,quality=0:
+        bites=1,facing=west,position=0:
           appearance: bites=1,facing=west,position=0
-        bites=1,facing=west,position=0,quality=1:
-          appearance: bites=1,facing=west,position=0
-        bites=1,facing=west,position=0,quality=2:
-          appearance: bites=1,facing=west,position=0
-        bites=1,facing=west,position=0,quality=3:
-          appearance: bites=1,facing=west,position=0
-        bites=1,facing=west,position=0,quality=4:
-          appearance: bites=1,facing=west,position=0
-        bites=1,facing=west,position=1,quality=0:
+        bites=1,facing=west,position=1:
           appearance: bites=1,facing=west,position=1
-        bites=1,facing=west,position=1,quality=1:
-          appearance: bites=1,facing=west,position=1
-        bites=1,facing=west,position=1,quality=2:
-          appearance: bites=1,facing=west,position=1
-        bites=1,facing=west,position=1,quality=3:
-          appearance: bites=1,facing=west,position=1
-        bites=1,facing=west,position=1,quality=4:
-          appearance: bites=1,facing=west,position=1
-        bites=2,facing=east,position=0,quality=0:
+        bites=2,facing=east,position=0:
           appearance: bites=2,facing=east,position=0
-        bites=2,facing=east,position=0,quality=1:
-          appearance: bites=2,facing=east,position=0
-        bites=2,facing=east,position=0,quality=2:
-          appearance: bites=2,facing=east,position=0
-        bites=2,facing=east,position=0,quality=3:
-          appearance: bites=2,facing=east,position=0
-        bites=2,facing=east,position=0,quality=4:
-          appearance: bites=2,facing=east,position=0
-        bites=2,facing=east,position=1,quality=0:
+        bites=2,facing=east,position=1:
           appearance: bites=2,facing=east,position=1
-        bites=2,facing=east,position=1,quality=1:
-          appearance: bites=2,facing=east,position=1
-        bites=2,facing=east,position=1,quality=2:
-          appearance: bites=2,facing=east,position=1
-        bites=2,facing=east,position=1,quality=3:
-          appearance: bites=2,facing=east,position=1
-        bites=2,facing=east,position=1,quality=4:
-          appearance: bites=2,facing=east,position=1
-        bites=2,facing=north,position=0,quality=0:
+        bites=2,facing=north,position=0:
           appearance: bites=2,facing=north,position=0
-        bites=2,facing=north,position=0,quality=1:
-          appearance: bites=2,facing=north,position=0
-        bites=2,facing=north,position=0,quality=2:
-          appearance: bites=2,facing=north,position=0
-        bites=2,facing=north,position=0,quality=3:
-          appearance: bites=2,facing=north,position=0
-        bites=2,facing=north,position=0,quality=4:
-          appearance: bites=2,facing=north,position=0
-        bites=2,facing=north,position=1,quality=0:
+        bites=2,facing=north,position=1:
           appearance: bites=2,facing=north,position=1
-        bites=2,facing=north,position=1,quality=1:
-          appearance: bites=2,facing=north,position=1
-        bites=2,facing=north,position=1,quality=2:
-          appearance: bites=2,facing=north,position=1
-        bites=2,facing=north,position=1,quality=3:
-          appearance: bites=2,facing=north,position=1
-        bites=2,facing=north,position=1,quality=4:
-          appearance: bites=2,facing=north,position=1
-        bites=2,facing=south,position=0,quality=0:
+        bites=2,facing=south,position=0:
           appearance: bites=2,facing=south,position=0
-        bites=2,facing=south,position=0,quality=1:
-          appearance: bites=2,facing=south,position=0
-        bites=2,facing=south,position=0,quality=2:
-          appearance: bites=2,facing=south,position=0
-        bites=2,facing=south,position=0,quality=3:
-          appearance: bites=2,facing=south,position=0
-        bites=2,facing=south,position=0,quality=4:
-          appearance: bites=2,facing=south,position=0
-        bites=2,facing=south,position=1,quality=0:
+        bites=2,facing=south,position=1:
           appearance: bites=2,facing=south,position=1
-        bites=2,facing=south,position=1,quality=1:
-          appearance: bites=2,facing=south,position=1
-        bites=2,facing=south,position=1,quality=2:
-          appearance: bites=2,facing=south,position=1
-        bites=2,facing=south,position=1,quality=3:
-          appearance: bites=2,facing=south,position=1
-        bites=2,facing=south,position=1,quality=4:
-          appearance: bites=2,facing=south,position=1
-        bites=2,facing=west,position=0,quality=0:
+        bites=2,facing=west,position=0:
           appearance: bites=2,facing=west,position=0
-        bites=2,facing=west,position=0,quality=1:
-          appearance: bites=2,facing=west,position=0
-        bites=2,facing=west,position=0,quality=2:
-          appearance: bites=2,facing=west,position=0
-        bites=2,facing=west,position=0,quality=3:
-          appearance: bites=2,facing=west,position=0
-        bites=2,facing=west,position=0,quality=4:
-          appearance: bites=2,facing=west,position=0
-        bites=2,facing=west,position=1,quality=0:
+        bites=2,facing=west,position=1:
           appearance: bites=2,facing=west,position=1
-        bites=2,facing=west,position=1,quality=1:
-          appearance: bites=2,facing=west,position=1
-        bites=2,facing=west,position=1,quality=2:
-          appearance: bites=2,facing=west,position=1
-        bites=2,facing=west,position=1,quality=3:
-          appearance: bites=2,facing=west,position=1
-        bites=2,facing=west,position=1,quality=4:
-          appearance: bites=2,facing=west,position=1
-        bites=3,facing=east,position=0,quality=0:
+        bites=3,facing=east,position=0:
           appearance: bites=3,facing=east,position=0
-        bites=3,facing=east,position=0,quality=1:
-          appearance: bites=3,facing=east,position=0
-        bites=3,facing=east,position=0,quality=2:
-          appearance: bites=3,facing=east,position=0
-        bites=3,facing=east,position=0,quality=3:
-          appearance: bites=3,facing=east,position=0
-        bites=3,facing=east,position=0,quality=4:
-          appearance: bites=3,facing=east,position=0
-        bites=3,facing=east,position=1,quality=0:
+        bites=3,facing=east,position=1:
           appearance: bites=3,facing=east,position=1
-        bites=3,facing=east,position=1,quality=1:
-          appearance: bites=3,facing=east,position=1
-        bites=3,facing=east,position=1,quality=2:
-          appearance: bites=3,facing=east,position=1
-        bites=3,facing=east,position=1,quality=3:
-          appearance: bites=3,facing=east,position=1
-        bites=3,facing=east,position=1,quality=4:
-          appearance: bites=3,facing=east,position=1
-        bites=3,facing=north,position=0,quality=0:
+        bites=3,facing=north,position=0:
           appearance: bites=3,facing=north,position=0
-        bites=3,facing=north,position=0,quality=1:
-          appearance: bites=3,facing=north,position=0
-        bites=3,facing=north,position=0,quality=2:
-          appearance: bites=3,facing=north,position=0
-        bites=3,facing=north,position=0,quality=3:
-          appearance: bites=3,facing=north,position=0
-        bites=3,facing=north,position=0,quality=4:
-          appearance: bites=3,facing=north,position=0
-        bites=3,facing=north,position=1,quality=0:
+        bites=3,facing=north,position=1:
           appearance: bites=3,facing=north,position=1
-        bites=3,facing=north,position=1,quality=1:
-          appearance: bites=3,facing=north,position=1
-        bites=3,facing=north,position=1,quality=2:
-          appearance: bites=3,facing=north,position=1
-        bites=3,facing=north,position=1,quality=3:
-          appearance: bites=3,facing=north,position=1
-        bites=3,facing=north,position=1,quality=4:
-          appearance: bites=3,facing=north,position=1
-        bites=3,facing=south,position=0,quality=0:
+        bites=3,facing=south,position=0:
           appearance: bites=3,facing=south,position=0
-        bites=3,facing=south,position=0,quality=1:
-          appearance: bites=3,facing=south,position=0
-        bites=3,facing=south,position=0,quality=2:
-          appearance: bites=3,facing=south,position=0
-        bites=3,facing=south,position=0,quality=3:
-          appearance: bites=3,facing=south,position=0
-        bites=3,facing=south,position=0,quality=4:
-          appearance: bites=3,facing=south,position=0
-        bites=3,facing=south,position=1,quality=0:
+        bites=3,facing=south,position=1:
           appearance: bites=3,facing=south,position=1
-        bites=3,facing=south,position=1,quality=1:
-          appearance: bites=3,facing=south,position=1
-        bites=3,facing=south,position=1,quality=2:
-          appearance: bites=3,facing=south,position=1
-        bites=3,facing=south,position=1,quality=3:
-          appearance: bites=3,facing=south,position=1
-        bites=3,facing=south,position=1,quality=4:
-          appearance: bites=3,facing=south,position=1
-        bites=3,facing=west,position=0,quality=0:
+        bites=3,facing=west,position=0:
           appearance: bites=3,facing=west,position=0
-        bites=3,facing=west,position=0,quality=1:
-          appearance: bites=3,facing=west,position=0
-        bites=3,facing=west,position=0,quality=2:
-          appearance: bites=3,facing=west,position=0
-        bites=3,facing=west,position=0,quality=3:
-          appearance: bites=3,facing=west,position=0
-        bites=3,facing=west,position=0,quality=4:
-          appearance: bites=3,facing=west,position=0
-        bites=3,facing=west,position=1,quality=0:
+        bites=3,facing=west,position=1:
           appearance: bites=3,facing=west,position=1
-        bites=3,facing=west,position=1,quality=1:
-          appearance: bites=3,facing=west,position=1
-        bites=3,facing=west,position=1,quality=2:
-          appearance: bites=3,facing=west,position=1
-        bites=3,facing=west,position=1,quality=3:
-          appearance: bites=3,facing=west,position=1
-        bites=3,facing=west,position=1,quality=4:
-          appearance: bites=3,facing=west,position=1
-        bites=4,facing=east,position=0,quality=0:
+        bites=4,facing=east,position=0:
           appearance: bites=4,facing=east,position=0
-        bites=4,facing=east,position=0,quality=1:
-          appearance: bites=4,facing=east,position=0
-        bites=4,facing=east,position=0,quality=2:
-          appearance: bites=4,facing=east,position=0
-        bites=4,facing=east,position=0,quality=3:
-          appearance: bites=4,facing=east,position=0
-        bites=4,facing=east,position=0,quality=4:
-          appearance: bites=4,facing=east,position=0
-        bites=4,facing=east,position=1,quality=0:
+        bites=4,facing=east,position=1:
           appearance: bites=4,facing=east,position=1
-        bites=4,facing=east,position=1,quality=1:
-          appearance: bites=4,facing=east,position=1
-        bites=4,facing=east,position=1,quality=2:
-          appearance: bites=4,facing=east,position=1
-        bites=4,facing=east,position=1,quality=3:
-          appearance: bites=4,facing=east,position=1
-        bites=4,facing=east,position=1,quality=4:
-          appearance: bites=4,facing=east,position=1
-        bites=4,facing=north,position=0,quality=0:
+        bites=4,facing=north,position=0:
           appearance: bites=4,facing=north,position=0
-        bites=4,facing=north,position=0,quality=1:
-          appearance: bites=4,facing=north,position=0
-        bites=4,facing=north,position=0,quality=2:
-          appearance: bites=4,facing=north,position=0
-        bites=4,facing=north,position=0,quality=3:
-          appearance: bites=4,facing=north,position=0
-        bites=4,facing=north,position=0,quality=4:
-          appearance: bites=4,facing=north,position=0
-        bites=4,facing=north,position=1,quality=0:
+        bites=4,facing=north,position=1:
           appearance: bites=4,facing=north,position=1
-        bites=4,facing=north,position=1,quality=1:
-          appearance: bites=4,facing=north,position=1
-        bites=4,facing=north,position=1,quality=2:
-          appearance: bites=4,facing=north,position=1
-        bites=4,facing=north,position=1,quality=3:
-          appearance: bites=4,facing=north,position=1
-        bites=4,facing=north,position=1,quality=4:
-          appearance: bites=4,facing=north,position=1
-        bites=4,facing=south,position=0,quality=0:
+        bites=4,facing=south,position=0:
           appearance: bites=4,facing=south,position=0
-        bites=4,facing=south,position=0,quality=1:
-          appearance: bites=4,facing=south,position=0
-        bites=4,facing=south,position=0,quality=2:
-          appearance: bites=4,facing=south,position=0
-        bites=4,facing=south,position=0,quality=3:
-          appearance: bites=4,facing=south,position=0
-        bites=4,facing=south,position=0,quality=4:
-          appearance: bites=4,facing=south,position=0
-        bites=4,facing=south,position=1,quality=0:
+        bites=4,facing=south,position=1:
           appearance: bites=4,facing=south,position=1
-        bites=4,facing=south,position=1,quality=1:
-          appearance: bites=4,facing=south,position=1
-        bites=4,facing=south,position=1,quality=2:
-          appearance: bites=4,facing=south,position=1
-        bites=4,facing=south,position=1,quality=3:
-          appearance: bites=4,facing=south,position=1
-        bites=4,facing=south,position=1,quality=4:
-          appearance: bites=4,facing=south,position=1
-        bites=4,facing=west,position=0,quality=0:
+        bites=4,facing=west,position=0:
           appearance: bites=4,facing=west,position=0
-        bites=4,facing=west,position=0,quality=1:
-          appearance: bites=4,facing=west,position=0
-        bites=4,facing=west,position=0,quality=2:
-          appearance: bites=4,facing=west,position=0
-        bites=4,facing=west,position=0,quality=3:
-          appearance: bites=4,facing=west,position=0
-        bites=4,facing=west,position=0,quality=4:
-          appearance: bites=4,facing=west,position=0
-        bites=4,facing=west,position=1,quality=0:
+        bites=4,facing=west,position=1:
           appearance: bites=4,facing=west,position=1
-        bites=4,facing=west,position=1,quality=1:
-          appearance: bites=4,facing=west,position=1
-        bites=4,facing=west,position=1,quality=2:
-          appearance: bites=4,facing=west,position=1
-        bites=4,facing=west,position=1,quality=3:
-          appearance: bites=4,facing=west,position=1
-        bites=4,facing=west,position=1,quality=4:
-          appearance: bites=4,facing=west,position=1
-        bites=5,facing=east,position=0,quality=0:
+        bites=5,facing=east,position=0:
           appearance: bites=5,facing=east,position=0
-        bites=5,facing=east,position=0,quality=1:
-          appearance: bites=5,facing=east,position=0
-        bites=5,facing=east,position=0,quality=2:
-          appearance: bites=5,facing=east,position=0
-        bites=5,facing=east,position=0,quality=3:
-          appearance: bites=5,facing=east,position=0
-        bites=5,facing=east,position=0,quality=4:
-          appearance: bites=5,facing=east,position=0
-        bites=5,facing=east,position=1,quality=0:
+        bites=5,facing=east,position=1:
           appearance: bites=5,facing=east,position=1
-        bites=5,facing=east,position=1,quality=1:
-          appearance: bites=5,facing=east,position=1
-        bites=5,facing=east,position=1,quality=2:
-          appearance: bites=5,facing=east,position=1
-        bites=5,facing=east,position=1,quality=3:
-          appearance: bites=5,facing=east,position=1
-        bites=5,facing=east,position=1,quality=4:
-          appearance: bites=5,facing=east,position=1
-        bites=5,facing=north,position=0,quality=0:
+        bites=5,facing=north,position=0:
           appearance: bites=5,facing=north,position=0
-        bites=5,facing=north,position=0,quality=1:
-          appearance: bites=5,facing=north,position=0
-        bites=5,facing=north,position=0,quality=2:
-          appearance: bites=5,facing=north,position=0
-        bites=5,facing=north,position=0,quality=3:
-          appearance: bites=5,facing=north,position=0
-        bites=5,facing=north,position=0,quality=4:
-          appearance: bites=5,facing=north,position=0
-        bites=5,facing=north,position=1,quality=0:
+        bites=5,facing=north,position=1:
           appearance: bites=5,facing=north,position=1
-        bites=5,facing=north,position=1,quality=1:
-          appearance: bites=5,facing=north,position=1
-        bites=5,facing=north,position=1,quality=2:
-          appearance: bites=5,facing=north,position=1
-        bites=5,facing=north,position=1,quality=3:
-          appearance: bites=5,facing=north,position=1
-        bites=5,facing=north,position=1,quality=4:
-          appearance: bites=5,facing=north,position=1
-        bites=5,facing=south,position=0,quality=0:
+        bites=5,facing=south,position=0:
           appearance: bites=5,facing=south,position=0
-        bites=5,facing=south,position=0,quality=1:
-          appearance: bites=5,facing=south,position=0
-        bites=5,facing=south,position=0,quality=2:
-          appearance: bites=5,facing=south,position=0
-        bites=5,facing=south,position=0,quality=3:
-          appearance: bites=5,facing=south,position=0
-        bites=5,facing=south,position=0,quality=4:
-          appearance: bites=5,facing=south,position=0
-        bites=5,facing=south,position=1,quality=0:
+        bites=5,facing=south,position=1:
           appearance: bites=5,facing=south,position=1
-        bites=5,facing=south,position=1,quality=1:
-          appearance: bites=5,facing=south,position=1
-        bites=5,facing=south,position=1,quality=2:
-          appearance: bites=5,facing=south,position=1
-        bites=5,facing=south,position=1,quality=3:
-          appearance: bites=5,facing=south,position=1
-        bites=5,facing=south,position=1,quality=4:
-          appearance: bites=5,facing=south,position=1
-        bites=5,facing=west,position=0,quality=0:
+        bites=5,facing=west,position=0:
           appearance: bites=5,facing=west,position=0
-        bites=5,facing=west,position=0,quality=1:
-          appearance: bites=5,facing=west,position=0
-        bites=5,facing=west,position=0,quality=2:
-          appearance: bites=5,facing=west,position=0
-        bites=5,facing=west,position=0,quality=3:
-          appearance: bites=5,facing=west,position=0
-        bites=5,facing=west,position=0,quality=4:
-          appearance: bites=5,facing=west,position=0
-        bites=5,facing=west,position=1,quality=0:
+        bites=5,facing=west,position=1:
           appearance: bites=5,facing=west,position=1
-        bites=5,facing=west,position=1,quality=1:
-          appearance: bites=5,facing=west,position=1
-        bites=5,facing=west,position=1,quality=2:
-          appearance: bites=5,facing=west,position=1
-        bites=5,facing=west,position=1,quality=3:
-          appearance: bites=5,facing=west,position=1
-        bites=5,facing=west,position=1,quality=4:
-          appearance: bites=5,facing=west,position=1
-        bites=6,facing=east,position=0,quality=0:
+        bites=6,facing=east,position=0:
           appearance: bites=6,facing=east,position=0
-        bites=6,facing=east,position=0,quality=1:
-          appearance: bites=6,facing=east,position=0
-        bites=6,facing=east,position=0,quality=2:
-          appearance: bites=6,facing=east,position=0
-        bites=6,facing=east,position=0,quality=3:
-          appearance: bites=6,facing=east,position=0
-        bites=6,facing=east,position=0,quality=4:
-          appearance: bites=6,facing=east,position=0
-        bites=6,facing=east,position=1,quality=0:
+        bites=6,facing=east,position=1:
           appearance: bites=6,facing=east,position=1
-        bites=6,facing=east,position=1,quality=1:
-          appearance: bites=6,facing=east,position=1
-        bites=6,facing=east,position=1,quality=2:
-          appearance: bites=6,facing=east,position=1
-        bites=6,facing=east,position=1,quality=3:
-          appearance: bites=6,facing=east,position=1
-        bites=6,facing=east,position=1,quality=4:
-          appearance: bites=6,facing=east,position=1
-        bites=6,facing=north,position=0,quality=0:
+        bites=6,facing=north,position=0:
           appearance: bites=6,facing=north,position=0
-        bites=6,facing=north,position=0,quality=1:
-          appearance: bites=6,facing=north,position=0
-        bites=6,facing=north,position=0,quality=2:
-          appearance: bites=6,facing=north,position=0
-        bites=6,facing=north,position=0,quality=3:
-          appearance: bites=6,facing=north,position=0
-        bites=6,facing=north,position=0,quality=4:
-          appearance: bites=6,facing=north,position=0
-        bites=6,facing=north,position=1,quality=0:
+        bites=6,facing=north,position=1:
           appearance: bites=6,facing=north,position=1
-        bites=6,facing=north,position=1,quality=1:
-          appearance: bites=6,facing=north,position=1
-        bites=6,facing=north,position=1,quality=2:
-          appearance: bites=6,facing=north,position=1
-        bites=6,facing=north,position=1,quality=3:
-          appearance: bites=6,facing=north,position=1
-        bites=6,facing=north,position=1,quality=4:
-          appearance: bites=6,facing=north,position=1
-        bites=6,facing=south,position=0,quality=0:
+        bites=6,facing=south,position=0:
           appearance: bites=6,facing=south,position=0
-        bites=6,facing=south,position=0,quality=1:
-          appearance: bites=6,facing=south,position=0
-        bites=6,facing=south,position=0,quality=2:
-          appearance: bites=6,facing=south,position=0
-        bites=6,facing=south,position=0,quality=3:
-          appearance: bites=6,facing=south,position=0
-        bites=6,facing=south,position=0,quality=4:
-          appearance: bites=6,facing=south,position=0
-        bites=6,facing=south,position=1,quality=0:
+        bites=6,facing=south,position=1:
           appearance: bites=6,facing=south,position=1
-        bites=6,facing=south,position=1,quality=1:
-          appearance: bites=6,facing=south,position=1
-        bites=6,facing=south,position=1,quality=2:
-          appearance: bites=6,facing=south,position=1
-        bites=6,facing=south,position=1,quality=3:
-          appearance: bites=6,facing=south,position=1
-        bites=6,facing=south,position=1,quality=4:
-          appearance: bites=6,facing=south,position=1
-        bites=6,facing=west,position=0,quality=0:
+        bites=6,facing=west,position=0:
           appearance: bites=6,facing=west,position=0
-        bites=6,facing=west,position=0,quality=1:
-          appearance: bites=6,facing=west,position=0
-        bites=6,facing=west,position=0,quality=2:
-          appearance: bites=6,facing=west,position=0
-        bites=6,facing=west,position=0,quality=3:
-          appearance: bites=6,facing=west,position=0
-        bites=6,facing=west,position=0,quality=4:
-          appearance: bites=6,facing=west,position=0
-        bites=6,facing=west,position=1,quality=0:
+        bites=6,facing=west,position=1:
           appearance: bites=6,facing=west,position=1
-        bites=6,facing=west,position=1,quality=1:
-          appearance: bites=6,facing=west,position=1
-        bites=6,facing=west,position=1,quality=2:
-          appearance: bites=6,facing=west,position=1
-        bites=6,facing=west,position=1,quality=3:
-          appearance: bites=6,facing=west,position=1
-        bites=6,facing=west,position=1,quality=4:
-          appearance: bites=6,facing=west,position=1
-        bites=7,facing=east,position=0,quality=0:
+        bites=7,facing=east,position=0:
           appearance: bites=7,facing=east,position=0
-        bites=7,facing=east,position=0,quality=1:
-          appearance: bites=7,facing=east,position=0
-        bites=7,facing=east,position=0,quality=2:
-          appearance: bites=7,facing=east,position=0
-        bites=7,facing=east,position=0,quality=3:
-          appearance: bites=7,facing=east,position=0
-        bites=7,facing=east,position=0,quality=4:
-          appearance: bites=7,facing=east,position=0
-        bites=7,facing=east,position=1,quality=0:
+        bites=7,facing=east,position=1:
           appearance: bites=7,facing=east,position=1
-        bites=7,facing=east,position=1,quality=1:
-          appearance: bites=7,facing=east,position=1
-        bites=7,facing=east,position=1,quality=2:
-          appearance: bites=7,facing=east,position=1
-        bites=7,facing=east,position=1,quality=3:
-          appearance: bites=7,facing=east,position=1
-        bites=7,facing=east,position=1,quality=4:
-          appearance: bites=7,facing=east,position=1
-        bites=7,facing=north,position=0,quality=0:
+        bites=7,facing=north,position=0:
           appearance: bites=7,facing=north,position=0
-        bites=7,facing=north,position=0,quality=1:
-          appearance: bites=7,facing=north,position=0
-        bites=7,facing=north,position=0,quality=2:
-          appearance: bites=7,facing=north,position=0
-        bites=7,facing=north,position=0,quality=3:
-          appearance: bites=7,facing=north,position=0
-        bites=7,facing=north,position=0,quality=4:
-          appearance: bites=7,facing=north,position=0
-        bites=7,facing=north,position=1,quality=0:
+        bites=7,facing=north,position=1:
           appearance: bites=7,facing=north,position=1
-        bites=7,facing=north,position=1,quality=1:
-          appearance: bites=7,facing=north,position=1
-        bites=7,facing=north,position=1,quality=2:
-          appearance: bites=7,facing=north,position=1
-        bites=7,facing=north,position=1,quality=3:
-          appearance: bites=7,facing=north,position=1
-        bites=7,facing=north,position=1,quality=4:
-          appearance: bites=7,facing=north,position=1
-        bites=7,facing=south,position=0,quality=0:
+        bites=7,facing=south,position=0:
           appearance: bites=7,facing=south,position=0
-        bites=7,facing=south,position=0,quality=1:
-          appearance: bites=7,facing=south,position=0
-        bites=7,facing=south,position=0,quality=2:
-          appearance: bites=7,facing=south,position=0
-        bites=7,facing=south,position=0,quality=3:
-          appearance: bites=7,facing=south,position=0
-        bites=7,facing=south,position=0,quality=4:
-          appearance: bites=7,facing=south,position=0
-        bites=7,facing=south,position=1,quality=0:
+        bites=7,facing=south,position=1:
           appearance: bites=7,facing=south,position=1
-        bites=7,facing=south,position=1,quality=1:
-          appearance: bites=7,facing=south,position=1
-        bites=7,facing=south,position=1,quality=2:
-          appearance: bites=7,facing=south,position=1
-        bites=7,facing=south,position=1,quality=3:
-          appearance: bites=7,facing=south,position=1
-        bites=7,facing=south,position=1,quality=4:
-          appearance: bites=7,facing=south,position=1
-        bites=7,facing=west,position=0,quality=0:
+        bites=7,facing=west,position=0:
           appearance: bites=7,facing=west,position=0
-        bites=7,facing=west,position=0,quality=1:
-          appearance: bites=7,facing=west,position=0
-        bites=7,facing=west,position=0,quality=2:
-          appearance: bites=7,facing=west,position=0
-        bites=7,facing=west,position=0,quality=3:
-          appearance: bites=7,facing=west,position=0
-        bites=7,facing=west,position=0,quality=4:
-          appearance: bites=7,facing=west,position=0
-        bites=7,facing=west,position=1,quality=0:
-          appearance: bites=7,facing=west,position=1
-        bites=7,facing=west,position=1,quality=1:
-          appearance: bites=7,facing=west,position=1
-        bites=7,facing=west,position=1,quality=2:
-          appearance: bites=7,facing=west,position=1
-        bites=7,facing=west,position=1,quality=3:
-          appearance: bites=7,facing=west,position=1
-        bites=7,facing=west,position=1,quality=4:
+        bites=7,facing=west,position=1:
           appearance: bites=7,facing=west,position=1
     loot:
       pools:
@@ -2519,11 +1438,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -2622,165 +1536,37 @@ blocks:
             item: show:kaleidoscope_end/dish/end_caterpillar_sashimi/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:
@@ -2851,11 +1637,6 @@ blocks:
           min: 0
           max: 4
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -2978,205 +1759,45 @@ blocks:
             item: show:kaleidoscope_end/dish/dark_dragon_egg_stew/4
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
-          appearance: bites=3,facing=west
-        bites=4,facing=east,quality=0:
+        bites=4,facing=east:
           appearance: bites=4,facing=east
-        bites=4,facing=east,quality=1:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=2:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=3:
-          appearance: bites=4,facing=east
-        bites=4,facing=east,quality=4:
-          appearance: bites=4,facing=east
-        bites=4,facing=north,quality=0:
+        bites=4,facing=north:
           appearance: bites=4,facing=north
-        bites=4,facing=north,quality=1:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=2:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=3:
-          appearance: bites=4,facing=north
-        bites=4,facing=north,quality=4:
-          appearance: bites=4,facing=north
-        bites=4,facing=south,quality=0:
+        bites=4,facing=south:
           appearance: bites=4,facing=south
-        bites=4,facing=south,quality=1:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=2:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=3:
-          appearance: bites=4,facing=south
-        bites=4,facing=south,quality=4:
-          appearance: bites=4,facing=south
-        bites=4,facing=west,quality=0:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=1:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=2:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=3:
-          appearance: bites=4,facing=west
-        bites=4,facing=west,quality=4:
+        bites=4,facing=west:
           appearance: bites=4,facing=west
     loot:
       pools:
@@ -3247,11 +1868,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -3350,165 +1966,37 @@ blocks:
             item: show:kaleidoscope_end/dish/dragon_egg_custard/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:
@@ -3579,11 +2067,6 @@ blocks:
           min: 0
           max: 3
           default: 0
-        quality:
-          type: int
-          min: 0
-          max: 4
-          default: 4
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
@@ -3682,165 +2165,37 @@ blocks:
             item: show:kaleidoscope_end/dish/dragon_egg_ice_cream/3
             yaw: 90
       variants:
-        bites=0,facing=east,quality=0:
+        bites=0,facing=east:
           appearance: bites=0,facing=east
-        bites=0,facing=east,quality=1:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=2:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=3:
-          appearance: bites=0,facing=east
-        bites=0,facing=east,quality=4:
-          appearance: bites=0,facing=east
-        bites=0,facing=north,quality=0:
+        bites=0,facing=north:
           appearance: bites=0,facing=north
-        bites=0,facing=north,quality=1:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=2:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=3:
-          appearance: bites=0,facing=north
-        bites=0,facing=north,quality=4:
-          appearance: bites=0,facing=north
-        bites=0,facing=south,quality=0:
+        bites=0,facing=south:
           appearance: bites=0,facing=south
-        bites=0,facing=south,quality=1:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=2:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=3:
-          appearance: bites=0,facing=south
-        bites=0,facing=south,quality=4:
-          appearance: bites=0,facing=south
-        bites=0,facing=west,quality=0:
+        bites=0,facing=west:
           appearance: bites=0,facing=west
-        bites=0,facing=west,quality=1:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=2:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=3:
-          appearance: bites=0,facing=west
-        bites=0,facing=west,quality=4:
-          appearance: bites=0,facing=west
-        bites=1,facing=east,quality=0:
+        bites=1,facing=east:
           appearance: bites=1,facing=east
-        bites=1,facing=east,quality=1:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=2:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=3:
-          appearance: bites=1,facing=east
-        bites=1,facing=east,quality=4:
-          appearance: bites=1,facing=east
-        bites=1,facing=north,quality=0:
+        bites=1,facing=north:
           appearance: bites=1,facing=north
-        bites=1,facing=north,quality=1:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=2:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=3:
-          appearance: bites=1,facing=north
-        bites=1,facing=north,quality=4:
-          appearance: bites=1,facing=north
-        bites=1,facing=south,quality=0:
+        bites=1,facing=south:
           appearance: bites=1,facing=south
-        bites=1,facing=south,quality=1:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=2:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=3:
-          appearance: bites=1,facing=south
-        bites=1,facing=south,quality=4:
-          appearance: bites=1,facing=south
-        bites=1,facing=west,quality=0:
+        bites=1,facing=west:
           appearance: bites=1,facing=west
-        bites=1,facing=west,quality=1:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=2:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=3:
-          appearance: bites=1,facing=west
-        bites=1,facing=west,quality=4:
-          appearance: bites=1,facing=west
-        bites=2,facing=east,quality=0:
+        bites=2,facing=east:
           appearance: bites=2,facing=east
-        bites=2,facing=east,quality=1:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=2:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=3:
-          appearance: bites=2,facing=east
-        bites=2,facing=east,quality=4:
-          appearance: bites=2,facing=east
-        bites=2,facing=north,quality=0:
+        bites=2,facing=north:
           appearance: bites=2,facing=north
-        bites=2,facing=north,quality=1:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=2:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=3:
-          appearance: bites=2,facing=north
-        bites=2,facing=north,quality=4:
-          appearance: bites=2,facing=north
-        bites=2,facing=south,quality=0:
+        bites=2,facing=south:
           appearance: bites=2,facing=south
-        bites=2,facing=south,quality=1:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=2:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=3:
-          appearance: bites=2,facing=south
-        bites=2,facing=south,quality=4:
-          appearance: bites=2,facing=south
-        bites=2,facing=west,quality=0:
+        bites=2,facing=west:
           appearance: bites=2,facing=west
-        bites=2,facing=west,quality=1:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=2:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=3:
-          appearance: bites=2,facing=west
-        bites=2,facing=west,quality=4:
-          appearance: bites=2,facing=west
-        bites=3,facing=east,quality=0:
+        bites=3,facing=east:
           appearance: bites=3,facing=east
-        bites=3,facing=east,quality=1:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=2:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=3:
-          appearance: bites=3,facing=east
-        bites=3,facing=east,quality=4:
-          appearance: bites=3,facing=east
-        bites=3,facing=north,quality=0:
+        bites=3,facing=north:
           appearance: bites=3,facing=north
-        bites=3,facing=north,quality=1:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=2:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=3:
-          appearance: bites=3,facing=north
-        bites=3,facing=north,quality=4:
-          appearance: bites=3,facing=north
-        bites=3,facing=south,quality=0:
+        bites=3,facing=south:
           appearance: bites=3,facing=south
-        bites=3,facing=south,quality=1:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=2:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=3:
-          appearance: bites=3,facing=south
-        bites=3,facing=south,quality=4:
-          appearance: bites=3,facing=south
-        bites=3,facing=west,quality=0:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=1:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=2:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=3:
-          appearance: bites=3,facing=west
-        bites=3,facing=west,quality=4:
+        bites=3,facing=west:
           appearance: bites=3,facing=west
     loot:
       pools:

@@ -56,7 +56,7 @@ import java.util.function.Predicate;
 /** Multi-version (1.21.1-26.3) NMS and ByteBuddy adapter for Kaleidoscope End. */
 public final class EndPlatformImpl implements EndPlatform {
     private static final MethodHandle GOAL_SELECTOR = resolveGoalSelector();
-    private static final MethodHandle GET_REMOVAL_REASON = resolveOptional(Entity.class, "getRemovalReason");
+    private static final MethodHandle GET_REMOVAL_REASON = resolveRemovalReason();
     private static final Attribute TEMPT_RANGE = RegistryCompat.attribute("tempt_range", "generic.tempt_range");
 
     private static MethodHandle resolveGoalSelector() {
@@ -68,9 +68,10 @@ public final class EndPlatformImpl implements EndPlatform {
         }
     }
 
-    private static MethodHandle resolveOptional(Class<?> owner, String name, Class<?>... params) {
+    private static MethodHandle resolveRemovalReason() {
         try {
-            return MethodHandles.publicLookup().unreflect(owner.getMethod(name, params));
+            return MethodHandles.publicLookup().unreflect(Entity.class.getMethod("getRemovalReason"))
+                    .asType(MethodType.methodType(Object.class, Entity.class));
         } catch (ReflectiveOperationException absentOnOlderPaper) {
             return null;
         }
@@ -101,11 +102,6 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public Object evaluateDream(EndEffects effects, Object nativeActor, Object[] call) {
-        return DreamNativeAccess.override(effects, nativeActor, call);
-    }
-
-    @Override
     public long levelGameTime(Object nativeLevel) {
         return ((Level) nativeLevel).getGameTime();
     }
@@ -119,6 +115,25 @@ public final class EndPlatformImpl implements EndPlatform {
     public boolean canFitInsideContainer(ItemStack stack) {
         return ((net.minecraft.world.item.Item) ItemStackProxy.INSTANCE.getItem(ItemStackUtils.unwrap(stack)))
                 .canFitInsideContainerItems();
+    }
+
+    @Override
+    public ItemStack finishUsingItem(Player player, ItemStack single) {
+        net.minecraft.world.item.ItemStack raw = (net.minecraft.world.item.ItemStack) ItemStackUtils.unwrap(single);
+        ServerPlayer nativePlayer = (ServerPlayer) ((CraftEntity) player).getHandle();
+        net.minecraft.world.item.ItemStack result = raw.finishUsingItem(
+                ((net.minecraft.world.entity.Entity) nativePlayer).level(), nativePlayer);
+        return ItemStackUtils.getBukkitStack(result);
+    }
+
+    @Override
+    public FoodStats foodStats(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        net.minecraft.world.item.ItemStack raw = (net.minecraft.world.item.ItemStack) ItemStackUtils.unwrap(stack);
+        net.minecraft.world.food.FoodProperties props = raw.get(net.minecraft.core.component.DataComponents.FOOD);
+        return props == null ? null : new FoodStats(props.nutrition(), props.saturation());
     }
 
     @Override
@@ -189,15 +204,16 @@ public final class EndPlatformImpl implements EndPlatform {
 
     @Override
     public boolean isChangedDimensionRemoval(Entity entity) {
-        if (GET_REMOVAL_REASON == null) {
-            return false;
+        if (GET_REMOVAL_REASON != null) {
+            try {
+                Object reason = GET_REMOVAL_REASON.invokeExact(entity);
+                return reason instanceof Enum<?> value && value.name().equals("CHANGED_DIMENSION");
+            } catch (Throwable error) {
+                throw new IllegalStateException("Cannot read entity removal reason", error);
+            }
         }
-        try {
-            Object reason = GET_REMOVAL_REASON.invoke(entity);
-            return reason instanceof Enum<?> value && value.name().equals("CHANGED_DIMENSION");
-        } catch (Throwable error) {
-            throw new IllegalStateException("Cannot read entity removal reason", error);
-        }
+        return ((CraftEntity) entity).getHandle().getRemovalReason()
+                == net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION;
     }
 
     @Override
@@ -222,7 +238,12 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public ActiveHook installDreamHooks(BiFunction<Object, Object[], Object> dreamOverride, BooleanSupplier dreamActive) {
-        return new DreamHooks(dreamOverride, dreamActive);
+    public ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, BooleanSupplier dreamActive) {
+        return new DreamHooks(effects, dreamPlayers, dreamActive);
+    }
+
+    @Override
+    public AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin) {
+        return new DragonToothSickleEnchantCompat(plugin);
     }
 }

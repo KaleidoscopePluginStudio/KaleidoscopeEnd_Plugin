@@ -7,25 +7,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.ClassFileLocator;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassReader;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassVisitor;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.FieldVisitor;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.MethodVisitor;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.Opcodes;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import org.bukkit.entity.LivingEntity;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
+import java.io.IOException;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -33,13 +24,10 @@ import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
-import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.namedOneOf;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.none;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.returns;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
@@ -54,13 +42,8 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final String KEY_VOID = "kaleidoscope_end:void";
     public static final String KEY_VOID_DAMAGE = "kaleidoscope_end:void_damage";
 
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
-
     private final ClassLoader serverLoader;
-    private final Instrumentation instrumentation;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final int voidSlot;
     private final int voidDamageSlot;
     private final Predicate<UUID> voidActive;
@@ -117,58 +100,40 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
         this.voidSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID);
         this.voidDamageSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID_DAMAGE);
 
-        this.instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
         String resistanceName = resistance;
         String legacyClassName = legacyResistance == null ? null : legacyResistance.className();
         int boundVoidSlot = this.voidSlot;
         int boundDamageSlot = this.voidDamageSlot;
-        this.transformer = new AgentBuilder.Default(new ByteBuddy().ignore(none()))
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module, boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> {
+        this.hook = NativeHookInstaller.retransform(
+                "kaleidoscope_end:void_effects",
+                targets,
+                false,
+                agentBuilder -> agentBuilder.with((typeDescription, byteBuddy, classFileLocator, methodNameTransformer, classLoader, module, protectionDomain) ->
+                        byteBuddy.ignore(none()).decorate(typeDescription, classFileLocator)),
+                (builder, type, loader, module, domain) -> {
                     if (legacyClassName != null && type.getName().equals(legacyClassName)) {
-                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundDamageSlot)
-                                .to(LegacyResistanceAdvice.class)
+                        return builder.visit(NativeHookInstaller.adviceForSlot(LegacyResistanceAdvice.class, boundDamageSlot)
                                 .on(named("apply").and(takesArguments(Double.class)).and(returns(Double.class))));
                     }
-                    builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
-                            .to(DeathAdvice.class).on(named("die").and(takesArguments(1))));
+                    builder = builder.visit(NativeHookInstaller.adviceForSlot(DeathAdvice.class, boundVoidSlot)
+                            .on(named("die").and(takesArguments(1))));
                     if (type.getName().endsWith(".LivingEntity")) {
-                        builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
-                                .to(HealthAdvice.class).on(named("setHealth").and(takesArguments(float.class))));
+                        builder = builder.visit(NativeHookInstaller.adviceForSlot(HealthAdvice.class, boundVoidSlot)
+                                .on(named("setHealth").and(takesArguments(float.class))));
                         if (useHurtServer) {
-                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
-                                    .to(IncomingServerAdvice.class).on(named("hurtServer").and(takesArguments(3))));
+                            builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingServerAdvice.class, boundVoidSlot)
+                                    .on(named("hurtServer").and(takesArguments(3))));
                         } else {
-                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundVoidSlot)
-                                    .to(IncomingLegacyAdvice.class).on(named("hurt").and(takesArguments(2))));
+                            builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingLegacyAdvice.class, boundVoidSlot)
+                                    .on(named("hurt").and(takesArguments(2))));
                         }
                         if (resistanceName != null) {
-                            builder = builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundDamageSlot)
-                                    .to(ResistanceAdvice.class).on(named(resistanceName)));
+                            builder = builder.visit(NativeHookInstaller.adviceForSlot(ResistanceAdvice.class, boundDamageSlot)
+                                    .on(named(resistanceName)));
                         }
                     }
                     return builder;
-                })
-                .installOn(this.instrumentation);
-        if (failure.get() != null || !applied.containsAll(targets)) {
-            this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native End effects were not fully installed: " + applied, failure.get());
-        }
+                });
         syncActive();
     }
 
@@ -194,9 +159,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 return new MethodVisitor(Opcodes.ASM9) {
                     @Override
                     public void visitFieldInsn(int opcode, String owner, String field, String descriptor) {
-                        if (opcode == Opcodes.GETSTATIC
-                                && owner.equals("net/minecraft/world/effect/MobEffects")
-                                && (field.equals("RESISTANCE") || field.equals("DAMAGE_RESISTANCE"))) {
+                        if (isResistanceField(opcode, owner, field)) {
                             candidates.add(name);
                         }
                     }
@@ -214,52 +177,59 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
         ClassFileLocator locator = ClassFileLocator.ForClassLoader.of(serverLoader);
         Set<LegacyResistance> matches = new HashSet<>();
         for (int index = 1; index <= 16; index++) {
-            String candidate = "net.minecraft.world.entity.LivingEntity$" + index;
-            try {
-                ClassFileLocator.Resolution resolution = locator.locate(candidate);
-                if (!resolution.isResolved()) {
-                    continue;
-                }
-                String[] sourceField = new String[1];
-                boolean[] usesResistance = new boolean[1];
-                new ClassReader(resolution.resolve()).accept(new ClassVisitor(Opcodes.ASM9) {
-                    @Override
-                    public net.momirealms.craftengine.libraries.bytebuddy.jar.asm.FieldVisitor visitField(
-                            int access, String name, String descriptor, String signature, Object value) {
-                        if (descriptor.equals("Lnet/minecraft/world/damagesource/DamageSource;")) {
-                            sourceField[0] = name;
-                        }
-                        return null;
-                    }
-
-                    @Override
-                    public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                        if (!name.equals("apply") || !descriptor.equals("(Ljava/lang/Double;)Ljava/lang/Double;")) {
-                            return null;
-                        }
-                        return new MethodVisitor(Opcodes.ASM9) {
-                            @Override
-                            public void visitFieldInsn(int opcode, String owner, String field, String descriptor) {
-                                if (opcode == Opcodes.GETSTATIC
-                                        && owner.equals("net/minecraft/world/effect/MobEffects")
-                                        && (field.equals("RESISTANCE") || field.equals("DAMAGE_RESISTANCE"))) {
-                                    usesResistance[0] = true;
-                                }
-                            }
-                        };
-                    }
-                }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-                if (usesResistance[0] && sourceField[0] != null) {
-                    matches.add(new LegacyResistance(candidate, sourceField[0]));
-                }
-            } catch (java.io.IOException ignored) {
-                // Skip unreadable class file
+            LegacyResistance match = inspectLegacyCandidate(locator, "net.minecraft.world.entity.LivingEntity$" + index);
+            if (match != null) {
+                matches.add(match);
             }
         }
         if (matches.size() != 1) {
             throw new IllegalStateException("Cannot identify legacy native resistance stage: " + matches);
         }
         return matches.iterator().next();
+    }
+
+    private static LegacyResistance inspectLegacyCandidate(ClassFileLocator locator, String candidate) {
+        try {
+            ClassFileLocator.Resolution resolution = locator.locate(candidate);
+            if (!resolution.isResolved()) {
+                return null;
+            }
+            String[] sourceField = new String[1];
+            boolean[] usesResistance = new boolean[1];
+            new ClassReader(resolution.resolve()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+                    if (descriptor.equals("Lnet/minecraft/world/damagesource/DamageSource;")) {
+                        sourceField[0] = name;
+                    }
+                    return null;
+                }
+
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if (!name.equals("apply") || !descriptor.equals("(Ljava/lang/Double;)Ljava/lang/Double;")) {
+                        return null;
+                    }
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitFieldInsn(int opcode, String owner, String field, String descriptor) {
+                            if (isResistanceField(opcode, owner, field)) {
+                                usesResistance[0] = true;
+                            }
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return usesResistance[0] && sourceField[0] != null ? new LegacyResistance(candidate, sourceField[0]) : null;
+        } catch (IOException ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isResistanceField(int opcode, String owner, String field) {
+        return opcode == Opcodes.GETSTATIC
+                && owner.equals("net/minecraft/world/effect/MobEffects")
+                && (field.equals("RESISTANCE") || field.equals("DAMAGE_RESISTANCE"));
     }
 
     @Override
@@ -293,15 +263,13 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 this.bound = false;
             }
         }
-        if (!this.transformer.reset(this.instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Native End effect reset rejected");
-        }
+        this.hook.close();
     }
 
     public static final class HealthAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @HookSlot int slot,
+        public static void enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot,
                                  @Advice.Argument(value = 0, readOnly = false) float health) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
@@ -320,7 +288,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class IncomingServerAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @HookSlot int slot,
+        public static void enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot,
                                  @Advice.Argument(value = 2, readOnly = false) float damage) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
@@ -338,7 +306,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class IncomingLegacyAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @HookSlot int slot,
+        public static void enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot,
                                  @Advice.Argument(value = 1, readOnly = false) float damage) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
@@ -356,7 +324,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class DeathAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object target, @HookSlot int slot) {
+        public static boolean enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }
@@ -378,7 +346,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class ResistanceAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.Argument(0) Object source, @HookSlot int slot) {
+        public static boolean enter(@Advice.Argument(0) Object source, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }
@@ -397,7 +365,7 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class LegacyResistanceAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object fn, @HookSlot int slot) {
+        public static boolean enter(@Advice.This Object fn, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }

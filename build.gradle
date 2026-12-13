@@ -77,6 +77,22 @@ sourceSets.named('compat') {
     runtimeClasspath = output + compileClasspath
 }
 
+sourceSets.named('test') {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath
+}
+
+tasks.named('test') { failOnNoDiscoveredTests = false }
+
+def verifyEndContracts = tasks.register('verifyEndContracts', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('ict.minesunshineone.end.EndContractsTest')
+    args layout.projectDirectory.dir('pack').asFile.absolutePath
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+}
+
+tasks.named('check') { dependsOn verifyEndContracts }
+
 tasks.named('compileCompatJava') {
     doFirst {
         if (!serverDir.isPresent() || !new File(serverHome, 'plugins/CraftEngine/libs').isDirectory()

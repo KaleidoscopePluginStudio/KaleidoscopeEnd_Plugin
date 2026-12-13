@@ -65,6 +65,19 @@ public final class DragonEggShellController extends BlockEntityController {
                 && Bukkit.isOwnedByCurrentRegion(location());
     }
 
+    public List<ItemStack> snapshotItems() {
+        if (!owned()) {
+            return List.of();
+        }
+        List<ItemStack> result = new ArrayList<>(8);
+        for (int slot = 0; slot < 8; slot++) {
+            if (!this.items[slot].isEmpty()) {
+                result.add(this.items[slot].clone());
+            }
+        }
+        return result;
+    }
+
     private boolean fits(ItemStack stack) {
         if (Items.id(stack).equals("kaleidoscopecookery:fruit_basket")) {
             return false;
