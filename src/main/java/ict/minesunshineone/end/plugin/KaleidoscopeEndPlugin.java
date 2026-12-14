@@ -28,6 +28,7 @@ import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
 import net.kaleidoscope.lib.hud.BlockHudService;
 import net.kaleidoscope.lib.item.WalkerEnchantments;
+import net.kaleidoscope.lib.block.CropRegistry;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration;
 import net.kaleidoscope.lib.world.SourceFeatureDecoration.Profile;
@@ -93,7 +94,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 7;
+        return 8;
     }
 
     @Override
@@ -201,6 +202,8 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         ItemBehaviors.register(VoidLunchBagContents.ID_KEY, (pack, path, id, config) -> voidLunchBagBehavior);
         getServer().getPluginManager().registerEvents(new VoidLunchBagListener(this.platform, voidLunchBagEating), this);
 
+        CropRegistry.registerAge(this, EnderMintBehavior.ID, 7, true, true,
+                net.kaleidoscope.lib.hud.BlockHudSnapshot.tr("item.kaleidoscope_end.ender_mint", "末影薄荷"));
         BlockBehaviors.register(Key.of(EnderMintBehavior.ID), EnderMintBehavior::new);
         registerBlockShape(EnderMintBehavior.ID,
                 state -> new double[][]{{0, 0, 0, 16, (state.get(state.<Integer>getProperty("age")) + 1) * 2, 16}}, false);

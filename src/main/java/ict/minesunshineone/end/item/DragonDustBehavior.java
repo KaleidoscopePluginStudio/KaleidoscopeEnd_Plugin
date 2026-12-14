@@ -134,7 +134,8 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
         int radius;
         if (BonemealableBlockProxy.CLASS.isInstance(block)) {
             ImmutableBlockState custom = CraftEngineBlocks.getCustomBlockState(at.getBlock());
-            boolean crop = data instanceof Ageable
+            var registered = net.kaleidoscope.lib.block.CropRegistry.find(custom);
+            boolean crop = (registered != null && registered.fieldCrop()) || data instanceof Ageable
                     || (custom != null
                     && (custom.behavior().getFirst(CropBlockBehavior.class) != null || custom.getProperty("age") != null));
             radius = crop ? 1 : 32;
