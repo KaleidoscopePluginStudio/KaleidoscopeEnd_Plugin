@@ -93,7 +93,20 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 5;
+        return 7;
+    }
+
+    @Override
+    protected int bstatsPluginId() {
+        return 36053;
+    }
+
+    @Override
+    protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
+        return new net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget(
+                "森罗物语 · 末地",
+                "KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin",
+                "https://www.minebbs.com/resources/kaleidoscope-end.19366/");
     }
 
     @Override
@@ -110,6 +123,8 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     public void onEnable() {
         super.onEnable();
         if (!isEnabled()) return;
+        manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                EnderMintBehavior.class, DreamBerryBehavior.class));
         this.platform = EndPlatform.load();
         registerFoodsAndWorld();
         registerArchaeologyAndBlocks();
@@ -187,6 +202,8 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(new VoidLunchBagListener(this.platform, voidLunchBagEating), this);
 
         BlockBehaviors.register(Key.of(EnderMintBehavior.ID), EnderMintBehavior::new);
+        registerBlockShape(EnderMintBehavior.ID,
+                state -> new double[][]{{0, 0, 0, 16, (state.get(state.<Integer>getProperty("age")) + 1) * 2, 16}}, false);
         BlockBehaviors.register(Key.of(DragonEggShellBehavior.ID),
                 (block, config) -> new DragonEggShellBehavior(block, this, this.platform));
         registerBlockShape(DragonEggShellBehavior.ID, state -> new double[][]{{1, 0, 1, 15, 11, 15}}, true);
