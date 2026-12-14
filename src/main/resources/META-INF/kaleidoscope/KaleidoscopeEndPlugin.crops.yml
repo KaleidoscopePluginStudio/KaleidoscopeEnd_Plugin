@@ -1,0 +1,28 @@
+entries:
+  - file: configuration/crop/ender_mint.yml
+    block: kaleidoscope_end:ender_mint
+    group: farmland
+    pool: tripwire
+    models:
+      '0': kaleidoscope_end:block/ender_mint/stage0
+      '1': kaleidoscope_end:block/ender_mint/stage0
+      '2': kaleidoscope_end:block/ender_mint/stage2
+      '3': kaleidoscope_end:block/ender_mint/stage3
+      '4': kaleidoscope_end:block/ender_mint/stage4
+      '5': kaleidoscope_end:block/ender_mint/stage5
+      '6': kaleidoscope_end:block/ender_mint/stage5
+      '7': kaleidoscope_end:block/ender_mint/stage7
+  - file: configuration/crop/dream_berry.yml
+    block: kaleidoscope_end:dream_berry_head
+    group: fruit-vines
+    pool: sugar_cane
+    models:
+      'berries=false': kaleidoscope_end:block/dream_berry_head
+      'berries=true': kaleidoscope_end:block/dream_berry_head_berries
+  - file: configuration/crop/dream_berry.yml
+    block: kaleidoscope_end:dream_berry_plant
+    group: fruit-vines
+    pool: sugar_cane
+    models:
+      'berries=false': kaleidoscope_end:block/dream_berry_plant
+      'berries=true': kaleidoscope_end:block/dream_berry_plant_berries

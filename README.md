@@ -1,23 +1,26 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="森罗物语 · 末地" width="100%" />
+</p>
 
-<img src="docs/assets/banner.jpg" width="780" alt="森罗物语 · 末地 展示图" />
+<p align="center">
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/actions/workflows/ci-release.yml"><img src="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/actions/workflows/ci-release.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases"><img src="https://img.shields.io/github/v/release/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin?logo=github&label=Release&color=1bd96a" alt="Release" /></a>
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeEndPlugin/36053"><img src="https://img.shields.io/bstats/servers/36053?label=bStats%20Servers&color=3b82f6" alt="bStats Servers" /></a>
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeEndPlugin/36053"><img src="https://img.shields.io/bstats/players/36053?label=bStats%20Players&color=10b981" alt="bStats Players" /></a>
+  <img src="https://img.shields.io/badge/Paper%20%2F%20Folia-1.21.1%E2%80%9326.3-orange" alt="Paper & Folia 1.21.1-26.3" />
+  <img src="https://img.shields.io/badge/CraftEngine-26.11%2B-4c8bf5" alt="CraftEngine 26.11+" />
+  <img src="https://img.shields.io/badge/License-MIT-blue" alt="License MIT" />
+  <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info"><img src="https://img.shields.io/badge/QQ%20%E4%BA%A4%E6%B5%81%E7%BE%A4-713747443-12B7F5?logo=tencentqq&logoColor=white" alt="QQ 交流群 713747443" /></a>
+</p>
 
-# 🌌 森罗物语 · 末地（Kaleidoscope End）
-
-**基于 [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) 的 Minecraft Java 服务端移植插件**
-
-[![CI & Release](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/actions/workflows/ci-release.yml/badge.svg)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/actions/workflows/ci-release.yml)
-[![Release](https://img.shields.io/github/v/release/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin?style=flat-square&label=Release)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1--26.3-4CAF50?style=flat-square)
-![Platform](https://img.shields.io/badge/Paper%20%7C%20Folia-Java%2021-EF6C00?style=flat-square)
-![CraftEngine](https://img.shields.io/badge/CraftEngine-26.11-4C8BF5?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-[![QQ 交流群](https://img.shields.io/badge/QQ%E4%BA%A4%E6%B5%81%E7%BE%A4-713747443-12B7F5?style=flat-square&logo=tencentqq&logoColor=white)](https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info)
-[![MineBBS](https://img.shields.io/badge/MineBBS-%E5%AE%98%E6%96%B9%E5%8F%91%E5%B8%83%E5%B8%96-FF8F00?style=flat-square)](https://www.minebbs.com/resources/kaleidoscope-end.19366/)
-
-[📦 下载发布版](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases) · [🎨 外置资源包 (`external-pack`)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/tree/external-pack) · [📘 配置与开发手册](docs/CONFIGURATION_GUIDE.md) · [🟠 MineBBS](https://www.minebbs.com/resources/kaleidoscope-end.19366/) · [💬 QQ 交流群 (713747443)](https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info) · [📖 MC百科](https://www.mcmod.cn/class/24680.html) · [🌐 Modrinth](https://modrinth.com/mod/kaleidoscope-end)
-
-</div>
+<p align="center">
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E5%8F%91%E5%B8%83%E7%89%88-2563eb?style=flat" alt="下载发布版" /></a>
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/tree/external-pack"><img src="https://img.shields.io/badge/%E5%A4%96%E7%BD%AE%E8%B5%84%E6%BA%90%E5%8C%85-64748b?style=flat" alt="外置资源包" /></a>
+  <a href="docs/CONFIGURATION_GUIDE.md"><img src="https://img.shields.io/badge/%E9%85%8D%E7%BD%AE%E6%89%8B%E5%86%8C-64748b?style=flat" alt="配置手册" /></a>
+  <a href="https://www.minebbs.com/resources/kaleidoscope-end.19366/"><img src="https://img.shields.io/badge/MineBBS-64748b?style=flat" alt="MineBBS" /></a>
+  <a href="https://www.mcmod.cn/class/24680.html"><img src="https://img.shields.io/badge/MC%E7%99%BE%E7%A7%91-64748b?style=flat" alt="MC百科" /></a>
+  <a href="https://modrinth.com/mod/kaleidoscope-end"><img src="https://img.shields.io/badge/Modrinth-64748b?style=flat" alt="Modrinth" /></a>
+</p>
 
 ---
 
@@ -37,7 +40,7 @@
 
 | 依赖项 | 类型 | 版本要求 | 说明 |
 | --- | --- | --- | --- |
-| [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) | **必需前置** | `26.11` | 自定义方块、物品与资源包核心框架 |
+| [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) | **必需前置** | `26.11+` | 自定义方块、物品与资源包核心框架 |
 | [KaleidoscopeCookery_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin) | **必需前置** | **与本插件同版本** | 森罗物语厨房核心插件，提供共享库 `kaleidoscope-lib` 与厨房基础体系 |
 | [KaleidoscopeClientEnhanced_Mod](https://github.com/KaleidoscopePluginStudio/KaleidoscopeClientEnhanced_Mod) | 可选增强 | MC `1.21–26.3` | 统一 Fabric 客户端增强模组（状态效果 HUD、方块注视卡片与梦境表现预测，无需 Fabric API） |
 
