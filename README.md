@@ -66,6 +66,14 @@
 
 - [配置与开发手册（`docs/CONFIGURATION_GUIDE.md`）](docs/CONFIGURATION_GUIDE.md) —— `/ke` 与 `/kerecipe` 指令权限、目录结构与联装替换、末地考古/龙蛋壳/茶杯/9 道摆盘菜行为、梦境与虚空附魔参数及常见改动指南
 
+## 统计数据
+
+<p align="center">
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeEndPlugin/36053">
+    <img src="https://bstats.org/signatures/bukkit/KaleidoscopeEndPlugin.svg" alt="bStats 统计曲线" />
+  </a>
+</p>
+
 ## 版权、许可与致谢
 
 - **服务端移植维护**：[KaleidoscopePluginStudio](https://github.com/KaleidoscopePluginStudio)（`MineSunshineOne`）
