@@ -139,7 +139,7 @@ jobs:
             'Kaleidoscope End' \
             "${{ steps.meta.outputs.version }}" \
             'pack.zip' \
-            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine 26.11`。'
+            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine`。'
 
       - name: Upload CI build artifacts
         uses: actions/upload-artifact@v4
