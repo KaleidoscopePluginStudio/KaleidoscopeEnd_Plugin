@@ -33,18 +33,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Resolve build version & release mode
         id: meta
@@ -81,7 +81,7 @@ jobs:
 
       - name: Cache Paper 26.3 + relocated CraftEngine libs
         id: cache-ci-server
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ci-server
           key: ci-server-paper-26.3-273-ce-26.11-v1
@@ -91,7 +91,7 @@ jobs:
         run: python3 .github/scripts/prepare_ci_server.py "${{ runner.temp }}/ci-server"
 
       - name: Checkout KaleidoscopeCookery
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin
           ref: ${{ steps.meta.outputs.dependency_ref }}
@@ -142,7 +142,7 @@ jobs:
             '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine`。'
 
       - name: Upload CI build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KaleidoscopeEndPlugin-${{ steps.meta.outputs.version }}
           path: |
