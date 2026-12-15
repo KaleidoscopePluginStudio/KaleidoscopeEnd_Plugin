@@ -27,7 +27,7 @@ blocks:
           default: south
         lit:
           type: boolean
-          default: false
+          default: true
       appearances:
         '0':
           state: minecraft:barrier
