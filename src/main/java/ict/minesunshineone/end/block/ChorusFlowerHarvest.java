@@ -24,8 +24,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
-public final class ChorusFlowerHarvest implements Listener {
+public record ChorusFlowerHarvest(BooleanSupplier enabled) implements Listener {
     private static final List<BlockFace> FACES = List.of(
             BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST);
 
@@ -35,6 +36,7 @@ public final class ChorusFlowerHarvest implements Listener {
                 || event.getClickedBlock() == null
                 || event.getHand() == null
                 || event.getClickedBlock().getType() != Material.CHORUS_FLOWER
+                || !enabled.getAsBoolean()
                 || !Items.id(event.getItem()).equals("minecraft:shears")) {
             return;
         }
@@ -62,7 +64,7 @@ public final class ChorusFlowerHarvest implements Listener {
         PlayerShearBlockEvent shear = new PlayerShearBlockEvent(actor, block, held.clone(), slot, new ArrayList<>(List.of(petals)));
         shear.callEvent();
         event.setCancelled(true);
-        if (shear.isCancelled()
+        if (shear.isCancelled() || !enabled.getAsBoolean()
                 || !Bukkit.isOwnedByCurrentRegion(actor)
                 || !Bukkit.isOwnedByCurrentRegion(block)
                 || actor.isDead()

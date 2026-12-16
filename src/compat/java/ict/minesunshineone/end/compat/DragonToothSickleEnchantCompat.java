@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.compat;
 
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
+
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent;
 import net.kaleidoscope.lib.compat.EnchantmentCompat;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
@@ -231,6 +233,11 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
         String rightId = ceIdentity(right);
         if (!SICKLE_ID.equals(leftId) && !SICKLE_ID.equals(rightId)) {
             this.offered.remove(menu);
+            return;
+        }
+        if (SICKLE_ID.equals(leftId) && !CraftingPolicy.allowedResult(SICKLE_ID)) {
+            this.offered.remove(menu);
+            event.setResult(null);
             return;
         }
         // Leave dragon_tooth material repair to DragonToothSickleAnvilListener.

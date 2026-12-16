@@ -11,7 +11,7 @@
 | **引导类（Bootstrap）** | `ict.minesunshineone.end.bootstrap.EndBootstrap`（负责 `kaleidoscope-lib` ABI 校验与内置数据包注册） |
 | **命名空间** | `kaleidoscope_end:` |
 | **纯展示模型命名空间** | `show:kaleidoscope_end/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 3`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 10`） |
 | **服务端平台** | Paper / Folia，Minecraft `1.21.1–26.3`，Java 21+ |
 
 > ⚠️ 修改物品 / 方块 / 行为 Key 的命名空间时，CraftEngine 端 `.yml` 与资源包内的模型、贴图、语言 Key 必须同步修改，否则运行时将无法解析对应条目。
@@ -27,7 +27,18 @@
 
 ## ⚙️ `config.yml`、指令与权限
 
-插件主配置文件位于 `plugins/KaleidoscopeEndPlugin/config.yml`，当前默认为空对象 `{}`——全部玩法数值（如虚空附魔概率/伤害系数 `void_combat.yml`、食物效果 `food_effects.yml`、考古战利品 `archaeology.yml` 与菜谱配方）均托管于 CraftEngine 内容包，修改后执行 `/ce reload all` 即可热重载生效。
+插件主配置文件位于 `plugins/KaleidoscopeEndPlugin/config.yml`，用于配置运行时玩法开关；玩法数值（如虚空附魔概率/伤害系数 `void_combat.yml`、食物效果 `food_effects.yml`、考古战利品 `archaeology.yml` 与菜谱配方）均托管于 CraftEngine 内容包，修改后执行 `/ce reload all` 即可热重载生效。
+
+`features` 是运行时玩法开关，旧配置缺项保持开启，不会改写已有配置文件。修改后执行 `/ce reload all` 或仅重载本插件 `/ke reload`。
+
+```yaml
+features:
+  endermite-feeding: true  # 允许紫水晶碎片喂养和引诱末影螨；已喂养状态及进行中的繁殖保留。
+  chorus-flower-shearing: true  # 允许剪刀右键采收紫颂花瓣。
+  food-effects: true  # 末地食物效果表，不改原版物品组件或已获得的状态。
+  special-plant-worldgen: true  # 新区域生成梦境浆果和末影薄荷。
+  suspicious-block-worldgen: true  # 生成可疑末地石并自动转换龙蛋，不清除存档或禁用已有方块的考古。
+```
 
 ### 指令一览
 
@@ -403,3 +414,50 @@ kaleidoscope_end:food_effects:
 - **原版右上角 24×24 状态效果 HUD 与物品栏效果面板**：原生显示梦境、虚空侵蚀与薄荷 3 种状态效果的图标与剩余时间。
 - **梦境空气游动客户端预测**：服务端通过 `dream_motion/tracked_v1` 频道同步梦境状态，消除高延迟下的漂浮拉回感。
 - **注视方块 HUD 卡片（`ict_kaleidoscope:block_hud/v1`）**：由 `EndBlockHud` 提供实时数据，注视**龙蛋壳**显示已用槽位（`X / 8`）与内部物品网格预览，注视正在刷扫的**可疑方块**显示 `刷扫进度（X / 10）` 进度条。
+
+## 分模块物品、配方和效果开关
+
+CE 加载后，本插件目录自动生成三份文件。**优先在本插件目录改，执行 `/ce reload all`**。单独重载本插件的 `config.yml` 不会重新编译 CE 配方或食物表。
+
+| 文件 | 改法 |
+| --- | --- |
+| `items.yml` | 找到完整物品 ID，把 `craftable` 改为 `false` 禁止新制作；`food-effects: false` 禁用插件食用效果。不会创建原本不存在的配方，不回收库存。 |
+| `recipes.yml` | 找到完整配方 ID，把 `true` 改为 `false`，仅限制这条路线。若已有旧版 `recipes:` 工作站配置，原文件保留，开关写入 `recipe-switches.yml`。 |
+| `effects.yml` | 每个食品 ID 默认是 `[]`，沿用 CE。需要覆盖时替换成列表，字段为 `effect` 和 `duration-ticks`、`amplifier`、`probability` 中的至少一项；分档表可指定 `quality: 1..6`。支持的状态看条目前注释与原表。 |
+
+本地文件顶层直接写完整 ID，不要加 `items:` 等外层节点。新增 ID 在 CE 重新加载后自动追加，不重排旧项，不清除退役 ID。`items.yml` 旧条目会补齐缺少的开关（默认 `true`），保留原有值和注释。重载遇到非法字段或值时，只保留出错文件上次有效的规则；首次启动没有有效历史时按默认规则处理。删除整份文件会恢复该文件的默认值。不要把旧的全局列表格式直接复制到模块文件。
+
+### 单件物品的七个开关
+
+以下为格式示例，实际使用时修改已生成的对应 ID，不要重复添加同名条目：
+
+```yaml
+example:food:
+  enabled: true          # 整件物品的插件功能总开关
+  craftable: true        # 新制作，不影响库存
+  usable: true           # 手持右键使用，也控制下面的食用、放置、主动能力
+  consumable: true       # 允许食用或饮用
+  placeable: true        # 允许玩家放置方块、家具和已接入的摆盘
+  food-effects: true     # 插件食用效果，不改原版食物组件
+  special-effects: true  # 已接入的额外能力，不等同于食用效果表
+```
+
+所有字段默认 `true`。只禁制作时改 `craftable`；允许摆放但不准食用时只关 `consumable`；保留饮食和摆放、仅关闭额外能力时改 `special-effects`。`enabled: false` 同时关闭制作、右键、食用、摆放和插件效果，**不会**注销 CE 的 ID、清空库存、删除世界内已有方块或移除玩家已有状态。取回已有成品不属于新制作。通用开关不拦截第三方直接改世界、命令发放、原版装备属性、普通近战或全部自动化；没有对应能力的物品不会因为 `true` 得到新玩法。
+
+`special-effects` 只对使用了共享判定的特殊机制生效，例如包子投掷、烤串特殊被动、酒品溅射、玩偶投掷。已放置的容器与设备继续按各自规则处理库存与取回。`usable: false` 不会自动禁止新制作；不需要两个功能时请同时关闭 `craftable` 或使用 `enabled: false`。全局 `gameplay.yml` 的 `items` 列表也支持相同七项，但仍使用 `- id: ...` 列表格式。修改后执行 `/ce reload all`。
+
+厨房 `gameplay.yml` 中已有的全局配置不需要迁移。任一禁令都生效，`true` 不会重新开启另一个文件已禁止的功能。效果先匹配精确品质，再匹配无档位；完全相同的目标以全局覆盖为准。原料、产量、加工时间、原版食用组件和新增状态仍在 CE 修改。
+
+## 单件物品能否制作、效果与本模块参数
+
+在厨房插件的 `plugins/KaleidoscopeCookeryPlugin/gameplay.yml` 中，`items` 按完整物品 ID 设置 `craftable: false` 或 `food-effects: false`。只关某条路线用 `crafting.disabled-recipes`，按产物禁用用 `crafting.disabled-results`。`effects.overrides` 可按物品和已有状态覆盖时长、等级、概率，详见厨房配置手册。禁用制作不删除已有物品，也不限制管理员发放。修改后执行 `/ce reload all`。
+
+以下是本插件 `config.yml` 中的默认参数。已有文件缺项时使用默认值；请合并到原有同名段，不要重复顶层键。一般修改后执行 `/ce reload all`。
+
+```yaml
+passives:
+  mint-damage-multiplier: 0.2  # 0~1
+  dream-vertical-factor: 0.06  # 0~1
+```
+
+两个比例按小数填写，取值范围为 0..1。

@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.cookery.item.LunchBagContents;
 import net.kaleidoscope.lib.compat.DataComponentCompat;
@@ -113,7 +115,7 @@ public final class VoidLunchBagContents {
 
     public static UseMode useMode(List<Item> contents) {
         for (Item stored : contents) {
-            if (ItemUtils.isEmpty(stored)) {
+            if (ItemUtils.isEmpty(stored) || !ItemPolicy.consumable(stored.id().asString())) {
                 continue;
             }
             ItemStack bukkit = ItemStackUtils.getBukkitStack(stored);

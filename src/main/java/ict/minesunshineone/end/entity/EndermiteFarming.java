@@ -36,7 +36,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 
 import java.util.EnumSet;
 import java.util.Map;
@@ -51,7 +51,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     private static final GoalKey<Endermite> LOCK = GoalKey.of(Endermite.class, new NamespacedKey("kaleidoscope_end", "breed_movement"));
     private static final long MIGRATION_TTL_NANOS = TimeUnit.SECONDS.toNanos(30);
 
-    private final JavaPlugin plugin;
+    private final AddonPlugin plugin;
     private final EndPlatform platform;
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private volatile boolean closed;
@@ -113,7 +113,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         }
     }
 
-    public EndermiteFarming(JavaPlugin plugin, EndPlatform platform) {
+    public EndermiteFarming(AddonPlugin plugin, EndPlatform platform) {
         this.plugin = plugin;
         this.platform = platform;
     }
@@ -203,13 +203,17 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             return null;
         }
         if (state.temptation == null) {
-            state.temptation = this.platform.attachEndermiteTemptGoal(mob, () -> !this.closed && state.love == 0);
+            state.temptation = this.platform.attachEndermiteTemptGoal(mob, () -> !this.closed && state.love == 0 && feedingEnabled());
             Bukkit.getMobGoals().addGoal(mob, 1, state);
             if (state.love > 0) {
                 start(state);
             }
         }
         return state;
+    }
+
+    private boolean feedingEnabled() {
+        return plugin.features().enabled("endermite-feeding");
     }
 
     private static boolean canCompleteFeeding(Player actor, Endermite mob, EquipmentSlot slot, ItemStack before) {
@@ -226,7 +230,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void feed(PlayerInteractEntityEvent event) {
-        if (!(event.getRightClicked() instanceof Endermite mob)
+        if (!(event.getRightClicked() instanceof Endermite mob) || !feedingEnabled()
                 || !Bukkit.isOwnedByCurrentRegion(mob)
                 || !Bukkit.isOwnedByCurrentRegion(event.getPlayer())) {
             return;
@@ -244,7 +248,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, mob.getLocation())) {
             return;
         }
-        if (!canCompleteFeeding(actor, mob, slot, before)) {
+        if (!feedingEnabled() || !canCompleteFeeding(actor, mob, slot, before)) {
             return;
         }
         if (mob.getTicksLived() >= state.ready) {

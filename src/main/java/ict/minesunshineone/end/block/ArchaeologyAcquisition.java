@@ -19,19 +19,30 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 /** Paper's egg-formation event replaces the source Mixin; inventory work follows the killer's region. */
 public final class ArchaeologyAcquisition implements Listener {
     public static final String EGG = "kaleidoscope_end:suspicious_dragon_egg";
     private final JavaPlugin plugin;
+    private final BooleanSupplier enabled;
 
     public ArchaeologyAcquisition(JavaPlugin plugin) {
+        this(plugin, () -> true);
+    }
+
+    public ArchaeologyAcquisition(JavaPlugin plugin, BooleanSupplier enabled) {
         this.plugin = plugin;
+        this.enabled = Objects.requireNonNull(enabled);
+    }
+
+    private boolean active() {
+        return this.plugin.isEnabled() && this.enabled.getAsBoolean();
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void egg(DragonEggFormEvent event) {
-        if (!this.plugin.isEnabled()
+        if (!active()
                 || event.getNewState().getType() != Material.DRAGON_EGG
                 || !Bukkit.isOwnedByCurrentRegion(event.getBlock().getLocation())) {
             return;
@@ -44,13 +55,13 @@ public final class ArchaeologyAcquisition implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void dragon(EntityDeathEvent event) {
-        if (!this.plugin.isEnabled()
+        if (!active()
                 || event.getEntityType() != EntityType.ENDER_DRAGON
                 || !(RangedActors.attacker(event.getDamageSource()) instanceof Player actor)) {
             return;
         }
         Runnable convert = () -> {
-            if (!this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()) {
+            if (!active() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()) {
                 return;
             }
             PlayerInventory inventory = actor.getInventory();
@@ -66,7 +77,7 @@ public final class ArchaeologyAcquisition implements Listener {
                     continue;
                 }
                 ItemStack replacement = Items.create(EGG, original.getAmount());
-                if (replacement != null
+                if (replacement != null && active()
                         && Bukkit.isOwnedByCurrentRegion(actor)
                         && Objects.equals(inventory.getItem(slot), original)) {
                     inventory.setItem(slot, replacement);
