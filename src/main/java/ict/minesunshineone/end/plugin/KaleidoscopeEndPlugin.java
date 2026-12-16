@@ -104,7 +104,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 10;
+        return 12;
     }
 
     @Override

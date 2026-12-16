@@ -171,6 +171,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_end:dream_berry
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_end:dream_berry_plant:
     settings:
       item: kaleidoscope_end:dream_berry
@@ -225,3 +227,5 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_end:dream_berry
+          functions:
+            - type: kaleidoscopecookery:crop_drops
