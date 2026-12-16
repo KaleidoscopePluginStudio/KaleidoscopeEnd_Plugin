@@ -1,14 +1,14 @@
 package ict.minesunshineone.end.block;
 
+import net.kaleidoscope.lib.recipe.CropLoot;
+import net.kaleidoscope.lib.recipe.CropSettings;
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
 import net.kaleidoscope.lib.block.NativeCropGrowth;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
-import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.block.behavior.CropBlockBehavior;
-import net.momirealms.craftengine.bukkit.item.BukkitItem;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
@@ -21,10 +21,7 @@ import net.momirealms.craftengine.core.block.behavior.RandomTickBlock;
 import net.momirealms.craftengine.core.block.property.IntegerProperty;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
-import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
-import net.momirealms.craftengine.core.plugin.context.ContextHolder;
-import net.momirealms.craftengine.core.plugin.context.parameter.DirectContextParameters;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.WorldPosition;
@@ -47,8 +44,6 @@ import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /** Native random ticks only; mature plants have no ticking work or block entity. */
 public final class EnderMintBehavior extends BukkitBlockBehavior implements BonemealableBlock, RandomTickBlock {
@@ -60,7 +55,7 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
     public EnderMintBehavior(BlockDefinition block, ConfigSection section) {
         super(block);
         this.age = (IntegerProperty) block.<Integer>getProperty("age");
-        this.bonemeal = CropBlockBehavior.FACTORY.create(block, section);
+        this.bonemeal = CropBlockBehavior.FACTORY.create(block, CropSettings.of(block).growthSection(section));
     }
 
     public static EnderMintBehavior from(ImmutableBlockState state) {
@@ -164,7 +159,7 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
         if (!Bukkit.isOwnedByCurrentRegion(actor) || !Bukkit.isOwnedByCurrentRegion(location)) {
             return InteractionResult.FAIL;
         }
-        if (Items.id(actor.getInventory().getItemInMainHand()).equals("kaleidoscopecookery:sickle")) {
+        if (CropLoot.isRangeTool(context.getItem()) || !CropSettings.of(state).hand()) {
             return InteractionResult.PASS;
         }
         return harvest(actor, location, false) ? InteractionResult.SUCCESS_AND_CANCEL : InteractionResult.FAIL;
@@ -197,16 +192,9 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
             return false;
         }
         WorldPosition center = new WorldPosition(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);
-        // Source hand harvest passes an empty tool, including creative; fortune only affects actual block breaking.
-        List<Item> drops = state.getDrops(ContextHolder.builder()
-                .withParameter(DirectContextParameters.POSITION, center)
-                .withParameter(DirectContextParameters.CUSTOM_BLOCK_STATE, state)
-                .withOptionalParameter(DirectContextParameters.PLAYER, player)
-                .build(), world, player);
-        List<ItemStack> harvested = new ArrayList<>(drops.size());
-        for (Item drop : drops) {
-            harvested.add(((BukkitItem) drop).getBukkitItem().clone());
-        }
+        var rule = CropSettings.of(state);
+        if (!rule.allow(sickle)) return false;
+        var harvested = CropLoot.stacks(CropLoot.roll(state, center, player, sickle, null, true, 0));
         PlayerHarvestBlockEvent event = new PlayerHarvestBlockEvent(actor, location.getBlock(), EquipmentSlot.HAND, harvested);
         if (!event.callEvent() || !unchanged(actor, before, location, state)) {
             return false;
@@ -214,7 +202,7 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
         if (!LevelWriterProxy.INSTANCE.setBlock(
                 world.minecraftWorld(),
                 LocationUtils.toBlockPos(pos),
-                state.with(this.age, sickle ? 0 : 5).customBlockState().minecraftState(),
+                state.with(this.age, rule.reset(sickle, sickle ? 0 : 5, 7)).customBlockState().minecraftState(),
                 sickle ? UpdateFlags.UPDATE_ALL : UpdateFlags.UPDATE_CLIENTS)) {
             return false;
         }

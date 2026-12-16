@@ -1,5 +1,7 @@
 # 📘 森罗物语 · 末地 配置与开发手册
 
+> **服主入口**：[配置字段表、默认值、范围与重载方式](SETTINGS.md) · [本模块作物 ID 与产量设置](SETTINGS.md#planting)。下文保留 CE 行为与配方的详细写法。
+
 > 返回主说明文档：[README.md](../README.md) · 前置核心文档：[森罗厨房配置手册](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin/blob/main/docs/CONFIGURATION_GUIDE.md)
 
 ## 基本标识与前置
@@ -11,7 +13,7 @@
 | **引导类（Bootstrap）** | `ict.minesunshineone.end.bootstrap.EndBootstrap`（负责 `kaleidoscope-lib` ABI 校验与内置数据包注册） |
 | **命名空间** | `kaleidoscope_end:` |
 | **纯展示模型命名空间** | `show:kaleidoscope_end/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 10`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 12`） |
 | **服务端平台** | Paper / Folia，Minecraft `1.21.1–26.3`，Java 21+ |
 
 > ⚠️ 修改物品 / 方块 / 行为 Key 的命名空间时，CraftEngine 端 `.yml` 与资源包内的模型、贴图、语言 Key 必须同步修改，否则运行时将无法解析对应条目。
