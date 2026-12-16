@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.effect.EndEffects;
@@ -50,6 +52,7 @@ public final class VoidLunchBagEating {
     }
 
     public boolean begin(Player player, InteractionHand hand, Item bag) {
+        if (!ItemPolicy.consumable(VoidLunchBagContents.ID)) return false;
         List<Item> contents = VoidLunchBagContents.read(bag);
         VoidLunchBagContents.UseMode mode = VoidLunchBagContents.useMode(contents);
         if (mode == VoidLunchBagContents.UseMode.NONE) {
@@ -90,7 +93,7 @@ public final class VoidLunchBagEating {
         EquipmentSlot hand = player.getActiveItemHand();
         try {
             List<Item> contents = VoidLunchBagContents.read(bag);
-            if (contents.isEmpty()) {
+            if (contents.isEmpty() || !ItemPolicy.consumable(VoidLunchBagContents.ID)) {
                 return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
             }
 
@@ -98,6 +101,7 @@ public final class VoidLunchBagEating {
                 if (ItemUtils.isEmpty(stored)) {
                     continue;
                 }
+                if (!ItemPolicy.consumable(stored.id().asString())) continue;
                 ItemStack sample = ItemStackUtils.getBukkitStack(stored);
                 EndPlatform.FoodStats foodStats = this.platform.foodStats(sample);
                 if (foodStats != null) {
@@ -162,7 +166,7 @@ public final class VoidLunchBagEating {
         if (!before.equals(player.getInventory().getItem(hand))) {
             return ConsumeOutcome.SLOT_CHANGED;
         }
-        if (event.isCancelled()) {
+        if (event.isCancelled() || !ItemPolicy.consumable(event.getItem())) {
             return ConsumeOutcome.CANCELLED;
         }
 

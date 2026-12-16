@@ -176,10 +176,11 @@ public final class EndPlatformImpl implements EndPlatform {
     @Override
     public Object attachEndermiteTemptGoal(Endermite mob, BooleanSupplier enabled) {
         Attribute range = TEMPT_RANGE;
-        if (range == null) {
+        // 1.21.1 TemptGoal has a fixed 10-block range; its attribute does not exist yet.
+        if (range == null && VersionHelper.isOrAbove1_21_2) {
             throw new IllegalStateException("Missing native temptation range attribute");
         }
-        if (mob.getAttribute(range) == null) {
+        if (range != null && mob.getAttribute(range) == null) {
             mob.registerAttribute(range);
             mob.getAttribute(range).setBaseValue(10);
         }

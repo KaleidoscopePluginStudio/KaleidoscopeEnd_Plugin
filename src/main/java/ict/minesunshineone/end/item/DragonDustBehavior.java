@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -110,6 +112,7 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
 
     @Override
     public InteractionResult useOnBlock(UseOnContext context) {
+        if (!ItemPolicy.special(ID)) return InteractionResult.FAIL;
         if (context.getPlayer() == null || this.active.get() != null) {
             return InteractionResult.FAIL;
         }

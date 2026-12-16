@@ -44,6 +44,16 @@ import java.util.List;
 import java.util.Set;
 
 public final class KaleidoscopeEndPlugin extends AddonPlugin {
+    private volatile EndParameters parameters = EndParameters.DEFAULTS;
+
+    public EndParameters parameters() { return parameters; }
+
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        parameters = parameters.reload(getConfig(), getLogger());
+    }
+
     private EndPlatform platform;
     private EndEffects effects;
     private EndPlatform.ArchaeologyBrushHook archaeology;
@@ -94,7 +104,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 8;
+        return 10;
     }
 
     @Override
@@ -142,18 +152,21 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     private void registerFoodsAndWorld() {
         registerSourceFoods(new SourceFoodEffectProfiles(this), null, null);
 
-        SourceFeatureDecoration plantDecoration = manage(new SourceFeatureDecoration(getClassLoader(), List.of(
+        SourceFeatureDecoration archaeologyDecoration = manage(new SourceFeatureDecoration(getClassLoader(), List.of(
                 new Profile("kaleidoscope_end:suspicious_end_stone_buried", "UNDERGROUND_ORES", 0),
                 new Profile("kaleidoscope_end:suspicious_end_stone_large", "UNDERGROUND_ORES", 1),
-                new Profile("kaleidoscope_end:suspicious_end_stone_small", "UNDERGROUND_ORES", 2),
+                new Profile("kaleidoscope_end:suspicious_end_stone_small", "UNDERGROUND_ORES", 2)
+        ), features().bind("suspicious-block-worldgen")));
+        getServer().getPluginManager().registerEvents(archaeologyDecoration, this);
+        SourceFeatureDecoration plantDecoration = manage(new SourceFeatureDecoration(getClassLoader(), List.of(
                 new Profile("kaleidoscope_end:dream_berry", "UNDERGROUND_DECORATION", 0),
                 new Profile("kaleidoscope_end:ender_mint", "VEGETAL_DECORATION", 0)
-        )));
+        ), features().bind("special-plant-worldgen")));
         getServer().getPluginManager().registerEvents(plantDecoration, this);
 
         EndermiteFarming endermites = manage(new EndermiteFarming(this, this.platform));
         getServer().getPluginManager().registerEvents(endermites, this);
-        getServer().getPluginManager().registerEvents(new ChorusFlowerHarvest(), this);
+        getServer().getPluginManager().registerEvents(new ChorusFlowerHarvest(features().bind("chorus-flower-shearing")), this);
         getServer().getPluginManager().registerEvents(new EnderMintSickleListener(), this);
     }
 
@@ -176,7 +189,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         this.archaeology = manage(this.platform.installArchaeologyHook(this));
         TreasureTargetRegistry.instance().register(this,
                 (world, chunk) -> this.archaeology != null ? ArchaeologyTreasure.scan(world, chunk) : List.of());
-        getServer().getPluginManager().registerEvents(new ArchaeologyAcquisition(this), this);
+        getServer().getPluginManager().registerEvents(new ArchaeologyAcquisition(this, features().bind("suspicious-block-worldgen")), this);
 
         DragonBreathBucketBehavior breathBucket = manage(new DragonBreathBucketBehavior(this.platform));
         ItemBehaviors.register(Key.of(DragonBreathBucketBehavior.ID), (pack, path, id, config) -> breathBucket);

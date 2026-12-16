@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -176,6 +178,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
 
     @Override
     public InteractionResult useOnBlock(UseOnContext context) {
+        if (!ItemPolicy.special(ID)) return InteractionResult.FAIL;
         if (this.active.get() != null
                 || context.getPlayer() == null
                 || !(context.getPlayer().platformPlayer() instanceof Player actor)

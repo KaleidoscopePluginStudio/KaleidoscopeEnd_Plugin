@@ -132,7 +132,7 @@ final class DreamNativeAccess {
             }
             Vec3 velocity = living.getDeltaMovement();
             double velocityY = velocity.y;
-            living.setDeltaMovement(velocity.add(0, EndEffectRules.dreamLookVelocity(velocityY, lookY) - velocityY, 0));
+            living.setDeltaMovement(velocity.add(0, EndEffectRules.dreamLookVelocity(velocityY, lookY, effects.dreamVerticalFactor()) - velocityY, 0));
         } catch (Throwable error) {
             throw new IllegalStateException("Cannot evaluate native dream movement", error);
         }

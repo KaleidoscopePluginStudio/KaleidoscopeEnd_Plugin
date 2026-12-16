@@ -33,6 +33,7 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
     public static final String DREAM = "kaleidoscope_end:dream";
     private static final Set<String> IDS = Set.of(VOID, MINT, DREAM);
 
+    private final KaleidoscopeEndPlugin owner;
     private final EndPlatform platform;
     private final Set<UUID> voidUsers = ConcurrentHashMap.newKeySet();
     private final Set<UUID> dreamPlayers = ConcurrentHashMap.newKeySet();
@@ -42,6 +43,7 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
 
     public EndEffects(KaleidoscopeEndPlugin plugin, EndPlatform platform) {
         super(plugin, plugin.namespace());
+        this.owner = plugin;
         this.platform = platform;
         this.dreamProjection = new TrackedLivingEffect(plugin, "dream_motion/tracked_v1");
     }
@@ -197,6 +199,8 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         });
     }
 
+    public double dreamVerticalFactor() { return this.owner.parameters().dreamFactor(); }
+
     public boolean dreamNeeded() {
         return !this.dreamPlayers.isEmpty();
     }
@@ -261,7 +265,7 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         if (!Double.isFinite(before) || before < 0.0) {
             return;
         }
-        EndEffectRules.PreDamage after = EndEffectRules.mint(before, target.getAbsorptionAmount());
+        EndEffectRules.PreDamage after = EndEffectRules.mint(before, target.getAbsorptionAmount(), (float) this.owner.parameters().mintMultiplier());
         EntityDamageEvent.DamageModifier modifier = event.isApplicable(EntityDamageEvent.DamageModifier.MAGIC)
                 ? EntityDamageEvent.DamageModifier.MAGIC
                 : EntityDamageEvent.DamageModifier.BASE;

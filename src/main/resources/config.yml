@@ -1,3 +1,18 @@
+# 本目录的 items.yml、effects.yml、recipes.yml 分别控制单件物品、食用效果和配方。
+# 首次加载 CE 后自动生成，升级只追加新 ID。修改这三份文件后执行 /ce reload all。
+# 玩法开关：旧配置缺项默认开启。除标明需重启的项目外，修改后执行 /ce reload all。
+features:
+  # 允许紫水晶碎片喂养和引诱末影螨；已喂养状态及进行中的繁殖保留。
+  endermite-feeding: true
+  # 允许剪刀右键采收紫颂花瓣。
+  chorus-flower-shearing: true
+  # 末地食物效果表，不改原版物品组件或已获得的状态。
+  food-effects: true
+  # 新区域生成梦境浆果和末影薄荷。
+  special-plant-worldgen: true
+  # 生成可疑末地石并自动转换龙蛋，不清除存档或禁用已有方块的考古。
+  suspicious-block-worldgen: true
+
 # Gameplay data is loaded from this plugin's CraftEngine content pack.
 
 # bStats 匿名统计 (https://bstats.org/plugin/bukkit/KaleidoscopeEndPlugin/36053)
@@ -8,3 +23,8 @@ metrics:
 update-checker:
   enabled: true
   notify-op: true
+
+# 玩法参数（时间均按对应键名标注的单位）
+passives:
+  mint-damage-multiplier: 0.2  # 0~1
+  dream-vertical-factor: 0.06  # 0~1
