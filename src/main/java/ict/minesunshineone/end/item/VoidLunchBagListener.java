@@ -7,6 +7,7 @@ import net.kaleidoscope.cookery.block.behavior.FruitBasketBehavior;
 import net.kaleidoscope.cookery.block.entity.FruitBasketController;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
+import net.momirealms.craftengine.bukkit.util.InventoryUtils;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.item.Item;
@@ -32,8 +33,10 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -110,21 +113,41 @@ public final class VoidLunchBagListener implements Listener {
             VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_REMOVE_ONE);
         } else {
             int slots = controller.slotCount();
+            boolean transferred = false;
             for (int i = 0; i < slots; i++) {
                 Item stack = controller.getSlot(i);
-                if (!ItemUtils.isEmpty(stack) && VoidLunchBagContents.canAdd(stack, this.platform)) {
-                    VoidLunchBagContents.insert(bagContents, stack);
-                    controller.setSlot(i, Item.empty());
+                if (ItemUtils.isEmpty(stack) || !VoidLunchBagContents.canAdd(stack, this.platform)) {
+                    continue;
                 }
+                List<Item> snapshot = copyItems(bagContents);
+                int moved = VoidLunchBagContents.insert(bagContents, stack.copyWithCount(stack.count()));
+                if (moved <= 0) {
+                    continue;
+                }
+                Item candidateBag = bag.copyWithCount(1);
+                VoidLunchBagContents.write(candidateBag, bagContents);
+                if (VoidLunchBagContents.exceedsSerializedBudget(ItemStackUtils.getBukkitStack(candidateBag))) {
+                    bagContents = snapshot;
+                    break;
+                }
+                if (moved >= stack.count()) {
+                    controller.setSlot(i, Item.empty());
+                } else {
+                    stack.shrink(moved);
+                    controller.setSlot(i, stack);
+                }
+                transferred = true;
             }
-            VoidLunchBagContents.write(bag, bagContents);
-            player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
-            swingHand(player, hand);
-            VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_DROP_CONTENTS);
+            if (transferred) {
+                VoidLunchBagContents.write(bag, bagContents);
+                player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
+                swingHand(player, hand);
+                VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_DROP_CONTENTS);
+            }
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player owner) || !Bukkit.isOwnedByCurrentRegion(owner)) {
             return;
@@ -146,9 +169,7 @@ public final class VoidLunchBagListener implements Listener {
         if (event.getClick() != ClickType.RIGHT) {
             return;
         }
-        InventoryType.SlotType slotType = event.getSlotType();
-        if (event.getClickedInventory() == null
-                || (slotType != InventoryType.SlotType.CONTAINER && slotType != InventoryType.SlotType.QUICKBAR)) {
+        if (!isModifiableStorageSlot(event.getClickedInventory(), event.getSlotType())) {
             return;
         }
         Item bag = VoidLunchBagContents.wrap(bagInSlot ? current : cursor);
@@ -176,18 +197,51 @@ public final class VoidLunchBagListener implements Listener {
             }
             VoidLunchBagEating.playBundleSound(owner, Sound.ITEM_BUNDLE_REMOVE_ONE);
         } else if (VoidLunchBagContents.canAdd(other, this.platform)) {
-            VoidLunchBagContents.insert(contents, other);
-            VoidLunchBagContents.write(bag, contents);
-            ItemStack bagStack = ItemStackUtils.getBukkitStack(bag);
+            int moved = VoidLunchBagContents.insert(contents, other);
+            if (moved <= 0) {
+                return;
+            }
+            Item candidateBag = bag.copyWithCount(1);
+            VoidLunchBagContents.write(candidateBag, contents);
+            ItemStack bagStack = ItemStackUtils.getBukkitStack(candidateBag);
+            if (VoidLunchBagContents.exceedsSerializedBudget(bagStack)) {
+                return;
+            }
+            other.shrink(moved);
+            ItemStack remainderStack = ItemUtils.isEmpty(other) ? null : ItemStackUtils.getBukkitStack(other);
             if (bagInSlot) {
                 event.setCurrentItem(bagStack);
-                event.getView().setCursor(null);
+                event.getView().setCursor(remainderStack);
             } else {
                 event.getView().setCursor(bagStack);
-                event.setCurrentItem(null);
+                event.setCurrentItem(remainderStack);
             }
             VoidLunchBagEating.playBundleSound(owner, Sound.ITEM_BUNDLE_INSERT);
         }
+    }
+
+    private static boolean isModifiableStorageSlot(Inventory clicked, InventoryType.SlotType slotType) {
+        if (clicked == null || (slotType != InventoryType.SlotType.CONTAINER && slotType != InventoryType.SlotType.QUICKBAR)) {
+            return false;
+        }
+        if (InventoryUtils.isCustomContainer(clicked)) {
+            return false;
+        }
+        return switch (clicked.getType()) {
+            case PLAYER, ENDER_CHEST -> true;
+            case CHEST, BARREL, SHULKER_BOX, DISPENSER, DROPPER, HOPPER -> clicked.getLocation() != null;
+            default -> false;
+        };
+    }
+
+    private static List<Item> copyItems(List<Item> source) {
+        List<Item> copy = new ArrayList<>(source.size());
+        for (Item item : source) {
+            if (!ItemUtils.isEmpty(item)) {
+                copy.add(item.copyWithCount(item.count()));
+            }
+        }
+        return copy;
     }
 
     @EventHandler

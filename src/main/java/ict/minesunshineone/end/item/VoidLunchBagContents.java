@@ -41,6 +41,9 @@ public final class VoidLunchBagContents {
     public static final Key DRINKING_KEY = Key.of(DRINKING_ID);
     public static final Key POTION_KEY = Key.of("minecraft:potion");
 
+    public static final int MAX_STACK_GROUPS = 256;
+    public static final int MAX_SERIALIZED_BYTES = 1_000_000;
+
     private static final String STORAGE_KEY = "kaleidoscope_end_void_lunch_bag";
     private static final String K_DATA_VERSION = "data_version";
     private static final String K_ITEMS = "items";
@@ -101,8 +104,7 @@ public final class VoidLunchBagContents {
         if (bukkit == null || bukkit.isEmpty() || !platform.canFitInsideContainer(bukkit)) {
             return false;
         }
-        return DataComponentCompat.hasFood(bukkit)
-                || DataComponentCompat.hasComponent(bukkit, DataComponentKeys.POTION_CONTENTS);
+        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId());
     }
 
     public static boolean canConsume(Item food) {
@@ -196,12 +198,17 @@ public final class VoidLunchBagContents {
         syncPresentation(bag, kept);
     }
 
-    /** Inserts an entire stack with unlimited slot capacity, merging into similar stacks first. */
-    public static void insert(List<Item> contents, Item stack) {
+    /**
+     * Inserts a stack up to {@link #MAX_STACK_GROUPS} distinct stack groups, merging into similar stacks first.
+     *
+     * @return actual item count inserted
+     */
+    public static int insert(List<Item> contents, Item stack) {
         if (ItemUtils.isEmpty(stack)) {
-            return;
+            return 0;
         }
-        int remaining = stack.count();
+        int initial = stack.count();
+        int remaining = initial;
         int maxStackSize = Math.max(1, stack.maxStackSize());
         ItemStack incomingBukkit = ItemStackUtils.getBukkitStack(stack);
 
@@ -222,11 +229,17 @@ public final class VoidLunchBagContents {
             }
         }
 
-        while (remaining > 0) {
+        while (remaining > 0 && contents.size() < MAX_STACK_GROUPS) {
             int count = Math.min(maxStackSize, remaining);
             contents.add(stack.copyWithCount(count));
             remaining -= count;
         }
+        return initial - remaining;
+    }
+
+    public static boolean exceedsSerializedBudget(ItemStack bagStack) {
+        return bagStack != null && !bagStack.isEmpty()
+                && bagStack.serializeAsBytes().length > MAX_SERIALIZED_BYTES;
     }
 
     /** Removes and returns the first non-empty stack group from contents. */

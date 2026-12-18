@@ -25,6 +25,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,7 @@ public final class VoidLunchBagEating {
     private static final float TICKS_PER_SATURATION = 0.3f;
     private static final int MAX_EAT_PER_STACK = 64;
     private static final int START_GRACE_TICKS = 20;
+    private static final int MAX_GROUND_DROPS_PER_DUMP = 32;
 
     private final KaleidoscopeEndPlugin plugin;
     private final EndPlatform platform;
@@ -261,8 +263,35 @@ public final class VoidLunchBagEating {
             return;
         }
         bukkitPlayer.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
+        List<Item> retained = new ArrayList<>();
+        int groundDrops = 0;
         for (Item item : contents) {
-            give(bukkitPlayer, ItemStackUtils.getBukkitStack(item), hand);
+            ItemStack leftover = tryInsertInventory(bukkitPlayer, ItemStackUtils.getBukkitStack(item), hand);
+            if (leftover == null || leftover.isEmpty()) {
+                continue;
+            }
+            if (groundDrops < MAX_GROUND_DROPS_PER_DUMP) {
+                bukkitPlayer.getWorld().dropItemNaturally(bukkitPlayer.getLocation(), leftover);
+                groundDrops++;
+            } else {
+                Item wrapped = VoidLunchBagContents.wrap(leftover);
+                if (!ItemUtils.isEmpty(wrapped)) {
+                    retained.add(wrapped);
+                }
+            }
+        }
+        if (!retained.isEmpty()) {
+            ItemStack currentHand = bukkitPlayer.getInventory().getItem(hand);
+            if (VoidLunchBagContents.isBag(currentHand)) {
+                Item currentBag = VoidLunchBagContents.wrap(currentHand);
+                List<Item> merged = VoidLunchBagContents.read(currentBag);
+                merged.addAll(retained);
+                VoidLunchBagContents.write(currentBag, merged);
+                bukkitPlayer.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(currentBag));
+            } else {
+                VoidLunchBagContents.write(bag, retained);
+                give(bukkitPlayer, ItemStackUtils.getBukkitStack(bag), null);
+            }
         }
         playBundleSound(bukkitPlayer, Sound.ITEM_BUNDLE_DROP_CONTENTS);
     }
@@ -273,8 +302,15 @@ public final class VoidLunchBagEating {
     }
 
     public static void give(org.bukkit.entity.Player player, ItemStack value, EquipmentSlot reservedHand) {
+        ItemStack leftover = tryInsertInventory(player, value, reservedHand);
+        if (leftover != null && !leftover.isEmpty()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+        }
+    }
+
+    private static ItemStack tryInsertInventory(org.bukkit.entity.Player player, ItemStack value, EquipmentSlot reservedHand) {
         if (value == null || value.isEmpty()) {
-            return;
+            return ItemStack.empty();
         }
         ItemStack remaining = value.clone();
         int reserved = reservedHand == EquipmentSlot.HAND ? player.getInventory().getHeldItemSlot() : -1;
@@ -300,11 +336,9 @@ public final class VoidLunchBagEating {
             ItemStack current = player.getInventory().getItem(slot);
             if (current == null || current.isEmpty()) {
                 player.getInventory().setItem(slot, remaining);
-                return;
+                return ItemStack.empty();
             }
         }
-        if (remaining.getAmount() > 0) {
-            player.getWorld().dropItemNaturally(player.getLocation(), remaining);
-        }
+        return remaining.getAmount() > 0 ? remaining : ItemStack.empty();
     }
 }
