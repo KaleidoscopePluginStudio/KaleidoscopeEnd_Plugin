@@ -7,6 +7,9 @@ import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.combat.RangedActors;
 import net.kaleidoscope.lib.effect.EffectCategory;
+import net.kaleidoscope.lib.effect.EffectService;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import net.kaleidoscope.lib.effect.LivingEffects;
 import net.kaleidoscope.lib.effect.TrackedLivingEffect;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
@@ -53,6 +56,7 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         this.dreamProjection.start();
         try {
             super.start();
+            EffectService.instance().registerReduction(this.plugin, MINT, this::mintMultiplier);
         } catch (RuntimeException | Error failure) {
             this.dreamProjection.close();
             throw failure;
@@ -221,6 +225,24 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         return voidNeeded() && this.voidUsers.contains(actor);
     }
 
+    @Override
+    protected int maximumDuration(String id) {
+        int cap = this.owner.parameters().voidMaxTicks();
+        return VOID.equals(id) && cap > 0 ? cap : Integer.MAX_VALUE;
+    }
+
+    public void reloadLimits() {
+        refreshActiveEffects();
+    }
+
+    public boolean preventsDeath(UUID actor) {
+        return this.owner.parameters().preventDeath() && voidActive(actor);
+    }
+
+    public boolean voidMagicDamage(Object source) {
+        return this.owner.parameters().bypassResistance() && voidDamage(source);
+    }
+
     public boolean voidDamage(Object source) {
         if (!voidNeeded()) {
             return false;
@@ -239,7 +261,11 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
     }
 
     public Float voidBypass(Object target, Object source, float damage) {
-        return voidDamage(source) ? damage : null;
+        return this.owner.parameters().bypassArmor() && voidDamage(source) ? damage : null;
+    }
+
+    public Float voidMagicBypass(Object target, Object source, float damage) {
+        return voidMagicDamage(source) ? damage : null;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -249,23 +275,35 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         }
     }
 
+    private float mintMultiplier(DamageSource source) {
+        var policy = this.owner.parameters();
+        if (policy.mintMagicOnly()) {
+            DamageType type = source.getDamageType();
+            if (!type.equals(DamageType.MAGIC) && !type.equals(DamageType.INDIRECT_MAGIC)) return 1f;
+        }
+        return (float) policy.mintMultiplier();
+    }
+
     @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void damage(EntityDamageEvent event) {
         if (event.getEntity() instanceof LivingEntity actor && has(actor, DREAM)
-                && !(has(actor, VOID) && actor.getHealth() <= 1) && this.platform.isFallDamage(event.getDamageSource())) {
+                && !(preventsDeath(actor.getUniqueId()) && actor.getHealth() <= 1) && this.platform.isFallDamage(event.getDamageSource())) {
             event.setCancelled(true);
             return;
         }
         if (!(event.getEntity() instanceof LivingEntity target) || !has(target, MINT)) {
             return;
         }
+        DamageSource source = event.getDamageSource();
+        float multiplier = EffectService.instance().reduction(target, source, MINT, mintMultiplier(source));
+        if (multiplier == 1f) return;
         boolean hasAbsorption = event.isApplicable(EntityDamageEvent.DamageModifier.ABSORPTION);
         double before = event.getFinalDamage() - (hasAbsorption ? event.getDamage(EntityDamageEvent.DamageModifier.ABSORPTION) : 0.0);
         if (!Double.isFinite(before) || before < 0.0) {
             return;
         }
-        EndEffectRules.PreDamage after = EndEffectRules.mint(before, target.getAbsorptionAmount(), (float) this.owner.parameters().mintMultiplier());
+        EndEffectRules.PreDamage after = EndEffectRules.mint(before, target.getAbsorptionAmount(), multiplier);
         EntityDamageEvent.DamageModifier modifier = event.isApplicable(EntityDamageEvent.DamageModifier.MAGIC)
                 ? EntityDamageEvent.DamageModifier.MAGIC
                 : EntityDamageEvent.DamageModifier.BASE;

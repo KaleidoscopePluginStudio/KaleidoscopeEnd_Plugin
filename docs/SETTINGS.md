@@ -106,3 +106,9 @@ crops:
 CE 内容目录：`plugins/CraftEngine/resources/kaleidoscope_end/configuration/`。常用入口：`recipe/crafting.yml`、`effect/void_combat.yml`、`crop/`。
 
 原料、产物和耗时改对应 CE 原表；只禁路线改 `recipes.yml`。先备份，保留 `$$` 版本条件。升级留下 `.new` 时应手动合并，尤其是作物行为和掉落池；修改模型、字体或语言资源还需重新生成并下发资源包。注册和数据包变更按开发手册冷启动。重载后查看控制台并使用新物品、新批次或新植株验收。
+
+## 末地效果平衡（config.yml）
+
+- `passives.mint-magic-only: false`：默认对所有伤害生效。改为 `true` 只减免 `minecraft:magic` 和 `minecraft:indirect_magic`。不影响直视末影人的保护。
+- `passives.void-erosion.prevent-death`、`bypass-armor`、`bypass-resistance` 默认均为 `true`，分别控制保命、穿透护甲、穿透魔法减伤和抗性。不影响牛奶不可解除的规则。完全穿甲先于部分穿甲处理。
+- `passives.void-erosion.max-ticks: 0`：默认不截短已有或新获状态。设为正数可限定剩余时长（例如 1200 为 60 秒），覆盖食物、饭袋、热食、隐藏层及旧存档。`0` 不限制，最大 2147483647。调低后重载会截短已生效的计时，调高不补回已截短时间。此项限制单次可储存的时间，不是再次进食的冷却。
