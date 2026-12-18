@@ -13,7 +13,7 @@
 | **引导类（Bootstrap）** | `ict.minesunshineone.end.bootstrap.EndBootstrap`（负责 `kaleidoscope-lib` ABI 校验与内置数据包注册） |
 | **命名空间** | `kaleidoscope_end:` |
 | **纯展示模型命名空间** | `show:kaleidoscope_end/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 12`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享库 `net.kaleidoscope:kaleidoscope-lib`，API 等级 `>= 14`） |
 | **服务端平台** | Paper / Folia，Minecraft `1.21.1–26.3`，Java 21+ |
 
 > ⚠️ 修改物品 / 方块 / 行为 Key 的命名空间时，CraftEngine 端 `.yml` 与资源包内的模型、贴图、语言 Key 必须同步修改，否则运行时将无法解析对应条目。
@@ -257,7 +257,7 @@ behavior:
 | --- | --- |
 | `kaleidoscope_end:dragon_tooth_knife`（龙之刃 / 龙牙刀） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:netherite_kitchen_knife` + `dragon_dust` 升级；耐久 `3542`、基础攻击 `+13.0`、攻速 `-2.4`、防火；`knife.yml` 注册使用 `dragon_tooth` 在铁砧修复；列入 `#kaleidoscopecookery:kitchen_knife`；在**末地维度**或攻击 `void_combat.yml` 中 `extra_end_mobs` 时**伤害 ×3** |
 | `kaleidoscope_end:dragon_tooth_sickle`（龙牙镰刀） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:sickle` + `dragon_tooth` 升级（`merge_components: true` 保留附魔）；耐久 `3542`、基础攻击 `+10.0`、防火；`DragonToothSickleAnvilListener` 支持用 `dragon_tooth` 铁砧修复；联装挂载 `kaleidoscopecookery:sickle_range_harvest`（`radius: 2`、`height: 2`、`cooldown: 10`、`chain_same_crop: true`、`bonus_drop_fraction: 0.5`） |
-| `kaleidoscope_end:void_lunch_bag`（虚空饭袋） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:transmutation_lunch_bag` + `void_conch` 升级（自动迁移旧版 `minecraft:bundle_contents`）；绑定 `kaleidoscope_end:void_lunch_bag`（`VoidLunchBagBehavior`/`Contents`/`Eating`/`Listener`）：无槽位上限存放含食物或药水组件的物品，背包内合并叠加，右键自动切换至 `void_lunch_bag_eating` / `void_lunch_bag_drinking` 直接食用或饮用，动态渲染最多 8 行内容预览 Lore 与空/满 `custom_model_data` 模型 |
+| `kaleidoscope_end:void_lunch_bag`（虚空饭袋） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:transmutation_lunch_bag` + `void_conch` 升级（自动迁移旧版 `minecraft:bundle_contents`）；绑定 `kaleidoscope_end:void_lunch_bag`（`VoidLunchBagBehavior`/`Contents`/`Eating`/`Listener`）：最多存放 **256 组**不同堆叠（序列化安全上限 1 MB）的含食物组件物品或可饮用普通药水（`minecraft:potion`），背包内合并叠加，右键自动切换至 `void_lunch_bag_eating` / `void_lunch_bag_drinking` 直接食用或饮用，动态渲染最多 8 行内容预览 Lore 与空/满 `custom_model_data` 模型 |
 | `kaleidoscope_end:void_conch`（虚空海螺） | 基底 `minecraft:lapis_lazuli`，可直接放入附魔台青金石槽。由 `ConchEnchantingCompat` 接管附魔列表：触发**双重附魔抽取与合并**（相同附魔等级 +1 且不超过最高等级，冲突附魔自动过滤），并有 **60% 概率**额外附加 1 项兼容的末地专属虚空附魔（支持对普通书生效） |
 | `kaleidoscope_end:dragon_breath_bucket`（龙息桶） | 绑定 `kaleidoscope_end:dragon_breath_bucket`（`DragonBreathBucketBehavior` + `DragonBreathBucketHook`）：空铁桶右键收集末影龙吐息云或龙息桶倒出的龙息云，并在 NBT 的 `radius` 记录半径；右键方块倾倒生成持续 `600` tick、附加瞬间伤害 II 的龙息云并返还空桶；同时注册于 `compat/cookery.yml` 的 `stock_food_raw.liquid` 作为高汤锅龙息汤底 |
 | `kaleidoscope_end:dragon_dust`（龙尘） | 绑定 `kaleidoscope_end:dragon_dust`（`DragonDustBehavior`）：复用原版骨粉催熟逻辑但**不消耗物品本身**，成功催熟后进入 `100` tick（5 秒）冷却（`minecraft:use_cooldown`），自动校验区块归属与 AntiGriefLib 领地权限 |
@@ -458,8 +458,14 @@ example:food:
 
 ```yaml
 passives:
-  mint-damage-multiplier: 0.2  # 0~1
+  mint-damage-multiplier: 0.2  # 0~1，薄荷生效时保留的伤害比例
+  mint-magic-only: false       # true 时薄荷仅减免魔法伤害
   dream-vertical-factor: 0.06  # 0~1
+  void-erosion:
+    prevent-death: true
+    bypass-armor: true
+    bypass-resistance: true
+    max-ticks: 0               # 0 不限制；正数限定虚空侵蚀最大剩余时长（tick）
 ```
 
-两个比例按小数填写，取值范围为 0..1。
+比例字段按小数填写（`0..1`）；`void-erosion.max-ticks` 调低后执行 `/ke reload` 会即时截短在线玩家已生效的剩余时长。

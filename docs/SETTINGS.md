@@ -4,7 +4,7 @@
 
 编辑 **`plugins/KaleidoscopeEndPlugin/config.yml`**。表中点号表示 YAML 层级，例如 `features.food-effects` 是 `features:` 下的 `food-effects:`，不是带点号的键。布尔值写 `true` 或 `false`，不要加引号。20 tick 约为 1 秒。
 
-这份说明对应共享库 **API 12** 的 `26.12.19` 同版本更新。首次升级请停服备份，配套更换核心和所用附属，完整重启。旧版同名文件不保证包含种植配置。日常修改执行 `/ce reload all` 并等待工作流完成；表中注明重启的设置除外。只改本模块一般玩法参数也可用 `/ke reload`，它不能重新编译 CE 内容或厨房的全局规则。旧配置不会自动补齐所有新键；缺项可对照上方默认文件手动合并。
+这份说明对应共享库 **API 14** 的 `26.12.20` 同版本更新（本模块要求共享库 `API >= 14`）。首次升级请停服备份，配套更换核心和所用附属，完整重启。旧版同名文件不保证包含种植配置。日常修改执行 `/ce reload all` 并等待工作流完成；表中注明重启的设置除外。只改本模块一般玩法参数也可用 `/ke reload`，它不能重新编译 CE 内容或厨房的全局规则。旧配置不会自动补齐所有新键；缺项可对照上方默认文件手动合并。
 
 **只想调产量？** 请改厨房目录的 [crops.yml](#planting)，不是本模块的 CE 模型或配方文件。
 
@@ -26,14 +26,30 @@
 |---|---|---|---|
 | `metrics.enabled` | `true` | 布尔 | 是否在启用插件时启动 bStats 匿名统计。改后重启。 |
 | `update-checker.enabled` | `true` | 布尔 | 是否参加异步版本检查；厨房关闭时所有模块停止统一检查，不会自动下载或安装。改后重启。 |
-| `update-checker.notify-op` | `true` | 布尔 | 是否向有权限的管理员提示更新；同时受厨房通知开关约束。改后重启。 |
+| `update-checker.notify-op` | `true` | 布尔 | 是否向 OP 或拥有 `kaleidoscope.update.notify` 权限的玩家提示更新；同时受厨房通知开关约束。改后重启。 |
 
 ### `passives`
 
 | 字段路径 | 出厂值 | 类型或范围 | 作用与限制 |
 |---|---|---|---|
 | `passives.mint-damage-multiplier` | `0.2` | 数值 0～1 | 薄荷生效时的剩余伤害比例，0.2 表示保留 20%，不是只减少 20%。 |
+| `passives.mint-magic-only` | `false` | 布尔 | `true` 时薄荷减伤仅对 `minecraft:magic` 与 `minecraft:indirect_magic` 生效；不影响末影人对视保护。 |
 | `passives.dream-vertical-factor` | `0.06` | 数值 0～1 | 梦境中垂直速度每次向视线 Y 方向靠拢的比例。0 不调整，1 直接取目标值。 |
+| `passives.void-erosion.prevent-death` | `true` | 布尔 | 虚空侵蚀生效时是否提供致命伤害保命（保留 1 点生命）。 |
+| `passives.void-erosion.bypass-armor` | `true` | 布尔 | 虚空侵蚀攻击时是否穿透目标护甲减伤。 |
+| `passives.void-erosion.bypass-resistance` | `true` | 布尔 | 虚空侵蚀攻击时是否穿透目标抗性提升与保护附魔魔法减伤。 |
+| `passives.void-erosion.max-ticks` | `0` | 整数 0～2147483647 tick | 虚空侵蚀剩余时长上限；`0` 表示不限制，正数截短新获与已有状态。 |
+
+## 命令与权限速查
+
+| 命令 / 权限节点 | 默认归属 | 说明 |
+|---|---|---|
+| `/ke status` | 所有玩家 / 控制台 | 查看本模块物品数、未找到提供者的效果列表与末地作物状态。 |
+| `/ke recipes [设备] [页码]` · `/kerecipe [设备]` | OP | 打开末地配方中心（需 `kaleidoscope_end.recipe.browse` 或未显式拒绝时的 `kaleidoscopecookery.recipe.browse.all`）。 |
+| `/ke reload` · `/ke give <玩家> <物品ID> [数量]` | OP | 重载 `config.yml` 或发放本模块物品。 |
+| `kaleidoscope_end.admin` | OP | 允许执行 `/ke reload`、`/ke give` 及查看缺失原料详情。 |
+| `kaleidoscope_end.recipe.browse` | OP | 允许浏览本模块配方界面。 |
+| `kaleidoscope.update.notify` | OP | 登录时接收本模块更新提醒。 |
 
 ## 额外战斗表
 
