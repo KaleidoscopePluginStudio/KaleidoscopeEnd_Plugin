@@ -271,9 +271,9 @@ behavior:
 
 | 效果 ID | 类别 | 颜色 RGB | 核心机制 |
 | --- | --- | --- | --- |
-| `kaleidoscope_end:dream`（梦境） | 有益 | `#FFFFFF`（`16777215`） | `DreamHooks` 挂钩实体移动逻辑，使玩家在空气中以流体游动方式随视角俯仰平滑漂浮（`EndEffectRules.dreamLookVelocity`：`vy + (lookY - vy) × 0.06`）；免疫摔落伤害（若同时带有 `void_erosion` 且当前血量 `<= 1` 则不免伤）；授予成就 `kaleidoscope_end:dream`；向增强客户端同步 `dream_motion/tracked_v1` |
-| `kaleidoscope_end:void_erosion`（虚空侵蚀） | 有益 | `#4B0082`（`4915330`） | **不可被牛奶清除**（`curable=false`）；攻击通过 `DamageArmorHooks`（`ARMOR` 与 `MAGIC` 阶段优先级 `20`，位于下界猩红护甲削减之后）穿透目标护甲与魔法减伤；授予成就 `kaleidoscope_end:void_erosion` |
-| `kaleidoscope_end:mint`（薄荷） | 有益 | `#DA70D6`（`14315734`） | 取消末影人对视激怒事件（`EndermanAttackPlayerEvent`）；所受伤害降至 `20%`（×0.2，按原版浮点预伤害结算并先扣吸收值） |
+| `kaleidoscope_end:dream`（梦境） | 有益 | `#FFFFFF`（`16777215`） | `DreamHooks` 挂钩实体移动逻辑，使玩家在空气中以流体游动方式随视角俯仰平滑漂浮（`EndEffectRules.dreamLookVelocity`：`vy + (lookY - vy) × 0.06`）；免疫摔落伤害（若同时启用 `void_erosion` 保命且当前血量 `<= 1` 则不免伤）；授予成就 `kaleidoscope_end:dream`；向增强客户端同步 `dream_motion/tracked_v1` |
+| `kaleidoscope_end:void_erosion`（虚空侵蚀） | 有益 | `#4B0082`（`4915330`） | **不可被牛奶清除**（`curable=false`）；攻击通过 `DamageArmorHooks`（`ARMOR` 与 `MAGIC` 阶段优先级 `0`，完全穿透优先于部分穿透，默认不限制剩余时长）穿透目标护甲与魔法减伤；授予成就 `kaleidoscope_end:void_erosion` |
+| `kaleidoscope_end:mint`（薄荷） | 有益 | `#DA70D6`（`14315734`） | 取消末影人对视激怒事件（`EndermanAttackPlayerEvent`）；默认将所受伤害降至 `20%`，`passives.mint-magic-only: true` 可改为只减免魔法伤害；与其他已接入的百分比减伤默认取最强一项 |
 
 ### 🔮 4 项虚空附魔与 `kaleidoscope_end:void_combat` 参数
 

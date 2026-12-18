@@ -51,7 +51,9 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
     @Override
     public void reloadConfig() {
         super.reloadConfig();
-        parameters = parameters.reload(getConfig(), getLogger());
+        var previous = parameters;
+        parameters = previous.reload(getConfig(), getLogger());
+        if (effects != null && previous.voidMaxTicks() != parameters.voidMaxTicks()) effects.reloadLimits();
     }
 
     private EndPlatform platform;
@@ -104,7 +106,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 12;
+        return 14;
     }
 
     @Override
@@ -240,14 +242,14 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
         manage(this.platform.installConchHook());
 
-        // Register Void armor/magic bypass at priority 20 (after Nether Crimson armor priority 10).
-        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 20, this.effects::voidBypass);
-        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.MAGIC, 20, this.effects::voidBypass);
+        // Complete penetration takes precedence over partial armor modifiers.
+        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 0, this.effects::voidBypass);
+        DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.MAGIC, 0, this.effects::voidMagicBypass);
         DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.ARMOR, false);
         DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.MAGIC, false);
 
         EndPlatform.ActiveHook effectHooks = manage(this.platform.installEndEffectHooks(
-                this.effects::voidActive, this.effects::voidDamage, this.effects::voidNeeded));
+                this.effects::preventsDeath, this.effects::voidMagicDamage, this.effects::voidNeeded));
         this.effects.onVoidUsersChanged(effectHooks::syncActive);
         EndPlatform.ActiveHook dreamHooks = manage(this.platform.installDreamHooks(
                 this.effects, this.effects.dreamPlayers(), this.effects::dreamNeeded));

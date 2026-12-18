@@ -26,5 +26,11 @@ update-checker:
 
 # 玩法参数（时间均按对应键名标注的单位）
 passives:
-  mint-damage-multiplier: 0.2  # 0~1
+  mint-damage-multiplier: 0.2  # 0~1，保留的伤害比例
+  mint-magic-only: false  # 默认对所有伤害生效；true 仅直接和间接魔法
+  void-erosion:
+    prevent-death: true
+    bypass-armor: true
+    bypass-resistance: true
+    max-ticks: 0  # 所有来源共用的剩余时长上限，0 不限制；调低会截短已有状态
   dream-vertical-factor: 0.06  # 0~1

@@ -3,7 +3,6 @@ package ict.minesunshineone.end.item;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
-import ict.minesunshineone.end.effect.EndEffects;
 import ict.minesunshineone.end.effect.VoidCombatSettings;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
 import net.kaleidoscope.lib.combat.RangedActors;
@@ -192,7 +191,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (attacker == null) {
             return;
         }
-        if (this.plugin.effects().has(target.getUniqueId(), EndEffects.VOID) && target.getHealth() <= 1) {
+        if (this.plugin.effects().preventsDeath(target.getUniqueId()) && target.getHealth() <= 1) {
             return;
         }
         Weapon held = resolveAttackerWeapon(attacker);
