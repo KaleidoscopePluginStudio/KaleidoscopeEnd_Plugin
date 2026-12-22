@@ -1,6 +1,7 @@
 package ict.minesunshineone.end.ui;
 
 import ict.minesunshineone.end.block.ArchaeologyBehavior;
+import ict.minesunshineone.end.item.VoidConchSettings;
 import net.kaleidoscope.lib.recipe.CraftEngineRecipeEntries;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
@@ -30,8 +31,8 @@ public final class EndRecipeGuide {
 
     private EndRecipeGuide() { }
 
-    public static List<RecipeHub.Station> stations() {
-        return List.of(
+    public static List<RecipeHub.Station> stations(VoidConchSettings conch) {
+        var stations = new ArrayList<>(List.of(
                 RecipeHub.Station.of(
                         "smithing",
                         "末地锻造升级",
@@ -45,23 +46,29 @@ public final class EndRecipeGuide {
                         "minecraft:brush",
                         List.of("使用刷子刷扫末地可疑方块发掘珍稀战利品", "展示全部可能产出、数量区间与权重概率"),
                         RecipeHub.indexed(EndRecipeGuide::archaeologyEntries)
-                ),
-                RecipeHub.Station.of(
-                        "void_conch",
-                        "虚空海螺附魔强化",
-                        "kaleidoscope_end:void_conch",
-                        List.of("附魔台以虚空海螺替代青金石触发双重附魔合并", "60% 概率附加末地专属虚空附魔"),
-                        RecipeHub.indexed(EndRecipeGuide::voidConchEntries)
                 )
-        );
+        ));
+        if (conch.active()) {
+            stations.add(RecipeHub.Station.of("void_conch", "虚空海螺附魔强化", "kaleidoscope_end:void_conch",
+                    conchDescription(conch), RecipeHub.indexed(() -> voidConchEntries(conch))));
+        }
+        return List.copyOf(stations);
     }
 
-    public static Set<String> stationIds() {
-        return Set.of("smithing", "archaeology", "void_conch");
+    public static Set<String> stationIds(VoidConchSettings conch) {
+        return conch.active() ? Set.of("smithing", "archaeology", "void_conch") : Set.of("smithing", "archaeology");
     }
 
-    public static List<String> describe(String station) {
-        return CraftEngineRecipeEntries.describeStations(stations(), station);
+    public static List<String> describe(String station, VoidConchSettings conch) {
+        return CraftEngineRecipeEntries.describeStations(stations(conch), station);
+    }
+
+    private static List<String> conchDescription(VoidConchSettings conch) {
+        var lines = new ArrayList<String>();
+        lines.add("附魔台副槽用虚空海螺替代青金石");
+        if (conch.doubleRoll()) lines.add("双重抽取并合并，同级附魔提升一级（不超过最高等级）");
+        if (!conch.bonusIds().isEmpty()) lines.add("60% 概率额外附加一项兼容的虚空附魔");
+        return lines;
     }
 
     private static List<RecipeEntry> smithingEntries() {
@@ -221,22 +228,17 @@ public final class EndRecipeGuide {
         return list;
     }
 
-    private static List<RecipeEntry> voidConchEntries() {
+    private static List<RecipeEntry> voidConchEntries(VoidConchSettings conch) {
         List<RecipeEntry> list = new ArrayList<>();
         list.add(RecipeEntry.builder(NAMESPACE + ":void_conch/overview", "minecraft:enchanted_book", 1)
-                .resultName("虚空海螺 · 双重附魔强化")
-                .resultLore(
-                        "在附魔台副槽放入虚空海螺替代青金石",
-                        "自动额外抽取一次附魔结果并与原结果合并",
-                        "相同附魔等级 +1（不超过附魔最高等级）",
-                        "60% 概率额外附加 1 项末地专属虚空附魔"
-                )
+                .resultName("虚空海螺 · 附魔强化")
+                .resultLore(conchDescription(conch).toArray(String[]::new))
                 .input(new RecipeEntry.InputSlot(
                         List.of("minecraft:diamond_sword", "minecraft:bow", "minecraft:crossbow", "minecraft:netherite_boots", "minecraft:book"),
                         1,
                         false,
                         "任意可附魔装备或普通书",
-                        List.of("放在附魔台左槽", "支持普通书附加虚空附魔")
+                        List.of("放在附魔台左槽")
                 ))
                 .input(new RecipeEntry.InputSlot(
                         List.of("kaleidoscope_end:void_conch"),
@@ -246,36 +248,34 @@ public final class EndRecipeGuide {
                         List.of("放在附魔台青金石槽", "替代青金石消耗")
                 ))
                 .ordered(true)
-                .note("附魔台界面：左槽放装备或书，右槽放虚空海螺")
-                .note("触发双重附魔列表合并，相同附魔等级 +1（受限于最高等级）")
-                .note("60% 概率额外抽取虚空突袭 / 虚空回响 / 虚空射击 / 虚空行者")
+                .notes(conchDescription(conch))
                 .searchTerm("虚空海螺")
                 .searchTerm("附魔")
                 .searchTerm("void_conch")
                 .build());
 
-        list.add(voidEnchantEntry(
+        if (conch.bonusIds().contains("void_assault")) list.add(voidEnchantEntry(
                 "void_assault",
-                "虚空突袭（Void Assault I~III）",
+                "虚空强袭（Void Assault I~III）",
                 List.of("minecraft:netherite_sword", "minecraft:diamond_sword", "minecraft:book"),
                 "剑类武器 / 书 · 最高 III 级",
                 "攻击时有概率大幅倍增本次伤害（与虚空回响互斥）"
         ));
-        list.add(voidEnchantEntry(
+        if (conch.bonusIds().contains("void_echo")) list.add(voidEnchantEntry(
                 "void_echo",
                 "虚空回响（Void Echo I~IV）",
                 List.of("minecraft:netherite_sword", "minecraft:diamond_sword", "minecraft:book"),
                 "剑类武器 / 书 · 最高 IV 级",
-                "攻击时有概率触发范围音爆回响伤害（与虚空突袭互斥）"
+                "攻击时有概率触发范围音爆回响伤害（与虚空强袭互斥）"
         ));
-        list.add(voidEnchantEntry(
+        if (conch.bonusIds().contains("void_shot")) list.add(voidEnchantEntry(
                 "void_shot",
                 "虚空射击（Void Shot I~IV）",
                 List.of("minecraft:bow", "minecraft:crossbow", "minecraft:book"),
                 "弓 / 弩 / 书 · 最高 IV 级（主副手均可）",
                 "射出的箭矢命中目标时有概率大幅倍增伤害"
         ));
-        list.add(voidEnchantEntry(
+        if (conch.bonusIds().contains("void_walker")) list.add(voidEnchantEntry(
                 "void_walker",
                 "虚空行者（Void Walker I）",
                 List.of("minecraft:netherite_boots", "minecraft:diamond_boots", "minecraft:book"),

@@ -8,17 +8,32 @@
 
 **只想调产量？** 请改厨房目录的 [crops.yml](#planting)，不是本模块的 CE 模型或配方文件。
 
+**全系列附魔开关**：厨房 `plugins/KaleidoscopeCookeryPlugin/config.yml` 中的 `features.custom-enchantments` 默认开启，需完整重启。关闭后停用四种虚空附魔、虚空海螺的附魔台增强以及龙牙镰刀的清扫附魔接入，不影响龙之刃的固有伤害。已有附魔数据保留。
+
+只停用某种附魔：保留总开关开启，在 `plugins/KaleidoscopeCookeryPlugin/enchantments.yml` 中单独修改以下完整 ID。已关闭的附魔不再触发，也不参与虚空海螺的额外抽取。龙牙镰刀的清扫另受 `kaleidoscope_cookery:sweep` 控制。
+
+```yaml
+kaleidoscope_end:void_assault: true  # 虚空强袭
+kaleidoscope_end:void_echo: false    # 示例：只禁用虚空回响
+kaleidoscope_end:void_shot: true     # 虚空射击
+kaleidoscope_end:void_walker: true   # 虚空行者
+```
+
 ## config.yml 逐项说明
 
 ### 玩法开关
 
 | 字段路径 | 出厂值 | 类型或范围 | 作用与限制 |
 |---|---|---|---|
+| `features.void-conch-double-roll` | `true` | 布尔 | 海螺额外抽取一次并合并附魔，独立于额外虚空附魔。需完整重启。 |
+| `features.void-conch-extra-enchantment` | `true` | 布尔 | 海螺有 60% 概率追加一种已启用且兼容的虚空附魔。无候选项时跳过，不影响双重抽取。需完整重启。 |
 | `features.endermite-feeding` | `true` | 布尔 | 允许紫水晶碎片喂养和引诱末影螨；已喂养状态及进行中的繁殖保留。 |
 | `features.chorus-flower-shearing` | `true` | 布尔 | 允许剪刀右键采收紫颂花瓣。 |
 | `features.food-effects` | `true` | 布尔 | 末地食物效果表，不改原版物品组件或已获得的状态。 |
 | `features.special-plant-worldgen` | `true` | 布尔 | 新区域生成梦境浆果和末影薄荷。 |
-| `features.suspicious-block-worldgen` | `true` | 布尔 | 生成可疑末地石并自动转换龙蛋，不清除存档或禁用已有方块的考古。 |
+| `features.suspicious-block-worldgen` | `true` | 布尔 | 生成可疑末地石，不影响已有方块的考古。旧配置中缺少的龙蛋开关分别沿用此值。 |
+| `features.suspicious-dragon-egg-generation` | `true` | 布尔 | 只替换末影龙死亡时新生成的龙蛋方块，不额外生成龙蛋。 |
+| `features.suspicious-dragon-egg-inventory-conversion` | `true` | 布尔 | 将击杀者主背包和快捷栏中的全部普通龙蛋转为可疑的龙蛋。设为 `false` 可保留原有龙蛋，不影响新生成的龙蛋。 |
 
 ### 统计与版本提示
 

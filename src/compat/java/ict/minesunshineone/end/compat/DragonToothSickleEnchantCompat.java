@@ -71,7 +71,10 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
 
     private final Map<AnvilMenu, Preview> offered = Collections.synchronizedMap(new WeakHashMap<>());
 
-    DragonToothSickleEnchantCompat(JavaPlugin plugin) {
+    private final boolean conchActive;
+
+    DragonToothSickleEnchantCompat(JavaPlugin plugin, boolean conchActive) {
+        this.conchActive = conchActive;
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -116,8 +119,8 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
         return craft.getHandle().containerMenu instanceof EnchantmentMenu menu && menu.getBukkitView() == view ? menu : null;
     }
 
-    private static boolean hasVoidConchFuel(EnchantmentMenu menu) {
-        if (ENCHANT_SLOTS_FIELD == null) {
+    private boolean hasVoidConchFuel(EnchantmentMenu menu) {
+        if (!conchActive || ENCHANT_SLOTS_FIELD == null) {
             return false;
         }
         try {

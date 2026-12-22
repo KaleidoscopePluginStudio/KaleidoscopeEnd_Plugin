@@ -1,0 +1,4 @@
+item_tags:
+  # 龙之刃可通过铁砧与附魔台获得快刀手；其切菜资格仍由厨房兼容配置提供。
+  kaleidoscopecookery:enchantable/kitchen_knives:
+    - craftengine:kaleidoscope_end:dragon_tooth_knife

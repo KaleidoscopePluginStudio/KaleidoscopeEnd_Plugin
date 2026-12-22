@@ -1,7 +1,11 @@
 # 本目录的 items.yml、effects.yml、recipes.yml 分别控制单件物品、食用效果和配方。
 # 首次加载 CE 后自动生成，升级只追加新 ID。修改这三份文件后执行 /ce reload all。
-# 玩法开关：旧配置缺项默认开启。除标明需重启的项目外，修改后执行 /ce reload all。
+# 玩法开关：旧配置缺项默认开启，龙蛋开关例外（见下方）。除标明需重启的项目外，修改后执行 /ce reload all。
 features:
+  # 虚空海螺在附魔台额外抽取一次并合并原版附魔。受厨房附魔总开关控制，完整重启生效。
+  void-conch-double-roll: true
+  # 虚空海螺有 60% 概率附加一项已启用且兼容的虚空附魔，与双重抽取独立，完整重启生效。
+  void-conch-extra-enchantment: true
   # 允许紫水晶碎片喂养和引诱末影螨；已喂养状态及进行中的繁殖保留。
   endermite-feeding: true
   # 允许剪刀右键采收紫颂花瓣。
@@ -10,8 +14,12 @@ features:
   food-effects: true
   # 新区域生成梦境浆果和末影薄荷。
   special-plant-worldgen: true
-  # 生成可疑末地石并自动转换龙蛋，不清除存档或禁用已有方块的考古。
+  # 生成可疑末地石。下方两个龙蛋开关未配置时，各自沿用此项的值。
   suspicious-block-worldgen: true
+  # 末影龙死亡时，将本次新生成的龙蛋方块替换为可疑的龙蛋，不额外生成龙蛋。
+  suspicious-dragon-egg-generation: true
+  # 将击杀者主背包和快捷栏中的全部普通龙蛋转为可疑的龙蛋。设为 false 可保留原有龙蛋。
+  suspicious-dragon-egg-inventory-conversion: true
 
 # Gameplay data is loaded from this plugin's CraftEngine content pack.
 

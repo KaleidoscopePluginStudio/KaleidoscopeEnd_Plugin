@@ -223,8 +223,8 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public AutoCloseable installConchHook() {
-        ConchEnchantingCompat enchanting = new ConchEnchantingCompat();
+    public AutoCloseable installConchHook(boolean doubleRoll, java.util.List<String> bonusIds) {
+        ConchEnchantingCompat enchanting = new ConchEnchantingCompat(doubleRoll, bonusIds);
         return new ConchMenuHook(enchanting::modify);
     }
 
@@ -244,7 +244,7 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin) {
-        return new DragonToothSickleEnchantCompat(plugin);
+    public AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin, boolean conchActive) {
+        return new DragonToothSickleEnchantCompat(plugin, conchActive);
     }
 }

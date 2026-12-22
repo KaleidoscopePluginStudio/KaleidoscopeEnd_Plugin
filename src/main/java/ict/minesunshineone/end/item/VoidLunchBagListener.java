@@ -24,14 +24,18 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -154,8 +158,17 @@ public final class VoidLunchBagListener implements Listener {
         }
         ItemStack current = event.getCurrentItem();
         ItemStack cursor = event.getCursor();
+        ItemStack hotbar = event.getClick() == ClickType.NUMBER_KEY && event.getHotbarButton() >= 0
+                ? owner.getInventory().getItem(event.getHotbarButton())
+                : null;
+        ItemStack offhand = event.getClick() == ClickType.SWAP_OFFHAND
+                ? owner.getInventory().getItemInOffHand()
+                : null;
 
-        if (VoidLunchBagContents.isEatingForm(current) || VoidLunchBagContents.isEatingForm(cursor)) {
+        if (VoidLunchBagContents.isEatingForm(current)
+                || VoidLunchBagContents.isEatingForm(cursor)
+                || VoidLunchBagContents.isEatingForm(hotbar)
+                || VoidLunchBagContents.isEatingForm(offhand)) {
             event.setCancelled(true);
             this.eating.restore(owner);
             return;
@@ -271,6 +284,18 @@ public final class VoidLunchBagListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (!(event.getWhoClicked() instanceof Player owner) || !Bukkit.isOwnedByCurrentRegion(owner)) {
+            return;
+        }
+        if (VoidLunchBagContents.isEatingForm(event.getOldCursor())
+                || VoidLunchBagContents.isEatingForm(event.getCursor())) {
+            event.setCancelled(true);
+            this.eating.restore(owner);
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onStopUsing(PlayerStopUsingItemEvent event) {
         if (VoidLunchBagContents.isEatingForm(event.getItem())) {
@@ -287,6 +312,15 @@ public final class VoidLunchBagListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void onSwapHandItems(PlayerSwapHandItemsEvent event) {
+        if (VoidLunchBagContents.isEatingForm(event.getMainHandItem())
+                || VoidLunchBagContents.isEatingForm(event.getOffHandItem())) {
+            event.setCancelled(true);
+            this.eating.restore(event.getPlayer());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         if (VoidLunchBagContents.isEatingForm(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
@@ -294,8 +328,31 @@ public final class VoidLunchBagListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        List<ItemStack> drops = event.getDrops();
+        for (int i = 0; i < drops.size(); i++) {
+            ItemStack drop = drops.get(i);
+            if (!VoidLunchBagContents.isEatingForm(drop)) {
+                continue;
+            }
+            Item restored = VoidLunchBagContents.toBagForm(VoidLunchBagContents.wrap(drop));
+            if (!ItemUtils.isEmpty(restored)) {
+                drops.set(i, ItemStackUtils.getBukkitStack(restored));
+            }
+        }
+        if (event.getKeepInventory()) {
+            this.eating.restore(event.getEntity());
+        }
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        this.eating.restore(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
         this.eating.restore(event.getPlayer());
     }
 

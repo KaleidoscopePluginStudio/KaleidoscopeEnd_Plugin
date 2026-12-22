@@ -17,6 +17,7 @@ import ict.minesunshineone.end.entity.EndermiteFarming;
 import ict.minesunshineone.end.item.DragonBreathBucketBehavior;
 import ict.minesunshineone.end.item.DragonDustBehavior;
 import ict.minesunshineone.end.item.DragonToothSickleAnvilListener;
+import ict.minesunshineone.end.item.VoidConchSettings;
 import ict.minesunshineone.end.item.VoidEnchantments;
 import ict.minesunshineone.end.item.VoidLunchBagBehavior;
 import ict.minesunshineone.end.item.VoidLunchBagContents;
@@ -56,6 +57,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         if (effects != null && previous.voidMaxTicks() != parameters.voidMaxTicks()) effects.reloadLimits();
     }
 
+    private VoidConchSettings conch = VoidConchSettings.OFF;
     private EndPlatform platform;
     private EndEffects effects;
     private EndPlatform.ArchaeologyBrushHook archaeology;
@@ -124,12 +126,12 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected Set<String> additionalStations() {
-        return EndRecipeGuide.stationIds();
+        return EndRecipeGuide.stationIds(conch);
     }
 
     @Override
     protected List<String> additionalRecipeDescriptions(String station) {
-        return EndRecipeGuide.describe(station);
+        return EndRecipeGuide.describe(station, conch);
     }
 
     @Override
@@ -145,8 +147,8 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         registerRecipeHub(
                 "森罗末地",
                 "kaleidoscope_end:void_conch",
-                List.of("末地锻造升级、可疑方块考古与虚空海螺附魔强化"),
-                EndRecipeGuide.stations()
+                List.of(conch.active() ? "末地锻造升级、可疑方块考古与虚空海螺附魔强化" : "末地锻造升级与可疑方块考古"),
+                EndRecipeGuide.stations(conch)
         );
         registerRecipeBrowser();
     }
@@ -191,7 +193,11 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         this.archaeology = manage(this.platform.installArchaeologyHook(this));
         TreasureTargetRegistry.instance().register(this,
                 (world, chunk) -> this.archaeology != null ? ArchaeologyTreasure.scan(world, chunk) : List.of());
-        getServer().getPluginManager().registerEvents(new ArchaeologyAcquisition(this, features().bind("suspicious-block-worldgen")), this);
+        // Each missing egg switch inherits the pre-split setting, including after a reload.
+        var legacyEggSwitch = features().bind("suspicious-block-worldgen");
+        getServer().getPluginManager().registerEvents(new ArchaeologyAcquisition(this,
+                () -> features().enabled("suspicious-dragon-egg-generation", legacyEggSwitch.getAsBoolean()),
+                () -> features().enabled("suspicious-dragon-egg-inventory-conversion", legacyEggSwitch.getAsBoolean())), this);
 
         DragonBreathBucketBehavior breathBucket = manage(new DragonBreathBucketBehavior(this.platform));
         ItemBehaviors.register(Key.of(DragonBreathBucketBehavior.ID), (pack, path, id, config) -> breathBucket);
@@ -210,7 +216,6 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(dragonDust, this);
 
         getServer().getPluginManager().registerEvents(new DragonToothSickleAnvilListener(), this);
-        manage(this.platform.installDragonToothSickleEnchanting(this));
 
         VoidLunchBagEating voidLunchBagEating = new VoidLunchBagEating(this, this.platform);
         VoidLunchBagBehavior voidLunchBagBehavior = new VoidLunchBagBehavior(voidLunchBagEating);
@@ -236,11 +241,17 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         VoidEnchantments enchantments = manage(new VoidEnchantments(this, combat));
         getServer().getPluginManager().registerEvents(enchantments, this);
 
-        WalkerEnchantments walker = manage(new WalkerEnchantments(
-                this, new NamespacedKey("kaleidoscope_end", "void_walker"), WalkerEnchantments.Mode.VOID));
-        getServer().getPluginManager().registerEvents(walker, this);
+        if (features().enabled("enchantment:kaleidoscope_end:void_walker")) {
+            WalkerEnchantments walker = manage(new WalkerEnchantments(
+                    this, new NamespacedKey("kaleidoscope_end", "void_walker"), WalkerEnchantments.Mode.VOID));
+            getServer().getPluginManager().registerEvents(walker, this);
+        }
 
-        manage(this.platform.installConchHook());
+        conch = VoidConchSettings.from(features());
+        if (conch.active()) manage(this.platform.installConchHook(conch.doubleRoll(), conch.bonusIds()));
+        if (features().enabled("enchantment:kaleidoscope_cookery:sweep")) {
+            manage(this.platform.installDragonToothSickleEnchanting(this, conch.active()));
+        }
 
         // Complete penetration takes precedence over partial armor modifiers.
         DamageArmorHooks.instance().register(this, DamageArmorHooks.Stage.ARMOR, 0, this.effects::voidBypass);

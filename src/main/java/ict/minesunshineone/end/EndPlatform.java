@@ -85,7 +85,7 @@ public interface EndPlatform {
 
     ArchaeologyBrushHook installArchaeologyHook(JavaPlugin plugin);
 
-    AutoCloseable installConchHook();
+    AutoCloseable installConchHook(boolean doubleRoll, java.util.List<String> bonusIds);
 
     AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback);
 
@@ -93,5 +93,5 @@ public interface EndPlatform {
 
     ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, BooleanSupplier dreamActive);
 
-    AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin);
+    AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin, boolean conchActive);
 }

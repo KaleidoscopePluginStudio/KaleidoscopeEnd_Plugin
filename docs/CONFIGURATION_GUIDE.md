@@ -31,16 +31,24 @@
 
 插件主配置文件位于 `plugins/KaleidoscopeEndPlugin/config.yml`，用于配置运行时玩法开关；玩法数值（如虚空附魔概率/伤害系数 `void_combat.yml`、食物效果 `food_effects.yml`、考古战利品 `archaeology.yml` 与菜谱配方）均托管于 CraftEngine 内容包，修改后执行 `/ce reload all` 即可热重载生效。
 
-`features` 是运行时玩法开关，旧配置缺项保持开启，不会改写已有配置文件。修改后执行 `/ce reload all` 或仅重载本插件 `/ke reload`。
+`features` 是运行时玩法开关，旧配置缺项保持开启（两个龙蛋开关除外），不会改写已有配置文件。除附魔与海螺开关需要完整重启外，修改后执行 `/ce reload all` 或仅重载本插件 `/ke reload`。
 
 ```yaml
 features:
+  void-conch-double-roll: true  # 海螺双重抽取与合并，完整重启生效。
+  void-conch-extra-enchantment: true  # 海螺额外虚空附魔，完整重启生效。
   endermite-feeding: true  # 允许紫水晶碎片喂养和引诱末影螨；已喂养状态及进行中的繁殖保留。
   chorus-flower-shearing: true  # 允许剪刀右键采收紫颂花瓣。
   food-effects: true  # 末地食物效果表，不改原版物品组件或已获得的状态。
   special-plant-worldgen: true  # 新区域生成梦境浆果和末影薄荷。
-  suspicious-block-worldgen: true  # 生成可疑末地石并自动转换龙蛋，不清除存档或禁用已有方块的考古。
+  suspicious-block-worldgen: true  # 生成可疑末地石，不影响已有方块的考古。
+  suspicious-dragon-egg-generation: true  # 只替换新生成的龙蛋方块，不额外生成龙蛋。
+  suspicious-dragon-egg-inventory-conversion: true  # 转换击杀者主背包和快捷栏内的全部普通龙蛋。
 ```
+
+海螺的两项能力独立生效，均受厨房的 `features.custom-enchantments` 总开关限制。厨房 `enchantments.yml` 单独控制四种虚空附魔。关闭其中一种后，其机制和海螺抽取同时停用，图鉴只列实际可以抽到的附魔。两项能力都不可用时隐藏海螺强化页面。详见[服主手册](SETTINGS.md)。
+
+两个龙蛋开关独立生效，未填写的那一项沿用 `suspicious-block-worldgen`。若只想保留击杀者原有的普通龙蛋，将 `suspicious-dragon-egg-inventory-conversion` 设为 `false`，执行 `/ke reload`。
 
 ### 指令一览
 
@@ -155,10 +163,11 @@ kaleidoscope_end/
 | 标签 ID | 类型与声明位置 | 成员与用途 |
 | --- | --- | --- |
 | `kaleidoscopecookery:kitchen_knife` | `item_tags`（`compat/cookery.yml`） | 将 `kaleidoscope_end:dragon_tooth_knife` 注册为森罗厨房菜刀 |
+| `kaleidoscopecookery:enchantable/kitchen_knives` | `item_tags`（`configuration/tag/enchantable_knives.yml`） | 龙之刃可在附魔台抽取快刀手，或用铁砧合并快刀手附魔书；受厨房 `enchantments.yml` 中 `kaleidoscope_cookery:quick_knife` 控制 |
 | `kaleidoscopecookery:caterpillars` | `item_tags`（`compat/cookery.yml`） | 包含 `kaleidoscope_end:end_caterpillar` |
 | `c:cooked_rice` | `item_tags`（`compat/cookery.yml`） | `kaleidoscopecookery:cooked_rice`，供末地盖饭配方载体匹配 |
 | `kaleidoscope_end:ke_enchantments` | 数据包附魔标签（`enchantment-data.zip`） | 聚合全部 4 项虚空附魔 |
-| `kaleidoscope_end:enchantable/sword` / `ranged_weapon` | 数据包物品标签（`enchantment-data.zip`） | 分别限定虚空突袭/回响与虚空射击可附魔武器集合 |
+| `kaleidoscope_end:enchantable/sword` / `ranged_weapon` | 数据包物品标签（`enchantment-data.zip`） | 分别限定虚空强袭/回响与虚空射击可附魔武器集合 |
 | `minecraft:mineable/pickaxe` | 方块标签（`kitchen_blocks.yml`） | 末地炉灶挖掘工具判定 |
 
 ---
@@ -177,7 +186,7 @@ kaleidoscope_end/
 | --- | --- | --- | --- |
 | `kaleidoscope_end:suspicious_end_stone` | `minecraft:end_stone` | `dusted: 0..3`（借 `note_block`） | `worldgen/archaeology.yml` 以 3 种矿脉（`small`/`large`/`buried`）生成于末地全群系（`y = 0..80`），产出钻石、虚空海螺、附魔书、金锭；支持重力下落（下落破坏不掉落物品） |
 | `kaleidoscope_end:suspicious_purpur_block` | `minecraft:purpur_block` | `dusted: 0..3`（借 `note_block`） | 产出虚空海螺、潜影壳、钻石、绿宝石、金锭、附魔书；同样受重力下落且不掉落物品 |
-| `kaleidoscope_end:suspicious_dragon_egg` | `minecraft:dragon_egg` | 无 `dusted`（借原版 `minecraft:dragon_egg`） | 击杀末影龙时由 `ArchaeologyAcquisition` 自动将新生成龙蛋与击杀者背包内的原版龙蛋转为可疑龙蛋；产出龙蛋液或龙尘；左键瞬移（`ArchaeologyEggTeleport`）保留已锁定的战利品与进度，碰撞箱 `{1,0,1,15,16,15}` |
+| `kaleidoscope_end:suspicious_dragon_egg` | `minecraft:dragon_egg` | 无 `dusted`（借原版 `minecraft:dragon_egg`） | 击杀末影龙时，`ArchaeologyAcquisition` 按两个独立开关分别转换新生成的龙蛋方块和击杀者背包内的普通龙蛋；产出龙蛋液或龙尘；左键瞬移（`ArchaeologyEggTeleport`）保留已锁定的战利品与进度，碰撞箱 `{1,0,1,15,16,15}` |
 
 **行为与自定义附魔战利品函数示例**：
 
@@ -255,7 +264,7 @@ behavior:
 
 | 物品 ID | 获取与关键机制 |
 | --- | --- |
-| `kaleidoscope_end:dragon_tooth_knife`（龙之刃 / 龙牙刀） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:netherite_kitchen_knife` + `dragon_dust` 升级；耐久 `3542`、基础攻击 `+13.0`、攻速 `-2.4`、防火；`knife.yml` 注册使用 `dragon_tooth` 在铁砧修复；列入 `#kaleidoscopecookery:kitchen_knife`；在**末地维度**或攻击 `void_combat.yml` 中 `extra_end_mobs` 时**伤害 ×3** |
+| `kaleidoscope_end:dragon_tooth_knife`（龙之刃 / 龙牙刀） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:netherite_kitchen_knife` + `dragon_dust` 升级；耐久 `3542`、基础攻击 `+13.0`、攻速 `-2.4`、防火；`knife.yml` 注册使用 `dragon_tooth` 在铁砧修复；列入 `#kaleidoscopecookery:kitchen_knife`，可附快刀手 I / II；在**末地维度**或攻击 `void_combat.yml` 中 `extra_end_mobs` 时**伤害 ×3** |
 | `kaleidoscope_end:dragon_tooth_sickle`（龙牙镰刀） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:sickle` + `dragon_tooth` 升级（`merge_components: true` 保留附魔）；耐久 `3542`、基础攻击 `+10.0`、防火；`DragonToothSickleAnvilListener` 支持用 `dragon_tooth` 铁砧修复；联装挂载 `kaleidoscopecookery:sickle_range_harvest`（`radius: 2`、`height: 2`、`cooldown: 10`、`chain_same_crop: true`、`bonus_drop_fraction: 0.5`） |
 | `kaleidoscope_end:void_lunch_bag`（虚空饭袋） | 锻造台由 `ender_dragon_smithing_template` + `kaleidoscopecookery:transmutation_lunch_bag` + `void_conch` 升级（自动迁移旧版 `minecraft:bundle_contents`）；绑定 `kaleidoscope_end:void_lunch_bag`（`VoidLunchBagBehavior`/`Contents`/`Eating`/`Listener`）：最多存放 **256 组**不同堆叠（序列化安全上限 1 MB）的含食物组件物品或可饮用普通药水（`minecraft:potion`），背包内合并叠加，右键自动切换至 `void_lunch_bag_eating` / `void_lunch_bag_drinking` 直接食用或饮用，动态渲染最多 8 行内容预览 Lore 与空/满 `custom_model_data` 模型 |
 | `kaleidoscope_end:void_conch`（虚空海螺） | 基底 `minecraft:lapis_lazuli`，可直接放入附魔台青金石槽。由 `ConchEnchantingCompat` 接管附魔列表：触发**双重附魔抽取与合并**（相同附魔等级 +1 且不超过最高等级，冲突附魔自动过滤），并有 **60% 概率**额外附加 1 项兼容的末地专属虚空附魔（支持对普通书生效） |
@@ -281,7 +290,7 @@ behavior:
 
 | 附魔 ID | 适用装备 | 最高等级 | 互斥 | 默认机制与参数（`void_combat.yml`） |
 | --- | --- | --- | --- | --- |
-| `kaleidoscope_end:void_assault`（虚空突袭） | 剑类（主手） | `III` | `void_echo` | 命中时 `void_assault_chance`（默认 `0.15`）概率使伤害乘以 `void_assault_base_multiplier + level`（默认 `1.0 + 等级`）并播放末影人瞬移音效 |
+| `kaleidoscope_end:void_assault`（虚空强袭） | 剑类（主手） | `III` | `void_echo` | 命中时 `void_assault_chance`（默认 `0.15`）概率使伤害乘以 `void_assault_base_multiplier + level`（默认 `1.0 + 等级`）并播放末影人瞬移音效 |
 | `kaleidoscope_end:void_echo`（虚空回响） | 剑类（主手） | `IV` | `void_assault` | 命中时 `void_echo_chance`（默认 `0.25`）概率在 `void_echo_radius`（默认 `4.0` 格）内产生监守者音爆粒子与范围 `SONIC_BOOM` 伤害：`incoming × (0.4 + (lv-1)×0.15) + 2.0 + (lv-1)×1.0` |
 | `kaleidoscope_end:void_shot`（虚空射击） | 弓 / 弩（主副手） | `IV` | — | 射出箭矢记录等级，命中时 `void_shot_chance`（默认 `0.15`）概率使伤害乘以 `void_shot_base_multiplier + level`（默认 `1.0 + 等级`） |
 | `kaleidoscope_end:void_walker`（虚空行者） | 靴子 | `I` | — | 由 `WalkerEnchantments.Mode.VOID` 驱动，在末地高空/虚空行走时于脚下凝结临时踏脚方块 |

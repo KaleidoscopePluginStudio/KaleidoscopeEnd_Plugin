@@ -78,12 +78,10 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     public VoidEnchantments(KaleidoscopeEndPlugin plugin, VoidCombatSettings combat) {
         this.plugin = plugin;
         this.combat = combat;
+        // Keep the dragon knife's innate bonus even when custom enchantments are off.
         this.assault = enchantment("void_assault");
         this.shot = enchantment("void_shot");
         this.echo = enchantment("void_echo");
-        if (this.assault == null || this.shot == null || this.echo == null) {
-            plugin.getLogger().warning("Native Void enchantments are not registered yet (install generated enchantment datapack and restart on Paper 1.21.1); void enchantment procs paused.");
-        }
         this.equipmentListener = EquipmentChangeCompat.register(plugin, EquipmentSlot.HAND, actor -> {
             if (!this.closed && Bukkit.isOwnedByCurrentRegion(actor)) {
                 snapshot(actor);
@@ -91,8 +89,12 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         });
     }
 
-    private static Enchantment enchantment(String path) {
-        return Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", path));
+    private Enchantment enchantment(String path) {
+        if (!plugin.features().enabled("enchantment:kaleidoscope_end:" + path)) return null;
+        var key = new NamespacedKey("kaleidoscope_end", path);
+        Enchantment enchantment = Registry.ENCHANTMENT.get(key);
+        if (enchantment == null) plugin.getLogger().warning("Missing native enchantment " + key + "; check the datapack and restart.");
+        return enchantment;
     }
 
     private Weapon snapshot(LivingEntity actor) {
@@ -196,7 +198,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         }
         Weapon held = resolveAttackerWeapon(attacker);
         int shotLevel = 0;
-        if (event.getDamageSource().getDirectEntity() instanceof Projectile projectile) {
+        if (this.shot != null && event.getDamageSource().getDirectEntity() instanceof Projectile projectile) {
             shotLevel = projectile.getPersistentDataContainer().getOrDefault(VOID_SHOT_LEVEL, PersistentDataType.INTEGER, 0);
         }
         if (held == null && shotLevel <= 0) {

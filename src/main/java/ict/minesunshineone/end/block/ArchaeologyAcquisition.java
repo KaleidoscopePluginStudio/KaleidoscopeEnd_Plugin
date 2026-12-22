@@ -25,24 +25,30 @@ import java.util.function.BooleanSupplier;
 public final class ArchaeologyAcquisition implements Listener {
     public static final String EGG = "kaleidoscope_end:suspicious_dragon_egg";
     private final JavaPlugin plugin;
-    private final BooleanSupplier enabled;
+    private final BooleanSupplier generation;
+    private final BooleanSupplier inventoryConversion;
 
     public ArchaeologyAcquisition(JavaPlugin plugin) {
         this(plugin, () -> true);
     }
 
     public ArchaeologyAcquisition(JavaPlugin plugin, BooleanSupplier enabled) {
-        this.plugin = plugin;
-        this.enabled = Objects.requireNonNull(enabled);
+        this(plugin, enabled, enabled);
     }
 
-    private boolean active() {
-        return this.plugin.isEnabled() && this.enabled.getAsBoolean();
+    public ArchaeologyAcquisition(JavaPlugin plugin, BooleanSupplier generation, BooleanSupplier inventoryConversion) {
+        this.plugin = plugin;
+        this.generation = Objects.requireNonNull(generation);
+        this.inventoryConversion = Objects.requireNonNull(inventoryConversion);
+    }
+
+    private boolean inventoryConversionActive() {
+        return this.plugin.isEnabled() && this.inventoryConversion.getAsBoolean();
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void egg(DragonEggFormEvent event) {
-        if (!active()
+        if (!this.plugin.isEnabled() || !this.generation.getAsBoolean()
                 || event.getNewState().getType() != Material.DRAGON_EGG
                 || !Bukkit.isOwnedByCurrentRegion(event.getBlock().getLocation())) {
             return;
@@ -53,15 +59,15 @@ public final class ArchaeologyAcquisition implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void dragon(EntityDeathEvent event) {
-        if (!active()
-                || event.getEntityType() != EntityType.ENDER_DRAGON
+        if (event.getEntityType() != EntityType.ENDER_DRAGON
+                || !inventoryConversionActive()
                 || !(RangedActors.attacker(event.getDamageSource()) instanceof Player actor)) {
             return;
         }
         Runnable convert = () -> {
-            if (!active() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()) {
+            if (!inventoryConversionActive() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()) {
                 return;
             }
             PlayerInventory inventory = actor.getInventory();
@@ -76,8 +82,9 @@ public final class ArchaeologyAcquisition implements Listener {
                         || !Items.key(original).equals(Key.of("minecraft:dragon_egg"))) {
                     continue;
                 }
+                original = original.clone();
                 ItemStack replacement = Items.create(EGG, original.getAmount());
-                if (replacement != null && active()
+                if (replacement != null && inventoryConversionActive()
                         && Bukkit.isOwnedByCurrentRegion(actor)
                         && Objects.equals(inventory.getItem(slot), original)) {
                     inventory.setItem(slot, replacement);

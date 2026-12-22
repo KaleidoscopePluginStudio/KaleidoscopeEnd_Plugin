@@ -5,6 +5,10 @@ item_tags:
     - craftengine:kaleidoscopecookery:cooked_rice
   kaleidoscopecookery:kitchen_knife:
     - craftengine:kaleidoscope_end:dragon_tooth_knife
+  kaleidoscopecookery:lunch_bag_blacklist:
+    - craftengine:kaleidoscope_end:void_lunch_bag
+    - craftengine:kaleidoscope_end:void_lunch_bag_eating
+    - craftengine:kaleidoscope_end:void_lunch_bag_drinking
 tea_cup:
   kaleidoscope_end:void_tea:
     item: kaleidoscope_end:void_tea

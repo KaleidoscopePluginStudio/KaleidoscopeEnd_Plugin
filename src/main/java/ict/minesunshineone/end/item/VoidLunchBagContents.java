@@ -3,6 +3,7 @@ package ict.minesunshineone.end.item;
 import net.kaleidoscope.lib.recipe.ItemPolicy;
 
 import ict.minesunshineone.end.EndPlatform;
+import net.kaleidoscope.cookery.api.ItemTags;
 import net.kaleidoscope.cookery.item.LunchBagContents;
 import net.kaleidoscope.lib.compat.DataComponentCompat;
 import net.kaleidoscope.lib.item.Items;
@@ -98,6 +99,11 @@ public final class VoidLunchBagContents {
     public static boolean canAdd(Item food, EndPlatform platform) {
         if (ItemUtils.isEmpty(food) || isBag(food) || isEatingForm(food)
                 || LunchBagContents.isLunchBag(food) || LunchBagContents.isEatingForm(food)) {
+            return false;
+        }
+        if (food.hasComponent(DataComponentTypes.CONTAINER)
+                || food.hasComponent(DataComponentTypes.BUNDLE_CONTENTS)
+                || ItemTags.instance().matchesId(LunchBagContents.BLACKLIST_TAG, food.id())) {
             return false;
         }
         ItemStack bukkit = ItemStackUtils.getBukkitStack(food);

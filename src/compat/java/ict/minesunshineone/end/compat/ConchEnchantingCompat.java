@@ -30,6 +30,7 @@ final class ConchEnchantingCompat {
     private static final MethodHandle INSTANCE_ENCHANTMENT = resolveEnchantmentAccessor();
     private static final MethodHandle INSTANCE_LEVEL = resolveLevelAccessor();
 
+    private final boolean doubleRoll;
     private final Field slots;
     private final Field random;
     private final Method getList;
@@ -85,7 +86,8 @@ final class ConchEnchantingCompat {
         }
     }
 
-    ConchEnchantingCompat() {
+    ConchEnchantingCompat(boolean doubleRoll, List<String> bonusIds) {
+        this.doubleRoll = doubleRoll;
         try {
             this.slots = EnchantmentMenu.class.getDeclaredField("enchantSlots");
             this.slots.setAccessible(true);
@@ -93,7 +95,7 @@ final class ConchEnchantingCompat {
             this.random.setAccessible(true);
             this.getList = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", RegistryAccess.class, ItemStack.class, int.class, int.class);
             this.getList.setAccessible(true);
-            for (String id : List.of("void_assault", "void_echo", "void_shot", "void_walker")) {
+            for (String id : bonusIds) {
                 Enchantment bukkitEnchantment = Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", id));
                 if (bukkitEnchantment != null) {
                     this.extra.add(CraftEnchantment.bukkitToMinecraftHolder(bukkitEnchantment));
@@ -120,10 +122,14 @@ final class ConchEnchantingCompat {
                 ItemStack targetStack = (ItemStack) args[1];
                 int slot = (Integer) args[2];
                 int levelCost = (Integer) args[3];
-                List<EnchantmentInstance> second = (List<EnchantmentInstance>) this.getList.invoke(menu, args[0], targetStack, slot + 1, levelCost);
-                mergeSecondRoll(result, second);
-                RandomSource rng = (RandomSource) this.random.get(menu);
-                maybeApplyExtraVoidEnchant(result, targetStack, levelCost, rng);
+                if (doubleRoll) {
+                    List<EnchantmentInstance> second = (List<EnchantmentInstance>) this.getList.invoke(menu, args[0], targetStack, slot + 1, levelCost);
+                    mergeSecondRoll(result, second);
+                }
+                if (!extra.isEmpty()) {
+                    RandomSource rng = (RandomSource) this.random.get(menu);
+                    maybeApplyExtraVoidEnchant(result, targetStack, levelCost, rng);
+                }
                 return result;
             } finally {
                 this.merging.remove();
