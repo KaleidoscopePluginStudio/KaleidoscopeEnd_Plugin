@@ -1,3 +1,13 @@
+reserve:
+  note_block:
+    - 'kaleidoscope_end:suspicious_purpur_block[appearance=0]'
+    - 'kaleidoscope_end:suspicious_purpur_block[appearance=1]'
+    - 'kaleidoscope_end:suspicious_purpur_block[appearance=2]'
+    - 'kaleidoscope_end:suspicious_purpur_block[appearance=3]'
+    - 'kaleidoscope_end:suspicious_end_stone[appearance=0]'
+    - 'kaleidoscope_end:suspicious_end_stone[appearance=1]'
+    - 'kaleidoscope_end:suspicious_end_stone[appearance=2]'
+    - 'kaleidoscope_end:suspicious_end_stone[appearance=3]'
 entries:
   - file: configuration/crop/ender_mint.yml
     block: kaleidoscope_end:ender_mint
