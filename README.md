@@ -16,7 +16,6 @@
 
 <p align="center">
   <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E5%8F%91%E5%B8%83%E7%89%88-2563eb?style=flat" alt="下载发布版" /></a>
-  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/tree/external-pack"><img src="https://img.shields.io/badge/%E5%A4%96%E7%BD%AE%E8%B5%84%E6%BA%90%E5%8C%85-64748b?style=flat" alt="外置资源包" /></a>
   <a href="docs/CONFIGURATION_GUIDE.md"><img src="https://img.shields.io/badge/%E9%85%8D%E7%BD%AE%E6%89%8B%E5%86%8C-64748b?style=flat" alt="配置手册" /></a>
   <a href="https://www.minebbs.com/resources/kaleidoscope-end.19366/"><img src="https://img.shields.io/badge/MineBBS-64748b?style=flat" alt="MineBBS" /></a>
   <a href="https://www.mcmod.cn/class/24680.html"><img src="https://img.shields.io/badge/MC%E7%99%BE%E7%A7%91-64748b?style=flat" alt="MC百科" /></a>

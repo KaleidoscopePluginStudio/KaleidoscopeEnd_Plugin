@@ -21,7 +21,7 @@
 ### 📦 安装方式与多包联装提示
 
 - **完整版（开箱即用）**：从 [Releases](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases) 下载 `KaleidoscopeEndPlugin-<版本>.jar`，放入 `plugins/` 重启即可，插件会自动释放并托管 CraftEngine 内容包至 `plugins/CraftEngine/resources/kaleidoscope_end/`。
-- **精简版 + 外置资源包（拆包部署）**：从 [Releases](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases) 下载 `KaleidoscopeEndPlugin-<版本>-slim.jar` 与 `KaleidoscopeEndPlugin-<版本>-resourcepack.zip`（或取用 [`external-pack`](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/tree/external-pack) 分支）。`-slim.jar` 仅内置 `configuration/` 与 `compat/` 配置，不含贴图/模型/音频；需将 `*-resourcepack.zip`（内含 `kaleidoscope_end/resourcepack/` 前缀）直接解压合并至 `plugins/CraftEngine/resources/` 后执行 `/ce reload all`。
+- **精简版 + 外置资源包（拆包部署）**：从 [Releases](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin/releases) 下载 `KaleidoscopeEndPlugin-<版本>-slim.jar` 与 `KaleidoscopeEndPlugin-<版本>-resourcepack.zip`（本地源码构建精简版可传入 `-PincludeResourcePack=false`）。`-slim.jar` 仅内置 `configuration/` 与 `compat/` 配置，不含贴图/模型/音频；需将 `*-resourcepack.zip`（内含 `kaleidoscope_end/resourcepack/` 前缀）直接解压合并至 `plugins/CraftEngine/resources/` 后执行 `/ce reload all`。
 - **多包联装方块配额**：同时安装多款森罗系列插件时，建议停服备份后将 `plugins/CraftEngine/config.yml` 中的 `block.serverside-blocks` 调至 `16000` 及以上（已有更高值请勿下调），再冷启动。
 - **关键方块自检**：每次 CraftEngine 加载完成后，插件会自动检查 `end_stove`、`end_salad`、`void_tea`、`suspicious_end_stone`、`ender_mint` 五个核心方块是否成功注册，缺失时会在控制台输出告警。
 
