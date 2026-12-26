@@ -10,6 +10,7 @@ import net.kaleidoscope.lib.compat.EquipmentChangeCompat;
 import net.kaleidoscope.lib.item.Items;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
@@ -100,6 +101,12 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
     private Weapon snapshot(LivingEntity actor) {
         EntityEquipment equipment = actor.getEquipment();
         ItemStack hand = equipment == null ? null : equipment.getItemInMainHand();
+        if (hand == null || hand.isEmpty() || !hand.hasItemMeta()) {
+            if (!this.weapons.isEmpty()) {
+                this.weapons.remove(actor.getUniqueId());
+            }
+            return null;
+        }
         return snapshot(actor, hand, actor.getWorld().getKey().equals(END_DIMENSION), false);
     }
 
@@ -112,7 +119,8 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         }
         int assaultLevel = this.assault == null ? 0 : hand.getEnchantmentLevel(this.assault);
         int echoes = this.echo == null ? 0 : hand.getEnchantmentLevel(this.echo);
-        boolean dragonKnife = Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
+        boolean dragonKnife = hand.getType() == Material.NETHERITE_SWORD
+                && Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
         if (assaultLevel == 0 && echoes == 0 && !dragonKnife) {
             if (cacheInactive) {
                 Weapon inactive = new Weapon(0, 0, false, inEnd, hand.clone());
@@ -181,7 +189,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
 
     @EventHandler
     public void removed(EntityRemoveFromWorldEvent event) {
-        this.weapons.remove(event.getEntity().getUniqueId());
+        if (!this.weapons.isEmpty()) {
+            this.weapons.remove(event.getEntity().getUniqueId());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

@@ -78,7 +78,7 @@ public final class VoidLunchBagContents {
     }
 
     public static boolean isBag(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && ID.equals(Items.id(stack));
+        return stack != null && stack.getType() == org.bukkit.Material.PAPER && ID.equals(Items.id(stack));
     }
 
     public static boolean isEatingForm(Item item) {
@@ -90,7 +90,7 @@ public final class VoidLunchBagContents {
     }
 
     public static boolean isEatingForm(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
+        if (stack == null || stack.getType() != org.bukkit.Material.PAPER) {
             return false;
         }
         String id = Items.id(stack);

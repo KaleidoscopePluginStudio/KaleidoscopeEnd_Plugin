@@ -100,11 +100,13 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
     }
 
     private static boolean isSickle(org.bukkit.inventory.ItemStack stack) {
-        return SICKLE_ID.equals(Items.id(stack));
+        return stack != null
+                && stack.getType() == org.bukkit.Material.NETHERITE_SWORD
+                && SICKLE_ID.equals(Items.id(stack));
     }
 
     private static String ceIdentity(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || !stack.has(DataComponents.CUSTOM_DATA)) {
             return null;
         }
         Key id = BukkitItemManager.instance().customId(ItemStackUtils.asCraftMirror(stack));

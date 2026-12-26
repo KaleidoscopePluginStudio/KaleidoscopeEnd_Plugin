@@ -18,6 +18,7 @@ import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -28,7 +29,9 @@ import org.bukkit.inventory.PlayerInventory;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -47,6 +50,7 @@ public final class VoidLunchBagEating {
     private final KaleidoscopeEndPlugin plugin;
     private final EndPlatform platform;
     private final ThreadLocal<HashSet<UUID>> active = ThreadLocal.withInitial(HashSet::new);
+    private final Set<UUID> eatingFormHolders = ConcurrentHashMap.newKeySet();
 
     public VoidLunchBagEating(KaleidoscopeEndPlugin plugin, EndPlatform platform) {
         this.plugin = plugin;
@@ -67,8 +71,17 @@ public final class VoidLunchBagEating {
         }
         player.setItemInHand(hand, eating);
         org.bukkit.entity.Player bukkitPlayer = (org.bukkit.entity.Player) player.platformPlayer();
+        this.eatingFormHolders.add(bukkitPlayer.getUniqueId());
         SafeScheduler.runEntityDelayed(this.plugin, bukkitPlayer, () -> cancelIfNotEating(bukkitPlayer), START_GRACE_TICKS);
         return true;
+    }
+
+    public boolean mayHoldEatingForm(org.bukkit.entity.Player player) {
+        return !this.eatingFormHolders.isEmpty() && this.eatingFormHolders.contains(player.getUniqueId());
+    }
+
+    public void departed(org.bukkit.entity.Player player) {
+        this.eatingFormHolders.remove(player.getUniqueId());
     }
 
     public boolean isConsuming(org.bukkit.entity.Player player) {
@@ -203,6 +216,7 @@ public final class VoidLunchBagEating {
             if (executing.isEmpty()) {
                 this.active.remove();
             }
+            this.eatingFormHolders.remove(player.getUniqueId());
         }
     }
 
@@ -318,7 +332,7 @@ public final class VoidLunchBagEating {
 
         for (int slot = 0; slot < contents.length; slot++) {
             ItemStack stack = contents[slot];
-            if (stack == null || stack.getType().isAir()) {
+            if (stack == null || stack.getType() != Material.PAPER) {
                 continue;
             }
             Item wrapped = BukkitItemManager.instance().wrap(stack);
@@ -342,6 +356,7 @@ public final class VoidLunchBagEating {
             }
         }
 
+        this.eatingFormHolders.remove(bukkitPlayer.getUniqueId());
         if (changed) {
             bukkitPlayer.updateInventory();
         }

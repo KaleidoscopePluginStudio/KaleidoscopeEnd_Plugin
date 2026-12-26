@@ -5,6 +5,7 @@ import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Items;
 import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
@@ -29,9 +30,7 @@ final class DragonBreathBucketHook implements AutoCloseable {
 
     private record LegacyResultHolder(MethodHandle fail, MethodHandle sidedSuccess) { }
 
-    private final ClassLoader serverLoader;
-    private final NativeHookInstaller.InstalledHook hook;
-    private final BiFunction<Object, Object, Object> wrappedCallback;
+    private final NativeHookInstaller.SlottedHook hook;
 
     private static LegacyResultHolder resolveLegacyHolder() {
         try {
@@ -48,8 +47,7 @@ final class DragonBreathBucketHook implements AutoCloseable {
     }
 
     DragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback) {
-        this.serverLoader = BucketItem.class.getClassLoader();
-        this.wrappedCallback = (player, hand) -> {
+        BiFunction<Object, Object, Object> wrappedCallback = (player, hand) -> {
             Boolean outcome = collectCallback.apply(player, hand);
             if (outcome == null) {
                 return null;
@@ -66,34 +64,31 @@ final class DragonBreathBucketHook implements AutoCloseable {
                 throw new IllegalStateException("Cannot construct 1.21.1 InteractionResultHolder", error);
             }
         };
-        NativeHookInstaller.bind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-        try {
-            this.hook = NativeHookInstaller.retransform(
-                    "Native dragon-breath bucket",
-                    named("net.minecraft.world.item.BucketItem"),
-                    1,
-                    (builder, type, loader, module, domain) -> builder.visit(
-                            Advice.to(Use.class).on(named("use").and(takesArguments(3)))));
-        } catch (Throwable error) {
-            NativeHookInstaller.unbind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-            throw error;
-        }
+        this.hook = NativeHookInstaller.installSlotted(
+                BucketItem.class.getClassLoader(),
+                KEY_BREATH_BUCKET,
+                wrappedCallback,
+                named("net.minecraft.world.item.BucketItem"),
+                1,
+                slot -> (builder, type, loader, module, domain) -> builder.visit(
+                        NativeHookInstaller.adviceForSlot(Use.class, slot)
+                                .on(named("use").and(takesArguments(3)))));
     }
 
     @Override
     public void close() {
-        try {
-            this.hook.close();
-        } finally {
-            NativeHookInstaller.unbind(this.serverLoader, KEY_BREATH_BUCKET, this.wrappedCallback);
-        }
+        this.hook.close();
     }
 
     public static final class Use {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object enter(@Advice.Argument(1) Object player, @Advice.Argument(2) Object hand) {
-            Object callback = NativeHookRegistry.get(KEY_BREATH_BUCKET);
+        public static Object enter(@Advice.This Object bucket, @Advice.Argument(1) Object player,
+                                   @Advice.Argument(2) Object hand, @NativeHookInstaller.HookSlot int slot) {
+            if (bucket != Items.BUCKET || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiFunction collect ? collect.apply(player, hand) : null;
         }
 

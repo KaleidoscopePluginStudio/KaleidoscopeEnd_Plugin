@@ -453,7 +453,9 @@ public final class VoidLunchBagListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventoryClose(InventoryCloseEvent event) {
-        if (event.getPlayer() instanceof Player player && Bukkit.isOwnedByCurrentRegion(player)
+        if (event.getPlayer() instanceof Player player
+                && this.eating.mayHoldEatingForm(player)
+                && Bukkit.isOwnedByCurrentRegion(player)
                 && !player.isHandRaised()) {
             this.eating.restore(player);
         }
@@ -516,7 +518,11 @@ public final class VoidLunchBagListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.eating.restore(event.getPlayer());
+        Player player = event.getPlayer();
+        if (this.eating.mayHoldEatingForm(player)) {
+            this.eating.restore(player);
+        }
+        this.eating.departed(player);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

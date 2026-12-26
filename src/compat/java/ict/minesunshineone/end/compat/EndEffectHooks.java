@@ -307,11 +307,9 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
             if (!(callback instanceof Object[] table)) {
                 return;
             }
-            if (((BooleanSupplier) table[3]).getAsBoolean()) {
-                return;
-            }
-            // setHealth can run during construction; never create a Bukkit wrapper just to test membership.
-            if (((Predicate) table[0]).test(((Entity) target).getUUID())) {
+            // setHealth can run during construction; test UUID membership before touching ThreadLocal bypass state.
+            if (((Predicate) table[0]).test(((Entity) target).getUUID())
+                    && !((BooleanSupplier) table[3]).getAsBoolean()) {
                 health = Math.max(1, health);
             }
         }

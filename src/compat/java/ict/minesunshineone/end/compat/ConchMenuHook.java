@@ -12,45 +12,39 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.returns;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
-/** Multi-version (1.21.1-26.3) EnchantmentMenu.getEnchantmentList hook via NativeHookRegistry. */
+/** Multi-version (1.21.1-26.3) EnchantmentMenu.getEnchantmentList hook via NativeHookRegistry slot. */
 final class ConchMenuHook implements AutoCloseable {
     public static final String KEY_CONCH = "kaleidoscope_end:conch";
 
-    private final ClassLoader serverLoader;
-    private final NativeHookInstaller.InstalledHook hook;
-    private final BiFunction<Object, Object[], Object> callback;
+    private final NativeHookInstaller.SlottedHook hook;
 
     ConchMenuHook(BiFunction<Object, Object[], Object> callback) {
-        this.serverLoader = EnchantmentMenu.class.getClassLoader();
-        this.callback = callback;
-        NativeHookInstaller.bind(this.serverLoader, KEY_CONCH, callback);
-        try {
-            this.hook = NativeHookInstaller.retransform(
-                    "Native conch menu",
-                    named("net.minecraft.world.inventory.EnchantmentMenu"),
-                    1,
-                    (builder, type, loader, module, domain) -> builder.visit(
-                            Advice.to(EnchantList.class).on(named("getEnchantmentList").and(takesArguments(4)).and(returns(List.class)))));
-        } catch (Throwable error) {
-            NativeHookInstaller.unbind(this.serverLoader, KEY_CONCH, callback);
-            throw error;
-        }
+        this.hook = NativeHookInstaller.installSlotted(
+                EnchantmentMenu.class.getClassLoader(),
+                KEY_CONCH,
+                callback,
+                named("net.minecraft.world.inventory.EnchantmentMenu"),
+                1,
+                slot -> (builder, type, loader, module, domain) -> builder.visit(
+                        NativeHookInstaller.adviceForSlot(EnchantList.class, slot)
+                                .on(named("getEnchantmentList").and(takesArguments(4)).and(returns(List.class)))));
     }
 
     @Override
     public void close() {
-        try {
-            this.hook.close();
-        } finally {
-            NativeHookInstaller.unbind(this.serverLoader, KEY_CONCH, this.callback);
-        }
+        this.hook.close();
     }
 
     public static final class EnchantList {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.This Object menu, @Advice.AllArguments Object[] args, @Advice.Return(readOnly = false) List result) {
-            Object callback = NativeHookRegistry.get(KEY_CONCH);
+        public static void exit(@Advice.This Object menu, @Advice.AllArguments Object[] args,
+                                @Advice.Return(readOnly = false) List result,
+                                @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || result == null || result.isEmpty()) {
+                return;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (callback instanceof BiFunction modify) {
                 result = (List) modify.apply(menu, new Object[]{args[0], args[1], args[2], args[3], result});
             }

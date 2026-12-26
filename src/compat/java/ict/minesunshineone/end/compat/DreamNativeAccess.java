@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 import java.lang.invoke.MethodHandle;
@@ -84,13 +84,11 @@ final class DreamNativeAccess {
         return actor;
     }
 
-    private static Location ownedLoadedLocation(Player actor) {
-        Location location = actor.getLocation();
-        if (!Bukkit.isOwnedByCurrentRegion(location)
-                || !actor.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
-            return null;
-        }
-        return location;
+    private static boolean isActorChunkOwned(Player actor, LivingEntity living) {
+        World world = actor.getWorld();
+        int chunkX = living.getBlockX() >> 4;
+        int chunkZ = living.getBlockZ() >> 4;
+        return world.isChunkLoaded(chunkX, chunkZ) && Bukkit.isOwnedByCurrentRegion(world, chunkX, chunkZ);
     }
 
     static boolean suppressVisualState(EndEffects effects, Object nativeActor) {
@@ -108,24 +106,19 @@ final class DreamNativeAccess {
 
     static void playerTravel(EndEffects effects, Object nativeActor) {
         try {
-            Player actor = ownedDreamPlayer(effects, nativeActor);
-            if (actor == null) {
-                return;
-            }
-            Location location = ownedLoadedLocation(actor);
-            if (location == null) {
-                return;
-            }
             LivingEntity living = (LivingEntity) nativeActor;
-            if (!actor.isSwimming() || actor.isInsideVehicle() || (boolean) IS_JUMPING.invokeExact(living)) {
-                return;
-            }
             double lookY = living.getLookAngle().y;
             if (lookY <= 0) {
                 return;
             }
+            Player actor = ownedDreamPlayer(effects, nativeActor);
+            if (actor == null || !actor.isSwimming() || actor.isInsideVehicle()
+                    || (boolean) IS_JUMPING.invokeExact(living)
+                    || !isActorChunkOwned(actor, living)) {
+                return;
+            }
             Level world = living.level();
-            BlockPos above = BlockPos.containing(location.getX(), location.getY() + 1 - 0.1, location.getZ());
+            BlockPos above = BlockPos.containing(living.getX(), living.getY() + 1 - 0.1, living.getZ());
             // Only add the branch vanilla skips for empty fluid; its ordinary water/downward/jump branches still run once.
             if (!world.getFluidState(above).isEmpty()) {
                 return;
@@ -139,37 +132,37 @@ final class DreamNativeAccess {
     }
 
     static boolean shouldTravelInFluid(EndEffects effects, Object nativeActor, Object fluidObj) {
-        Player actor = ownedDreamPlayer(effects, nativeActor);
-        if (actor == null || ownedLoadedLocation(actor) == null) {
+        FluidState fluid = (FluidState) fluidObj;
+        if (!fluid.isEmpty()) {
             return false;
         }
         LivingEntity living = (LivingEntity) nativeActor;
-        FluidState fluid = (FluidState) fluidObj;
-        return fluid.isEmpty() && living.isAffectedByFluids() && !living.canStandOnFluid(fluid);
+        if (!living.isAffectedByFluids() || living.canStandOnFluid(fluid)) {
+            return false;
+        }
+        Player actor = ownedDreamPlayer(effects, nativeActor);
+        return actor != null && isActorChunkOwned(actor, living);
     }
 
     static boolean travelInFluid(EndEffects effects, Object nativeActor, Object travelVectorObj) {
         try {
-            Player actor = ownedDreamPlayer(effects, nativeActor);
-            if (actor == null) {
-                return false;
-            }
-            Location location = ownedLoadedLocation(actor);
-            if (location == null) {
-                return false;
-            }
             LivingEntity living = (LivingEntity) nativeActor;
+            Player actor = ownedDreamPlayer(effects, nativeActor);
+            if (actor == null || !isActorChunkOwned(actor, living)) {
+                return false;
+            }
             FluidState fluid = living.level().getFluidState(living.blockPosition());
             if (!fluid.isEmpty() || !living.isAffectedByFluids() || living.canStandOnFluid(fluid)) {
                 return false;
             }
             double gravity = (double) GRAVITY.invokeExact(living);
-            boolean falling = actor.getVelocity().getY() <= 0;
+            boolean falling = living.getDeltaMovement().y <= 0;
             Vec3 travelVector = (Vec3) travelVectorObj;
+            double startY = living.getY();
             if (WATER_TRAVEL != null) {
-                WATER_TRAVEL.invokeExact(living, travelVector, gravity, falling, location.getY());
+                WATER_TRAVEL.invokeExact(living, travelVector, gravity, falling, startY);
             } else {
-                legacyTravelInWater(living, travelVector, gravity, falling, location.getY());
+                legacyTravelInWater(living, travelVector, gravity, falling, startY);
             }
             return true;
         } catch (Throwable error) {
@@ -179,15 +172,11 @@ final class DreamNativeAccess {
 
     static boolean legacyTravel(EndEffects effects, Object nativeActor, Object travelVectorObj) {
         try {
-            Player actor = ownedDreamPlayer(effects, nativeActor);
-            if (actor == null) {
-                return false;
-            }
-            Location location = ownedLoadedLocation(actor);
-            if (location == null) {
-                return false;
-            }
             LivingEntity living = (LivingEntity) nativeActor;
+            Player actor = ownedDreamPlayer(effects, nativeActor);
+            if (actor == null || !isActorChunkOwned(actor, living)) {
+                return false;
+            }
             FluidState fluid = living.level().getFluidState(living.blockPosition());
             if (!fluid.isEmpty() || !living.isAffectedByFluids() || living.canStandOnFluid(fluid)) {
                 return false;
@@ -196,8 +185,8 @@ final class DreamNativeAccess {
                 return false;
             }
             double gravity = (double) GRAVITY.invokeExact(living);
-            boolean falling = actor.getVelocity().getY() <= 0;
-            legacyTravelInWater(living, (Vec3) travelVectorObj, gravity, falling, location.getY());
+            boolean falling = living.getDeltaMovement().y <= 0;
+            legacyTravelInWater(living, (Vec3) travelVectorObj, gravity, falling, living.getY());
             return true;
         } catch (Throwable error) {
             throw new IllegalStateException("Cannot evaluate native dream movement", error);
