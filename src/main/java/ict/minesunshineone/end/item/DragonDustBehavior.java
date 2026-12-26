@@ -41,6 +41,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockGrowEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -99,10 +100,10 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
     }
 
     private static boolean area(Location at, int radius) {
+        World world = at.getWorld();
         for (int x = (at.getBlockX() - radius) >> 4; x <= ((at.getBlockX() + radius) >> 4); x++) {
             for (int z = (at.getBlockZ() - radius) >> 4; z <= ((at.getBlockZ() + radius) >> 4); z++) {
-                if (!at.getWorld().isChunkLoaded(x, z)
-                        || !Bukkit.isOwnedByCurrentRegion(new Location(at.getWorld(), x * 16, at.getY(), z * 16))) {
+                if (!world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
                     return false;
                 }
             }
@@ -233,6 +234,35 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
     public void grew(BlockGrowEvent event) {
         Use use = this.active.get();
         if (use != null && event.isCancelled()) {
+            use.cancelled = true;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void structureGrow(StructureGrowEvent event) {
+        Use use = this.active.get();
+        if (use == null) {
+            return;
+        }
+        if (event.getPlayer() != null && event.getPlayer() != use.player) {
+            return;
+        }
+        if (!ready(use)) {
+            event.setCancelled(true);
+            return;
+        }
+        for (BlockState state : event.getBlocks()) {
+            if (!allowed(use, state.getLocation())) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void structureGrew(StructureGrowEvent event) {
+        Use use = this.active.get();
+        if (use != null && (event.getPlayer() == null || event.getPlayer() == use.player) && event.isCancelled()) {
             use.cancelled = true;
         }
     }

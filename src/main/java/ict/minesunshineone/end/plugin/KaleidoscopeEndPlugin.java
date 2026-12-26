@@ -191,6 +191,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 state -> new double[][]{{1, 0, 1, 15, 16, 15}}, true);
 
         this.archaeology = manage(this.platform.installArchaeologyHook(this));
+        getServer().getPluginManager().registerEvents(ArchaeologyBehavior.fallingStateListener(this), this);
         TreasureTargetRegistry.instance().register(this,
                 (world, chunk) -> this.archaeology != null ? ArchaeologyTreasure.scan(world, chunk) : List.of());
         // Each missing egg switch inherits the pre-split setting, including after a reload.

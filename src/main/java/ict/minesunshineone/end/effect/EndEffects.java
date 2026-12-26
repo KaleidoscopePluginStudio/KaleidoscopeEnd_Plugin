@@ -198,8 +198,11 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
 
     private void rebind(Player actor) {
         SafeScheduler.runEntityOrNow(this.plugin, actor, () -> {
-            this.dreamProjection.departed(actor);
-            this.dreamProjection.update(actor, has(actor, DREAM));
+            boolean active = has(actor, DREAM);
+            if (active) {
+                this.dreamProjection.departed(actor);
+            }
+            this.dreamProjection.update(actor, active);
         });
     }
 
@@ -248,12 +251,15 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
             return false;
         }
         Object causing = this.platform.damageCausingEntity(source);
-        if (causing != null && EntityProxy.INSTANCE.getBukkitEntity(causing) instanceof LivingEntity living) {
-            return voidActive(living.getUniqueId());
+        if (causing != null) {
+            UUID causingId = EntityProxy.INSTANCE.getUUID(causing);
+            if (!voidActive(causingId)) {
+                return false;
+            }
+            return EntityProxy.INSTANCE.getBukkitEntity(causing) instanceof LivingEntity;
         }
         Object direct = this.platform.damageDirectEntity(source);
-        if (direct == null || (causing != null && causing != direct)
-                || !(EntityProxy.INSTANCE.getBukkitEntity(direct) instanceof Projectile projectile)) {
+        if (direct == null || !(EntityProxy.INSTANCE.getBukkitEntity(direct) instanceof Projectile projectile)) {
             return false;
         }
         LivingEntity owner = RangedActors.foreignOwner(projectile);

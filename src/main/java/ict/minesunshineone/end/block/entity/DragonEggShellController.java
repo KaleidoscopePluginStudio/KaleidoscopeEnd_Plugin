@@ -2,6 +2,7 @@ package ict.minesunshineone.end.block.entity;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.DragonEggShellBehavior;
+import ict.minesunshineone.end.item.VoidLunchBagContents;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
@@ -40,7 +41,6 @@ public final class DragonEggShellController extends BlockEntityController {
     private boolean removed;
     private boolean unloaded;
     private boolean suppressDrops;
-    private boolean creativeShell;
     private long breakRevision;
 
     public DragonEggShellController(BlockEntity entity, KaleidoscopeEndPlugin plugin, EndPlatform platform, Direction placedFacing) {
@@ -83,7 +83,13 @@ public final class DragonEggShellController extends BlockEntityController {
     }
 
     private boolean fits(ItemStack stack) {
-        if (Items.id(stack).equals("kaleidoscopecookery:fruit_basket")) {
+        if (VoidLunchBagContents.isAnyBagForm(stack)) {
+            return false;
+        }
+        String id = Items.id(stack);
+        if (id.equals("kaleidoscopecookery:fruit_basket")
+                || id.equals("kaleidoscopecookery:transmutation_lunch_bag")
+                || id.equals("kaleidoscopecookery:transmutation_lunch_bag_eating")) {
             return false;
         }
         return this.platform.canFitInsideContainer(stack);
@@ -136,6 +142,7 @@ public final class DragonEggShellController extends BlockEntityController {
         }
         if (remaining != held.getAmount()) {
             held.setAmount(remaining);
+            actor.getInventory().setItemInMainHand(remaining <= 0 ? ItemStack.empty() : held);
             changed();
             world().playSound(location(), Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 1, 1);
         }
@@ -221,9 +228,7 @@ public final class DragonEggShellController extends BlockEntityController {
     }
 
     public void playerBreak(Player actor) {
-        if (owned() && Bukkit.isOwnedByCurrentRegion(actor)) {
-            this.creativeShell = actor.getGameMode() == GameMode.CREATIVE;
-        }
+        // Creative break must not drop an extra dragon_egg_shell block item.
     }
 
     @Override
@@ -242,12 +247,6 @@ public final class DragonEggShellController extends BlockEntityController {
         for (ItemStack stack : contents) {
             if (!stack.isEmpty()) {
                 world().dropItem(at, stack);
-            }
-        }
-        if (this.creativeShell) {
-            ItemStack shell = Items.create(DragonEggShellBehavior.ID, 1);
-            if (shell != null && !shell.isEmpty()) {
-                world().dropItem(at, shell);
             }
         }
     }
@@ -293,7 +292,7 @@ public final class DragonEggShellController extends BlockEntityController {
             String encoded = data.getString("slot_" + slot, "");
             ItemStack stack;
             try {
-                stack = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000);
+                stack = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 524_288);
             } catch (RuntimeException error) {
                 throw new IllegalArgumentException("Invalid saved dragon shell item in slot " + slot, error);
             }

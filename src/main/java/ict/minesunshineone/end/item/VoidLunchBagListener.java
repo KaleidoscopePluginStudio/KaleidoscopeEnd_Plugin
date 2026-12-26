@@ -16,6 +16,7 @@ import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -24,14 +25,20 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -70,9 +77,6 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
         ItemStack held = event.getItem();
-        if (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1) {
-            return;
-        }
         Block block = event.getClickedBlock();
         if (block == null) {
             return;
@@ -83,12 +87,36 @@ public final class VoidLunchBagListener implements Listener {
                 || !player.isValid() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
+        if (VoidLunchBagContents.isEatingForm(held)) {
+            if (block.getType() == Material.DECORATED_POT) {
+                event.setCancelled(true);
+                this.eating.restore(player);
+                return;
+            }
+            ImmutableBlockState custom = CraftEngineBlocks.getCustomBlockState(block);
+            if (custom != null && !custom.isEmpty()
+                    && custom.behavior().getFirst(FruitBasketBehavior.class) != null) {
+                event.setCancelled(true);
+                this.eating.restore(player);
+            }
+            return;
+        }
+        if (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1) {
+            return;
+        }
         ImmutableBlockState customState = CraftEngineBlocks.getCustomBlockState(block);
         if (customState == null || customState.isEmpty()
                 || customState.behavior().getFirst(FruitBasketBehavior.class) == null) {
             return;
         }
-        if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, at)) {
+        ItemStack beforeHeld = held.clone();
+        if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, at)
+                || !BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.OPEN_CONTAINER, at)) {
+            return;
+        }
+        if (!Bukkit.isOwnedByCurrentRegion(player) || !Bukkit.isOwnedByCurrentRegion(at)
+                || !player.isValid() || player.isDead()
+                || !beforeHeld.equals(player.getInventory().getItem(hand))) {
             return;
         }
         FruitBasketController controller = BlockControllers.interactive(at, FruitBasketController.class);
@@ -97,24 +125,28 @@ public final class VoidLunchBagListener implements Listener {
         }
 
         event.setCancelled(true);
-        Item bag = VoidLunchBagContents.wrap(held);
+        Item bag = VoidLunchBagContents.wrap(beforeHeld);
         List<Item> bagContents = VoidLunchBagContents.read(bag);
 
         if (controller.isEmpty() && !bagContents.isEmpty()) {
+            boolean placedAny = false;
             for (Item stack : bagContents) {
                 if (!ItemUtils.isEmpty(stack)
                         && this.platform.canFitInsideContainer(ItemStackUtils.getBukkitStack(stack))) {
                     int placed = controller.insertItem(stack);
                     if (placed > 0) {
                         stack.shrink(placed);
+                        placedAny = true;
                     }
                 }
             }
-            bagContents.removeIf(ItemUtils::isEmpty);
-            VoidLunchBagContents.write(bag, bagContents);
-            player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
-            swingHand(player, hand);
-            VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_REMOVE_ONE);
+            if (placedAny) {
+                bagContents.removeIf(ItemUtils::isEmpty);
+                VoidLunchBagContents.write(bag, bagContents);
+                player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
+                swingHand(player, hand);
+                VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_REMOVE_ONE);
+            }
         } else {
             int slots = controller.slotCount();
             boolean transferred = false;
@@ -129,16 +161,21 @@ public final class VoidLunchBagListener implements Listener {
                     continue;
                 }
                 Item candidateBag = bag.copyWithCount(1);
-                VoidLunchBagContents.write(candidateBag, bagContents);
+                VoidLunchBagContents.write(candidateBag, bagContents, false);
                 if (VoidLunchBagContents.exceedsSerializedBudget(ItemStackUtils.getBukkitStack(candidateBag))) {
                     bagContents = snapshot;
                     break;
                 }
+                boolean updated;
                 if (moved >= stack.count()) {
-                    controller.setSlot(i, Item.empty());
+                    updated = controller.setSlot(i, Item.empty());
                 } else {
                     stack.shrink(moved);
-                    controller.setSlot(i, stack);
+                    updated = controller.setSlot(i, stack);
+                }
+                if (!updated) {
+                    bagContents = snapshot;
+                    break;
                 }
                 transferred = true;
             }
@@ -153,7 +190,9 @@ public final class VoidLunchBagListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player owner) || !Bukkit.isOwnedByCurrentRegion(owner)) {
+        if (!(event.getWhoClicked() instanceof Player owner)
+                || !Bukkit.isOwnedByCurrentRegion(owner)
+                || owner.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         ItemStack current = event.getCurrentItem();
@@ -174,8 +213,16 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
 
+        // Prevent nesting Void Lunch Bag inside Shulker Boxes or vanilla Bundles (NBT bomb / chunk-ban guard).
         boolean bagInSlot = VoidLunchBagContents.isBag(current);
         boolean bagOnCursor = VoidLunchBagContents.isBag(cursor);
+        boolean bagInHotbar = VoidLunchBagContents.isBag(hotbar);
+        boolean bagInOffhand = VoidLunchBagContents.isBag(offhand);
+        if (blocksContainerNesting(event, bagInSlot, bagOnCursor, bagInHotbar, bagInOffhand, current, cursor)) {
+            event.setCancelled(true);
+            return;
+        }
+
         if (!bagInSlot && !bagOnCursor) {
             return;
         }
@@ -233,6 +280,34 @@ public final class VoidLunchBagListener implements Listener {
         }
     }
 
+    private static boolean isBundleItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        String name = stack.getType().name();
+        return name.equals("BUNDLE") || name.endsWith("_BUNDLE");
+    }
+
+    private static boolean blocksContainerNesting(InventoryClickEvent event, boolean bagInSlot,
+                                                  boolean bagOnCursor, boolean bagInHotbar,
+                                                  boolean bagInOffhand, ItemStack current, ItemStack cursor) {
+        Inventory top = event.getView().getTopInventory();
+        Inventory clicked = event.getClickedInventory();
+        if (top.getType() == InventoryType.SHULKER_BOX) {
+            boolean clickingTop = clicked == top;
+            if (clickingTop && (bagOnCursor || bagInHotbar || bagInOffhand)) {
+                return true;
+            }
+            if (!clickingTop && event.isShiftClick() && bagInSlot) {
+                return true;
+            }
+        }
+        if ((bagInSlot && isBundleItem(cursor)) || (bagOnCursor && isBundleItem(current))) {
+            return true;
+        }
+        return false;
+    }
+
     private static boolean isModifiableStorageSlot(Inventory clicked, InventoryType.SlotType slotType) {
         if (clicked == null || (slotType != InventoryType.SlotType.CONTAINER && slotType != InventoryType.SlotType.QUICKBAR)) {
             return false;
@@ -267,7 +342,9 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (!player.isSneaking() || !Bukkit.isOwnedByCurrentRegion(player)) {
+        if (!player.isSneaking() || !Bukkit.isOwnedByCurrentRegion(player)
+                || !player.isValid() || player.isDead()
+                || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         EquipmentSlot hand = event.getHand();
@@ -275,7 +352,12 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
         ItemStack held = event.getItem();
-        if (!VoidLunchBagContents.isBag(held)) {
+        if (VoidLunchBagContents.isEatingForm(held)) {
+            this.eating.restore(player);
+            return;
+        }
+        if (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1
+                || !held.equals(player.getInventory().getItem(hand))) {
             return;
         }
         Item bag = VoidLunchBagContents.wrap(held);
@@ -293,6 +375,87 @@ public final class VoidLunchBagListener implements Listener {
                 || VoidLunchBagContents.isEatingForm(event.getCursor())) {
             event.setCancelled(true);
             this.eating.restore(owner);
+            return;
+        }
+        if (VoidLunchBagContents.isBag(event.getOldCursor())
+                || VoidLunchBagContents.isBag(event.getCursor())) {
+            Inventory top = event.getView().getTopInventory();
+            if (top.getType() == InventoryType.SHULKER_BOX) {
+                int topSize = top.getSize();
+                for (int rawSlot : event.getRawSlots()) {
+                    if (rawSlot < topSize) {
+                        event.setCancelled(true);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onInventoryMoveItem(InventoryMoveItemEvent event) {
+        if (event.getDestination().getType() == InventoryType.SHULKER_BOX
+                && VoidLunchBagContents.isAnyBagForm(event.getItem())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onConsume(PlayerItemConsumeEvent event) {
+        if (!VoidLunchBagContents.isEatingForm(event.getItem())) {
+            return;
+        }
+        // Paper applies an explicit event replacement AFTER finishUsingItem.
+        // Clear any replacement that would overwrite the post-consumption bag with a pre-meal copy.
+        ItemStack replacement = event.getReplacement();
+        if (replacement != null && (replacement.equals(event.getItem())
+                || VoidLunchBagContents.isAnyBagForm(replacement))) {
+            event.setReplacement(null);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onInteractEntity(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            return;
+        }
+        ItemStack held = player.getInventory().getItem(event.getHand());
+        if (VoidLunchBagContents.isEatingForm(held)) {
+            event.setCancelled(true);
+            this.eating.restore(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onArmorStand(PlayerArmorStandManipulateEvent event) {
+        Player player = event.getPlayer();
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            return;
+        }
+        if (VoidLunchBagContents.isEatingForm(event.getPlayerItem())) {
+            event.setCancelled(true);
+            this.eating.restore(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPickup(EntityPickupItemEvent event) {
+        ItemStack stack = event.getItem().getItemStack();
+        if (!VoidLunchBagContents.isEatingForm(stack)) {
+            return;
+        }
+        Item restored = VoidLunchBagContents.toBagForm(VoidLunchBagContents.wrap(stack));
+        if (!ItemUtils.isEmpty(restored)) {
+            event.getItem().setItemStack(ItemStackUtils.getBukkitStack(restored));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onInventoryClose(InventoryCloseEvent event) {
+        if (event.getPlayer() instanceof Player player && Bukkit.isOwnedByCurrentRegion(player)
+                && !player.isHandRaised()) {
+            this.eating.restore(player);
         }
     }
 

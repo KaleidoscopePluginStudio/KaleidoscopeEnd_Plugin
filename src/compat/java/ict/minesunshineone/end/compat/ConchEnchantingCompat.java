@@ -31,9 +31,9 @@ final class ConchEnchantingCompat {
     private static final MethodHandle INSTANCE_LEVEL = resolveLevelAccessor();
 
     private final boolean doubleRoll;
-    private final Field slots;
-    private final Field random;
-    private final Method getList;
+    private final MethodHandle slots;
+    private final MethodHandle random;
+    private final MethodHandle getList;
     private final List<Holder<net.minecraft.world.item.enchantment.Enchantment>> extra = new ArrayList<>();
     private final ThreadLocal<Boolean> merging = new ThreadLocal<>();
 
@@ -89,12 +89,19 @@ final class ConchEnchantingCompat {
     ConchEnchantingCompat(boolean doubleRoll, List<String> bonusIds) {
         this.doubleRoll = doubleRoll;
         try {
-            this.slots = EnchantmentMenu.class.getDeclaredField("enchantSlots");
-            this.slots.setAccessible(true);
-            this.random = EnchantmentMenu.class.getDeclaredField("random");
-            this.random.setAccessible(true);
-            this.getList = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", RegistryAccess.class, ItemStack.class, int.class, int.class);
-            this.getList.setAccessible(true);
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            Field slotsField = EnchantmentMenu.class.getDeclaredField("enchantSlots");
+            slotsField.setAccessible(true);
+            this.slots = lookup.unreflectGetter(slotsField)
+                    .asType(MethodType.methodType(Container.class, Object.class));
+            Field randomField = EnchantmentMenu.class.getDeclaredField("random");
+            randomField.setAccessible(true);
+            this.random = lookup.unreflectGetter(randomField)
+                    .asType(MethodType.methodType(RandomSource.class, Object.class));
+            Method getListMethod = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", RegistryAccess.class, ItemStack.class, int.class, int.class);
+            getListMethod.setAccessible(true);
+            this.getList = lookup.unreflect(getListMethod)
+                    .asType(MethodType.methodType(List.class, Object.class, RegistryAccess.class, ItemStack.class, int.class, int.class));
             for (String id : bonusIds) {
                 Enchantment bukkitEnchantment = Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", id));
                 if (bukkitEnchantment != null) {
@@ -111,30 +118,39 @@ final class ConchEnchantingCompat {
         if (Boolean.TRUE.equals(this.merging.get())) {
             return args[4];
         }
+        List<EnchantmentInstance> base = (List<EnchantmentInstance>) args[4];
+        int levelCost = (Integer) args[3];
+        if (levelCost <= 0 || base.isEmpty()) {
+            return args[4];
+        }
         try {
-            Container enchantSlots = (Container) this.slots.get(menu);
-            if (!Items.id(ItemStackUtils.asCraftMirror(enchantSlots.getItem(1))).equals("kaleidoscope_end:void_conch")) {
+            Container enchantSlots = (Container) this.slots.invokeExact(menu);
+            ItemStack fuel = enchantSlots.getItem(1);
+            if (fuel.isEmpty() || !Items.id(ItemStackUtils.asCraftMirror(fuel)).equals("kaleidoscope_end:void_conch")) {
                 return args[4];
             }
             this.merging.set(true);
             try {
-                List<EnchantmentInstance> result = new ArrayList<>((List<EnchantmentInstance>) args[4]);
+                List<EnchantmentInstance> result = new ArrayList<>(base);
                 ItemStack targetStack = (ItemStack) args[1];
                 int slot = (Integer) args[2];
-                int levelCost = (Integer) args[3];
                 if (doubleRoll) {
-                    List<EnchantmentInstance> second = (List<EnchantmentInstance>) this.getList.invoke(menu, args[0], targetStack, slot + 1, levelCost);
+                    List<EnchantmentInstance> second = (List<EnchantmentInstance>) this.getList.invokeExact(
+                            menu, (RegistryAccess) args[0], targetStack, slot + 1, levelCost);
                     mergeSecondRoll(result, second);
                 }
                 if (!extra.isEmpty()) {
-                    RandomSource rng = (RandomSource) this.random.get(menu);
+                    RandomSource rng = (RandomSource) this.random.invokeExact(menu);
                     maybeApplyExtraVoidEnchant(result, targetStack, levelCost, rng);
                 }
                 return result;
             } finally {
                 this.merging.remove();
             }
-        } catch (ReflectiveOperationException error) {
+        } catch (Throwable error) {
+            if (error instanceof Error err) {
+                throw err;
+            }
             throw new IllegalStateException("Cannot apply source void-conch enchantments", error);
         }
     }

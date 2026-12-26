@@ -44,12 +44,20 @@ public record ChorusFlowerHarvest(BooleanSupplier enabled) implements Listener {
         Block block = event.getClickedBlock();
         EquipmentSlot slot = event.getHand();
         if (actor.getGameMode() == GameMode.SPECTATOR
+                || actor.getGameMode() == GameMode.ADVENTURE
                 || actor.isDead()
                 || !Bukkit.isOwnedByCurrentRegion(actor)
                 || !Bukkit.isOwnedByCurrentRegion(block)
                 || actor.getWorld() != block.getWorld()
                 || actor.getLocation().distanceSquared(block.getLocation().add(0.5, 0.5, 0.5)) > 64) {
             return;
+        }
+        for (BlockFace face : FACES) {
+            Block other = block.getRelative(face);
+            if (!other.getWorld().isChunkLoaded(other.getX() >> 4, other.getZ() >> 4)
+                    || !Bukkit.isOwnedByCurrentRegion(other)) {
+                return;
+            }
         }
         BlockData before = block.getBlockData().clone();
         ItemStack held = actor.getInventory().getItem(slot).clone();
@@ -69,6 +77,7 @@ public record ChorusFlowerHarvest(BooleanSupplier enabled) implements Listener {
                 || !Bukkit.isOwnedByCurrentRegion(block)
                 || actor.isDead()
                 || actor.getGameMode() == GameMode.SPECTATOR
+                || actor.getGameMode() == GameMode.ADVENTURE
                 || actor.getWorld() != block.getWorld()
                 || actor.getLocation().distanceSquared(block.getLocation().add(0.5, 0.5, 0.5)) > 64
                 || !before.equals(block.getBlockData())

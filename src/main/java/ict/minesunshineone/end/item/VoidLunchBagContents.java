@@ -43,12 +43,13 @@ public final class VoidLunchBagContents {
     public static final Key POTION_KEY = Key.of("minecraft:potion");
 
     public static final int MAX_STACK_GROUPS = 256;
-    public static final int MAX_SERIALIZED_BYTES = 1_000_000;
+    public static final int MAX_SERIALIZED_BYTES = 262_144;
 
     private static final String STORAGE_KEY = "kaleidoscope_end_void_lunch_bag";
     private static final String K_DATA_VERSION = "data_version";
     private static final String K_ITEMS = "items";
     private static final int MAX_PREVIEW_LINES = 8;
+    private static final String END_NAMESPACE = "kaleidoscope_end";
 
     private static final Object FOOD = DataComponentTypes.byId(DataComponentKeys.FOOD);
     private static final Object CONSUMABLE = DataComponentTypes.byId(DataComponentKeys.CONSUMABLE);
@@ -96,6 +97,20 @@ public final class VoidLunchBagContents {
         return EATING_ID.equals(id) || DRINKING_ID.equals(id);
     }
 
+    public static boolean isAnyBagForm(ItemStack stack) {
+        return isBag(stack) || isEatingForm(stack);
+    }
+
+    public static boolean isCustomDrink(Item food) {
+        if (ItemUtils.isEmpty(food) || !END_NAMESPACE.equals(food.id().namespace())) {
+            return false;
+        }
+        ItemStack bukkit = ItemStackUtils.getBukkitStack(food);
+        return bukkit != null && !bukkit.isEmpty()
+                && !DataComponentCompat.hasFood(bukkit)
+                && DataComponentCompat.hasConsumable(bukkit);
+    }
+
     public static boolean canAdd(Item food, EndPlatform platform) {
         if (ItemUtils.isEmpty(food) || isBag(food) || isEatingForm(food)
                 || LunchBagContents.isLunchBag(food) || LunchBagContents.isEatingForm(food)) {
@@ -110,7 +125,7 @@ public final class VoidLunchBagContents {
         if (bukkit == null || bukkit.isEmpty() || !platform.canFitInsideContainer(bukkit)) {
             return false;
         }
-        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId());
+        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId()) || isCustomDrink(food);
     }
 
     public static boolean canConsume(Item food) {
@@ -118,7 +133,7 @@ public final class VoidLunchBagContents {
             return false;
         }
         ItemStack bukkit = ItemStackUtils.getBukkitStack(food);
-        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId());
+        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId()) || isCustomDrink(food);
     }
 
     public static UseMode useMode(List<Item> contents) {
@@ -130,7 +145,7 @@ public final class VoidLunchBagContents {
             if (DataComponentCompat.hasFood(bukkit)) {
                 return UseMode.EAT;
             }
-            if (POTION_KEY.equals(stored.vanillaId())) {
+            if (POTION_KEY.equals(stored.vanillaId()) || isCustomDrink(stored)) {
                 return UseMode.DRINK;
             }
         }
@@ -176,6 +191,10 @@ public final class VoidLunchBagContents {
     }
 
     public static void write(Item bag, List<Item> items) {
+        write(bag, items, true);
+    }
+
+    public static void write(Item bag, List<Item> items, boolean syncPresentation) {
         List<Item> kept = new ArrayList<>(items.size());
         for (Item item : items) {
             if (!ItemUtils.isEmpty(item)) {
@@ -201,7 +220,9 @@ public final class VoidLunchBagContents {
                 bag.setSparrowTag(data, STORAGE_KEY);
             }
         }
-        syncPresentation(bag, kept);
+        if (syncPresentation) {
+            syncPresentation(bag, kept);
+        }
     }
 
     /**
@@ -328,7 +349,22 @@ public final class VoidLunchBagContents {
             if (parsed != null) {
                 Item candidate = ItemStackUtils.wrap(parsed);
                 if (canAdd(candidate, platform)) {
-                    insert(contents, candidate);
+                    List<Item> snapshot = new ArrayList<>(contents.size());
+                    for (Item existing : contents) {
+                        if (!ItemUtils.isEmpty(existing)) {
+                            snapshot.add(existing.copyWithCount(existing.count()));
+                        }
+                    }
+                    int moved = insert(contents, candidate);
+                    if (moved > 0) {
+                        Item probe = bag.copyWithCount(1);
+                        probe.removeComponent(DataComponentTypes.BUNDLE_CONTENTS);
+                        write(probe, contents, false);
+                        if (exceedsSerializedBudget(ItemStackUtils.getBukkitStack(probe))) {
+                            contents = snapshot;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -404,12 +440,12 @@ public final class VoidLunchBagContents {
             }
         }
 
-        ItemStack bukkit = ItemStackUtils.getBukkitStack(bag).clone();
-        ItemMeta meta = bukkit.getItemMeta();
+        ItemStack carrier = ItemStack.of(org.bukkit.Material.PAPER);
+        ItemMeta meta = carrier.getItemMeta();
         if (meta != null) {
             meta.lore(lore);
-            bukkit.setItemMeta(meta);
-            Object loreComponent = BukkitItemManager.instance().wrap(bukkit).getExactComponent(LORE);
+            carrier.setItemMeta(meta);
+            Object loreComponent = BukkitItemManager.instance().wrap(carrier).getExactComponent(LORE);
             if (loreComponent != null) {
                 bag.setExactComponent(LORE, loreComponent);
             }

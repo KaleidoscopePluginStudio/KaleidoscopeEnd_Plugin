@@ -509,6 +509,8 @@ items:
     material: minecraft:apple
     data:
       item_name: <!i><lang:item.kaleidoscope_end.end_caterpillar>
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_cookery.end_caterpillar>
       components:
         minecraft:food:
           nutrition: 18

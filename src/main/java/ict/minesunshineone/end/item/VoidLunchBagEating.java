@@ -40,6 +40,7 @@ public final class VoidLunchBagEating {
     private static final float TICKS_PER_NUTRITION = 0.2f;
     private static final float TICKS_PER_SATURATION = 0.3f;
     private static final int MAX_EAT_PER_STACK = 64;
+    private static final int MAX_TOTAL_CONSUMED_PER_MEAL = 64;
     private static final int START_GRACE_TICKS = 20;
     private static final int MAX_GROUND_DROPS_PER_DUMP = 32;
 
@@ -108,7 +109,11 @@ public final class VoidLunchBagEating {
             }
 
             boolean foodFull = false;
+            int totalConsumed = 0;
             for (Item stored : contents) {
+                if (totalConsumed >= MAX_TOTAL_CONSUMED_PER_MEAL) {
+                    break;
+                }
                 if (ItemUtils.isEmpty(stored)) {
                     continue;
                 }
@@ -122,7 +127,7 @@ public final class VoidLunchBagEating {
                         continue;
                     }
                     int eatenTimes = 0;
-                    while (!ItemUtils.isEmpty(stored) && eatenTimes < MAX_EAT_PER_STACK) {
+                    while (!ItemUtils.isEmpty(stored) && eatenTimes < MAX_EAT_PER_STACK && totalConsumed < MAX_TOTAL_CONSUMED_PER_MEAL) {
                         if (player.isDead()) {
                             return finishAfterDeath(player, hand, bag, contents);
                         }
@@ -144,13 +149,16 @@ public final class VoidLunchBagEating {
                         }
                         addVoidErosion(player, foodStats);
                         eatenTimes++;
+                        totalConsumed++;
                         if (player.getFoodLevel() >= 20) {
                             foodFull = true;
                             break;
                         }
                     }
-                } else if (VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId())) {
-                    for (int eatenTimes = 0; !ItemUtils.isEmpty(stored) && eatenTimes < MAX_EAT_PER_STACK; eatenTimes++) {
+                } else if (VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId())
+                        || VoidLunchBagContents.isCustomDrink(stored)) {
+                    int cap = VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId()) ? MAX_EAT_PER_STACK : 1;
+                    for (int eatenTimes = 0; !ItemUtils.isEmpty(stored) && eatenTimes < cap && totalConsumed < MAX_TOTAL_CONSUMED_PER_MEAL; eatenTimes++) {
                         if (player.isDead()) {
                             return finishAfterDeath(player, hand, bag, contents);
                         }
@@ -170,6 +178,7 @@ public final class VoidLunchBagEating {
                         if (outcome == ConsumeOutcome.CANCELLED) {
                             break;
                         }
+                        totalConsumed++;
                     }
                 }
             }
@@ -245,7 +254,7 @@ public final class VoidLunchBagEating {
         if (!keepFood) {
             stored.shrink(1);
         }
-        VoidLunchBagContents.write(bag, contents);
+        VoidLunchBagContents.write(bag, contents, false);
         ItemStack updatedHand = ItemStackUtils.getBukkitStack(bag);
         ItemStack expectedHand = updatedHand.clone();
         player.getInventory().setItem(hand, updatedHand);
@@ -345,6 +354,11 @@ public final class VoidLunchBagEating {
     }
 
     public void dropContents(org.bukkit.entity.Player bukkitPlayer, EquipmentSlot hand, Item bag) {
+        if (!Bukkit.isOwnedByCurrentRegion(bukkitPlayer) || !bukkitPlayer.isValid()
+                || bukkitPlayer.isDead() || bukkitPlayer.getGameMode() == GameMode.SPECTATOR
+                || bag.count() != 1) {
+            return;
+        }
         List<Item> contents = VoidLunchBagContents.removeAll(bag);
         if (contents.isEmpty()) {
             return;
@@ -369,15 +383,41 @@ public final class VoidLunchBagEating {
         }
         if (!retained.isEmpty()) {
             ItemStack currentHand = bukkitPlayer.getInventory().getItem(hand);
-            if (VoidLunchBagContents.isBag(currentHand)) {
+            if (VoidLunchBagContents.isBag(currentHand) && currentHand.getAmount() == 1) {
                 Item currentBag = VoidLunchBagContents.wrap(currentHand);
                 List<Item> merged = VoidLunchBagContents.read(currentBag);
-                merged.addAll(retained);
+                List<Item> overflow = new ArrayList<>();
+                for (Item item : retained) {
+                    List<Item> snapshot = new ArrayList<>(merged.size());
+                    for (Item existing : merged) {
+                        if (!ItemUtils.isEmpty(existing)) {
+                            snapshot.add(existing.copyWithCount(existing.count()));
+                        }
+                    }
+                    int moved = VoidLunchBagContents.insert(merged, item);
+                    if (moved > 0) {
+                        Item probe = currentBag.copyWithCount(1);
+                        VoidLunchBagContents.write(probe, merged, false);
+                        if (VoidLunchBagContents.exceedsSerializedBudget(ItemStackUtils.getBukkitStack(probe))) {
+                            merged = snapshot;
+                            overflow.add(item);
+                            continue;
+                        }
+                    }
+                    if (moved < item.count()) {
+                        overflow.add(item.copyWithCount(item.count() - moved));
+                    }
+                }
                 VoidLunchBagContents.write(currentBag, merged);
                 bukkitPlayer.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(currentBag));
+                for (Item extra : overflow) {
+                    give(bukkitPlayer, ItemStackUtils.getBukkitStack(extra), hand);
+                }
             } else {
-                VoidLunchBagContents.write(bag, retained);
-                give(bukkitPlayer, ItemStackUtils.getBukkitStack(bag), null);
+                // Never re-give a detached bag copy when hand was modified; deliver retained items directly.
+                for (Item item : retained) {
+                    give(bukkitPlayer, ItemStackUtils.getBukkitStack(item), null);
+                }
             }
         }
         playBundleSound(bukkitPlayer, Sound.ITEM_BUNDLE_DROP_CONTENTS);

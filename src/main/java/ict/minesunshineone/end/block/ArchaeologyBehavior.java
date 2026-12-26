@@ -2,6 +2,7 @@ package ict.minesunshineone.end.block;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.entity.ArchaeologyController;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitFallableBlock;
@@ -39,9 +40,16 @@ import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -51,6 +59,11 @@ import java.util.Map;
 public final class ArchaeologyBehavior extends BukkitBlockBehavior implements EntityBlock, BukkitFallableBlock {
     public static final String NS = "kaleidoscope_end:";
     public static final String TYPE = NS + "archaeology";
+    private static final NamespacedKey FALLING_ROLLED = new NamespacedKey("kaleidoscope_end", "falling_arch_rolled");
+    private static final NamespacedKey FALLING_BRUSHES = new NamespacedKey("kaleidoscope_end", "falling_arch_brushes");
+    private static final NamespacedKey FALLING_FACE = new NamespacedKey("kaleidoscope_end", "falling_arch_face");
+    private static final NamespacedKey FALLING_LOOT = new NamespacedKey("kaleidoscope_end", "falling_arch_loot");
+    private static final NamespacedKey FALLING_BLOCK = new NamespacedKey("kaleidoscope_end", "falling_arch_block");
 
     public record LootPreview(String itemId, int minCount, int maxCount, int weight, double probability, String note) { }
 
@@ -245,10 +258,66 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
         if (!free) {
             return;
         }
+        boolean wasRolled = controller != null && controller.rolled();
+        int savedBrushes = controller != null ? controller.brushes() : 0;
+        int savedFace = controller != null ? controller.faceOrdinal() : -1;
+        String savedLoot = controller != null ? controller.encodedLoot() : "";
         Object falling = FallingBlockEntityGenerator.fall(args[1], args[2], current.customBlockState().minecraftState());
         if (!egg()) {
             this.platform.disableFallingDrop(falling);
         }
+        if (wasRolled && falling != null) {
+            Entity entity = EntityProxy.INSTANCE.getBukkitEntity(falling);
+            if (entity != null) {
+                PersistentDataContainer pdc = entity.getPersistentDataContainer();
+                pdc.set(FALLING_ROLLED, PersistentDataType.BYTE, (byte) 1);
+                pdc.set(FALLING_BRUSHES, PersistentDataType.INTEGER, savedBrushes);
+                pdc.set(FALLING_FACE, PersistentDataType.INTEGER, savedFace);
+                pdc.set(FALLING_BLOCK, PersistentDataType.STRING, blockId());
+                if (!savedLoot.isEmpty()) {
+                    pdc.set(FALLING_LOOT, PersistentDataType.STRING, savedLoot);
+                }
+            }
+        }
+    }
+
+    public static Listener fallingStateListener(JavaPlugin plugin) {
+        return new Listener() {
+            @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+            public void onLand(EntityChangeBlockEvent event) {
+                if (!(event.getEntity() instanceof FallingBlock falling)) {
+                    return;
+                }
+                PersistentDataContainer pdc = falling.getPersistentDataContainer();
+                if (!pdc.has(FALLING_ROLLED, PersistentDataType.BYTE)) {
+                    return;
+                }
+                int brushes = pdc.getOrDefault(FALLING_BRUSHES, PersistentDataType.INTEGER, 0);
+                int face = pdc.getOrDefault(FALLING_FACE, PersistentDataType.INTEGER, -1);
+                String loot = pdc.getOrDefault(FALLING_LOOT, PersistentDataType.STRING, "");
+                String expectedBlock = pdc.getOrDefault(FALLING_BLOCK, PersistentDataType.STRING, "");
+                Location loc = event.getBlock().getLocation();
+                World world = loc.getWorld();
+                if (world == null || !plugin.isEnabled()) {
+                    return;
+                }
+                SafeScheduler.runRegion(plugin, world, loc.getBlockX() >> 4, loc.getBlockZ() >> 4, () -> {
+                    if (!plugin.isEnabled() || !world.isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)
+                            || !Bukkit.isOwnedByCurrentRegion(loc)) {
+                        return;
+                    }
+                    ImmutableBlockState landed = CraftEngineBlocks.getCustomBlockState(loc.getBlock());
+                    ArchaeologyBehavior behavior = from(landed);
+                    if (behavior == null || (!expectedBlock.isEmpty() && !expectedBlock.equals(behavior.blockId()))) {
+                        return;
+                    }
+                    ArchaeologyController controller = ArchaeologyController.at(loc);
+                    if (controller != null && !controller.rolled()) {
+                        controller.restoreFromFalling(brushes, face, loot);
+                    }
+                });
+            }
+        };
     }
 
     @Override

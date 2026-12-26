@@ -79,6 +79,7 @@ public final class ArchaeologyAcquisition implements Listener {
                 ItemStack original = inventory.getItem(slot);
                 if (original == null
                         || original.getType() != Material.DRAGON_EGG
+                        || original.hasItemMeta()
                         || !Items.key(original).equals(Key.of("minecraft:dragon_egg"))) {
                     continue;
                 }

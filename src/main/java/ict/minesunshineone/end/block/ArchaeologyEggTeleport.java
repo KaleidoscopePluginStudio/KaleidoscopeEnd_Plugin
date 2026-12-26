@@ -25,7 +25,8 @@ public final class ArchaeologyEggTeleport {
         for(int i=0;i<1000;i++){
             target.setX(at.getBlockX()+random.nextInt(16)-random.nextInt(16));target.setY(at.getBlockY()+random.nextInt(8)-random.nextInt(8));target.setZ(at.getBlockZ()+random.nextInt(16)-random.nextInt(16));
             if(target.getBlockY()<at.getWorld().getMinHeight()||target.getBlockY()>=at.getWorld().getMaxHeight()||!known(target)||!border.isInside(target)||!target.getBlock().getType().isAir())continue;
-            if(!protection.test(actor,Flag.PLACE,target)||!same(actor,before,at,state))return false;
+            if(!protection.test(actor,Flag.PLACE,target)){if(!same(actor,before,at,state))return false;continue;}
+            if(!same(actor,before,at,state))return false;
             var event=new BlockFromToEvent(at.getBlock(),target.getBlock());
             if(!event.callEvent()||!same(actor,before,at,state)||!known(target)||!border.isInside(target)||!target.getBlock().getType().isAir())return false;
             ArchaeologyController source = ArchaeologyController.at(at);
@@ -42,7 +43,7 @@ public final class ArchaeologyEggTeleport {
                     destination.copyFrom(saved);
                 }
             }
-            at.getBlock().setType(Material.AIR,false);
+            at.getBlock().setType(Material.AIR,true);
             if(CraftEngineBlocks.getCustomBlockState(at.getBlock())==state){CraftEngineBlocks.remove(target.getBlock(),null,false,false,false);return false;}
             at.getWorld().spawnParticle(Particle.PORTAL,at.clone().add(.5,.5,.5),32,.5,.5,.5,0);
             at.getWorld().spawnParticle(Particle.PORTAL,target.clone().add(.5,.5,.5),32,.5,.5,.5,0);

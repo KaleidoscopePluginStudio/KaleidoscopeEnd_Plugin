@@ -99,7 +99,7 @@ pot_exact_foods:
     result: kaleidoscope_end:dragon_souffle
     count: 1
     ingredients:
-      - kaleidoscopecookery:flour
+      - '#c:flours/wheat|kaleidoscopecookery:flour'
       - kaleidoscope_end:dream_berry
       - kaleidoscope_end:dragon_egg_liquid
       - kaleidoscope_end:dragon_dust

@@ -93,6 +93,39 @@ public final class ArchaeologyController extends BlockEntityController {
         return this.rolled;
     }
 
+    public int faceOrdinal() {
+        return this.face == null ? -1 : this.face.ordinal();
+    }
+
+    public String encodedLoot() {
+        return this.loot.isEmpty() ? "" : net.kaleidoscope.lib.item.Items.encodeBytes(ItemStackUtils.getBukkitStack(this.loot));
+    }
+
+    public void restoreFromFalling(int savedBrushes, int savedFace, String savedLoot) {
+        if (!valid()) {
+            return;
+        }
+        Item decoded = savedLoot == null || savedLoot.isEmpty()
+                ? Item.empty()
+                : ItemStackUtils.wrap(net.kaleidoscope.lib.item.Items.decodeBytes(savedLoot, 131072));
+        this.rolled = true;
+        this.brushes = Math.max(0, Math.min(9, savedBrushes));
+        this.face = savedFace >= 0 && savedFace < Direction.values().length ? Direction.values()[savedFace] : null;
+        this.loot = decoded;
+        this.appearance = null;
+        if (this.brushes > 0 && this.face == null) {
+            this.brushes = 0;
+        }
+        if (this.brushes > 0) {
+            this.resetAt = time() + 40;
+            if (!this.behavior.egg()) {
+                schedule(40);
+            }
+        }
+        sync();
+        changed();
+    }
+
     public static int stage(int count) {
         return count == 0 ? 0 : (count < 3 ? 1 : (count < 6 ? 2 : 3));
     }
@@ -281,8 +314,18 @@ public final class ArchaeologyController extends BlockEntityController {
             // The native adapter reports completion only after the block transaction committed.
             BlockState previous = at.getBlock().getState();
             at.getBlock().setBlockData(proposed, true);
-            if (!this.loot.isEmpty()) {
-                this.behavior.platform.dropArchaeologyLoot(at, previous, actor, this.face, this.loot);
+            if (CraftEngineBlocks.getCustomBlockState(at.getBlock()) == expected) {
+                return false;
+            }
+            Item dropLoot = this.loot.isEmpty() ? Item.empty() : this.loot.copy();
+            Direction dropFace = this.face != null ? this.face : direction;
+            this.loot = Item.empty();
+            this.brushes = 0;
+            this.face = null;
+            this.appearance = null;
+            this.display.publish(List.of());
+            if (!dropLoot.isEmpty()) {
+                this.behavior.platform.dropArchaeologyLoot(at, previous, actor, dropFace, dropLoot);
             }
             at.getWorld().playSound(at, Sound.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, SoundCategory.BLOCKS, 1, 1);
             return true;

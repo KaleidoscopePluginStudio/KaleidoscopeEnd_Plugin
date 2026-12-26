@@ -4,6 +4,7 @@ blocks:
       item: kaleidoscope_end:end_stove
       hardness: 1.5
       resistance: 6
+      push_reaction: immoveable
       is_randomly_ticking: true
       require_correct_tools: true
       correct_tools:

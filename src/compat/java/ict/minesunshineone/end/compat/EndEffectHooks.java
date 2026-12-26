@@ -5,6 +5,7 @@ import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -46,9 +47,10 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     private final NativeHookInstaller.InstalledHook hook;
     private final int voidSlot;
     private final int voidDamageSlot;
-    private final Predicate<UUID> voidActive;
+    private final Object[] voidDispatch;
     private final Predicate<Object> voidDamage;
     private final BooleanSupplier activeCheck;
+    private final ThreadLocal<int[]> bypassDepth = new ThreadLocal<>();
     private final Object bindingLock = new Object();
     private boolean bound;
     private boolean closed;
@@ -94,7 +96,12 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native End effect signatures changed", error);
         }
-        this.voidActive = voidActive;
+        this.voidDispatch = new Object[]{
+                voidActive,
+                (Runnable) this::enterBypass,
+                (Runnable) this::exitBypass,
+                (BooleanSupplier) this::isBypassing
+        };
         this.voidDamage = boundVoidDamage;
         this.activeCheck = activeCheck;
         this.voidSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID);
@@ -232,6 +239,27 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 && (field.equals("RESISTANCE") || field.equals("DAMAGE_RESISTANCE"));
     }
 
+    private void enterBypass() {
+        int[] depth = this.bypassDepth.get();
+        if (depth == null) {
+            this.bypassDepth.set(new int[]{1});
+        } else {
+            depth[0]++;
+        }
+    }
+
+    private void exitBypass() {
+        int[] depth = this.bypassDepth.get();
+        if (depth != null && --depth[0] <= 0) {
+            this.bypassDepth.remove();
+        }
+    }
+
+    private boolean isBypassing() {
+        int[] depth = this.bypassDepth.get();
+        return depth != null && depth[0] > 0;
+    }
+
     @Override
     public void syncActive() {
         synchronized (this.bindingLock) {
@@ -243,10 +271,10 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 return;
             }
             if (want) {
-                NativeHookInstaller.bindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.bindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
                 NativeHookInstaller.bindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
             } else {
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
                 NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
             }
             this.bound = want;
@@ -258,11 +286,12 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
         synchronized (this.bindingLock) {
             this.closed = true;
             if (this.bound) {
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidActive);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
                 NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
                 this.bound = false;
             }
         }
+        this.bypassDepth.remove();
         this.hook.close();
     }
 
@@ -275,11 +304,14 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 return;
             }
             Object callback = NativeHookRegistry.getSlot(slot);
-            if (!(callback instanceof Predicate check)) {
+            if (!(callback instanceof Object[] table)) {
+                return;
+            }
+            if (((BooleanSupplier) table[3]).getAsBoolean()) {
                 return;
             }
             // setHealth can run during construction; never create a Bukkit wrapper just to test membership.
-            if (check.test(((Entity) target).getUUID())) {
+            if (((Predicate) table[0]).test(((Entity) target).getUUID())) {
                 health = Math.max(1, health);
             }
         }
@@ -288,17 +320,33 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class IncomingServerAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot,
-                                 @Advice.Argument(value = 2, readOnly = false) float damage) {
+        public static Runnable enter(@Advice.This Object target, @Advice.Argument(1) Object source,
+                                     @NativeHookInstaller.HookSlot int slot,
+                                     @Advice.Argument(value = 2, readOnly = false) float damage) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
-                return;
+                return null;
             }
             Object callback = NativeHookRegistry.getSlot(slot);
-            if (!(callback instanceof Predicate check)) {
-                return;
+            if (!(callback instanceof Object[] table)) {
+                return null;
             }
-            if (check.test(((Entity) target).getUUID()) && ((net.minecraft.world.entity.LivingEntity) target).getHealth() <= 1) {
+            if (!((Predicate) table[0]).test(((Entity) target).getUUID())) {
+                return null;
+            }
+            if (((DamageSource) source).is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                ((Runnable) table[1]).run();
+                return (Runnable) table[2];
+            }
+            if (((net.minecraft.world.entity.LivingEntity) target).getHealth() <= 1) {
                 damage = 0;
+            }
+            return null;
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class)
+        public static void exit(@Advice.Enter Runnable exitBypass) {
+            if (exitBypass != null) {
+                exitBypass.run();
             }
         }
     }
@@ -306,17 +354,33 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class IncomingLegacyAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot,
-                                 @Advice.Argument(value = 1, readOnly = false) float damage) {
+        public static Runnable enter(@Advice.This Object target, @Advice.Argument(0) Object source,
+                                     @NativeHookInstaller.HookSlot int slot,
+                                     @Advice.Argument(value = 1, readOnly = false) float damage) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
-                return;
+                return null;
             }
             Object callback = NativeHookRegistry.getSlot(slot);
-            if (!(callback instanceof Predicate check)) {
-                return;
+            if (!(callback instanceof Object[] table)) {
+                return null;
             }
-            if (check.test(((Entity) target).getUUID()) && ((net.minecraft.world.entity.LivingEntity) target).getHealth() <= 1) {
+            if (!((Predicate) table[0]).test(((Entity) target).getUUID())) {
+                return null;
+            }
+            if (((DamageSource) source).is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                ((Runnable) table[1]).run();
+                return (Runnable) table[2];
+            }
+            if (((net.minecraft.world.entity.LivingEntity) target).getHealth() <= 1) {
                 damage = 0;
+            }
+            return null;
+        }
+
+        @Advice.OnMethodExit(onThrowable = Throwable.class)
+        public static void exit(@Advice.Enter Runnable exitBypass) {
+            if (exitBypass != null) {
+                exitBypass.run();
             }
         }
     }
@@ -324,16 +388,20 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     public static final class DeathAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object target, @NativeHookInstaller.HookSlot int slot) {
+        public static boolean enter(@Advice.This Object target, @Advice.Argument(0) Object source,
+                                    @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }
             Object callback = NativeHookRegistry.getSlot(slot);
-            if (!(callback instanceof Predicate check)) {
+            if (!(callback instanceof Object[] table)) {
+                return false;
+            }
+            if (((DamageSource) source).is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 return false;
             }
             net.minecraft.world.entity.LivingEntity nativeLiving = (net.minecraft.world.entity.LivingEntity) target;
-            if (check.test(nativeLiving.getUUID())) {
+            if (((Predicate) table[0]).test(nativeLiving.getUUID())) {
                 LivingEntity living = (LivingEntity) ((Entity) nativeLiving).getBukkitEntity();
                 double cap = Math.max(0d, Math.min(1d, nativeLiving.getMaxHealth()));
                 living.setHealth(cap);

@@ -176,12 +176,16 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
         }
         Roll roll = projected.roll(menu.getEnchantmentSeed(), slot, menu.costs[slot]);
         if (hasVoidConchFuel(menu)) {
-            // Preserve Void Conch double-enchant + void enchantment output, and add rolled sweep if present.
+            // Preserve Void Conch double-enchant + void enchantment output, and add rolled sweep if compatible.
             Map<org.bukkit.enchantments.Enchantment, Integer> result = event.getEnchantsToAdd();
             for (EnchantmentInstance choice : roll.enchantments()) {
                 if (VALUES.enchantmentOf(choice).is(SWEEP)) {
                     org.bukkit.enchantments.Enchantment bukkitSweep = CraftEnchantment.minecraftHolderToBukkit(VALUES.enchantmentOf(choice));
-                    result.merge(bukkitSweep, VALUES.levelOf(choice), Math::max);
+                    boolean compatible = result.keySet().stream()
+                            .allMatch(existing -> existing.equals(bukkitSweep) || !existing.conflictsWith(bukkitSweep));
+                    if (compatible) {
+                        result.merge(bukkitSweep, VALUES.levelOf(choice), Math::max);
+                    }
                 }
             }
             return;

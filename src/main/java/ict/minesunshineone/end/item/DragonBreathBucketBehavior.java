@@ -94,7 +94,25 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         return true;
     }
 
-    private static void exchange(Use use, ItemStack result) {
+    private static boolean allowedArea(Use use, Location center, float radius) {
+        double reach = Math.min(7.0, Math.max(3.0, radius));
+        double[][] offsets = {{0, 0}, {reach, 0}, {-reach, 0}, {0, reach}, {0, -reach}};
+        for (double[] offset : offsets) {
+            Location sample = center.clone().add(offset[0], 0, offset[1]);
+            if (!allowed(use, sample) || !BukkitCraftEngine.instance().antiGriefProvider().test(use.actor, Flag.PLACE, sample)) {
+                return false;
+            }
+        }
+        return use.ready();
+    }
+
+    private static void exchange(Use use, ItemStack result, boolean collecting) {
+        if (use.actor.getGameMode() == GameMode.CREATIVE) {
+            if (collecting && !use.actor.getInventory().containsAtLeast(result, 1)) {
+                use.actor.getInventory().addItem(result);
+            }
+            return;
+        }
         ItemStack remaining = use.held.clone();
         remaining.setAmount(remaining.getAmount() - 1);
         use.actor.getInventory().setItem(use.slot, remaining.isEmpty() ? result : remaining);
@@ -164,7 +182,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 if (output.isEmpty() || output.getAmount() != 1 || !Items.id(output).equals(ID)) {
                     return Boolean.FALSE;
                 }
-                exchange(use, output.clone());
+                exchange(use, output.clone(), true);
                 cloud.remove();
                 world.playSound(use.before, Sound.ITEM_BUCKET_FILL, SoundCategory.NEUTRAL, 1, 1);
                 world.sendGameEvent(actor, GameEvent.FLUID_PICKUP, use.before.toVector());
@@ -194,14 +212,20 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
             return InteractionResult.PASS;
         }
         Use use = new Use(actor, slot, held, actor.getLocation());
+        if (actor.getGameMode() == GameMode.ADVENTURE) {
+            return InteractionResult.FAIL;
+        }
         Vec3d hit = context.getClickedLocation();
         Location at = new Location(actor.getWorld(), hit.x(), hit.y(), hit.z());
-        if (!allowed(use, at) || !BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.PLACE, at) || !use.ready()) {
+        if (actor.getEyeLocation().distanceSquared(at) > 64) {
             return InteractionResult.FAIL;
         }
         Tag stored = ItemStackUtils.wrap(held).getSparrowTag("radius");
         float radius = stored == null ? 3 : (stored instanceof NumericTag number ? number.getAsFloat() : Float.NaN);
         if (!Float.isFinite(radius) || radius < 0 || radius > 32) {
+            return InteractionResult.FAIL;
+        }
+        if (!allowedArea(use, at, radius)) {
             return InteractionResult.FAIL;
         }
         this.active.set(true);
@@ -212,6 +236,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 } else {
                     entity.setParticle(Particle.DRAGON_BREATH);
                 }
+                entity.setSource(actor);
                 entity.setRadius(radius);
                 entity.setDuration(600);
                 entity.setRadiusPerTick((7 - radius) / 600);
@@ -224,7 +249,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
                 }
                 return InteractionResult.FAIL;
             }
-            exchange(use, ItemStack.of(Material.BUCKET));
+            exchange(use, ItemStack.of(Material.BUCKET), false);
             this.pourFence.settled(actor.getUniqueId(), actor.getWorld().getUID(), slot, selectedSlot(actor, slot), actor.getTicksLived());
             actor.getWorld().playSound(use.before, Sound.ITEM_BUCKET_EMPTY, SoundCategory.NEUTRAL, 1, 1);
             return InteractionResult.SUCCESS_AND_CANCEL;

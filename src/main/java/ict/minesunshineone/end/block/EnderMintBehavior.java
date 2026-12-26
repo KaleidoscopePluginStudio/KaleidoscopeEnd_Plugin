@@ -166,6 +166,10 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
     }
 
     public boolean harvest(Player actor, Location location, boolean sickle) {
+        return harvest(actor, location, sickle, EquipmentSlot.HAND, 0.0);
+    }
+
+    public boolean harvest(Player actor, Location location, boolean sickle, EquipmentSlot hand, double bonusFraction) {
         if (!Bukkit.isOwnedByCurrentRegion(actor)
                 || !Bukkit.isOwnedByCurrentRegion(location)
                 || !actor.isValid()
@@ -194,8 +198,14 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
         WorldPosition center = new WorldPosition(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);
         var rule = CropSettings.of(state);
         if (!rule.allow(sickle)) return false;
-        var harvested = CropLoot.stacks(CropLoot.roll(state, center, player, sickle, null, true, 0));
-        PlayerHarvestBlockEvent event = new PlayerHarvestBlockEvent(actor, location.getBlock(), EquipmentSlot.HAND, harvested);
+        boolean creative = actor.getGameMode() == GameMode.CREATIVE;
+        var harvested = creative
+                ? new java.util.ArrayList<ItemStack>()
+                : CropLoot.stacks(CropLoot.roll(state, center, player, sickle, null, true, 0));
+        if (!creative && sickle && bonusFraction > 0.0 && CropSettings.tools().bonus() > 0) {
+            harvested.addAll(CropLoot.stacks(CropLoot.roll(state, center, player, true, null, true, bonusFraction)));
+        }
+        PlayerHarvestBlockEvent event = new PlayerHarvestBlockEvent(actor, location.getBlock(), hand, harvested);
         if (!event.callEvent() || !unchanged(actor, before, location, state)) {
             return false;
         }
@@ -206,7 +216,7 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
                 sickle ? UpdateFlags.UPDATE_ALL : UpdateFlags.UPDATE_CLIENTS)) {
             return false;
         }
-        if (GameRuleCompat.blockDrops(location.getWorld())) {
+        if (!creative && GameRuleCompat.blockDrops(location.getWorld())) {
             for (ItemStack drop : event.getItemsHarvested()) {
                 if (drop != null && !drop.isEmpty()) {
                     world.dropItemNaturally(center, BukkitAdaptor.adapt(drop));
@@ -214,7 +224,11 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
             }
         }
         world.playBlockSound(center, Key.of("minecraft:block.crop.break"), 1, 1);
-        actor.swingMainHand();
+        if (hand == EquipmentSlot.OFF_HAND) {
+            actor.swingOffHand();
+        } else {
+            actor.swingMainHand();
+        }
         return true;
     }
 

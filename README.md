@@ -55,7 +55,8 @@
 ## 版本与构建
 
 - **运行要求**：Minecraft **`1.21.1–26.3`**（Paper / Folia）、Java **21+**（构建使用 **JDK 25**，统一输出 Java 21 字节码）。
-- **对标上游版本**：`Kaleidoscope End` **`1.1.3`**（`1.1.3-neoforge+mc1.21.1` 官方正式版）。
+- **对标上游版本**：`Kaleidoscope End` **`1.1.4`**（`1.1.4-neoforge+mc1.21.1` 官方正式版）。
+- **26.12.24**：紫颂花糕、薄荷紫颂慕斯和龙舒芙蕾采用小麦面粉标签；龙之刃继续使用通用厨刀标签。
 - **本地构建**：
   ```sh
   ./gradlew build -PserverDir=/path/to/initialized-26.3-server

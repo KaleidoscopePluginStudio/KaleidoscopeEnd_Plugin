@@ -26,6 +26,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public final class DragonEggShellBehavior extends WaterloggedBlockBehavior implements EntityBlock {
@@ -68,9 +69,12 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
 
     @Override
     public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
-        BlockPos pos = context.getClickedPos();
-        PENDING_FACING.set(new PendingFacing(pos.x(), pos.y(), pos.z(), context.getHorizontalDirection().opposite(), System.nanoTime()));
-        return super.updateStateForPlacement(context, state);
+        ImmutableBlockState result = super.updateStateForPlacement(context, state);
+        if (result != null) {
+            BlockPos pos = context.getClickedPos();
+            PENDING_FACING.set(new PendingFacing(pos.x(), pos.y(), pos.z(), context.getHorizontalDirection().opposite(), System.nanoTime()));
+        }
+        return result;
     }
 
     @Override
@@ -111,11 +115,13 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
     @Override
     public Object playerWillDestroy(Object block, Object[] args) {
         BlockPos pos = LocationUtils.fromBlockPos(args[1]);
-        Player actor = (Player) EntityProxy.INSTANCE.getBukkitEntity(args[3]);
-        Location at = new Location(actor.getWorld(), pos.x(), pos.y(), pos.z());
-        DragonEggShellController controller = controller(at);
-        if (controller != null) {
-            controller.playerBreak(actor);
+        Entity entity = EntityProxy.INSTANCE.getBukkitEntity(args[3]);
+        if (entity instanceof Player actor) {
+            Location at = new Location(actor.getWorld(), pos.x(), pos.y(), pos.z());
+            DragonEggShellController controller = controller(at);
+            if (controller != null) {
+                controller.playerBreak(actor);
+            }
         }
         return super.playerWillDestroy(block, args);
     }

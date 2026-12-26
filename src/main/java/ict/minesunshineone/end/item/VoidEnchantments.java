@@ -59,8 +59,8 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         }
     }
 
-    private record Proc(LivingEntity attacker, Location origin, BoundingBox area, double echo,
-                        boolean echoTriggered, int sounds) { }
+    private record Proc(LivingEntity attacker, boolean attackerIsPlayer, Location origin, BoundingBox area,
+                        double echo, boolean echoTriggered, int sounds) { }
 
     private record ChunkPos(int x, int z) { }
 
@@ -147,7 +147,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (cached != null && cached.matches(hand, inEnd)) {
             return cached.active() ? cached : null;
         }
-        return snapshot(attacker, hand, inEnd, true);
+        return snapshot(attacker, hand, inEnd, false);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -196,7 +196,11 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (this.plugin.effects().preventsDeath(target.getUniqueId()) && target.getHealth() <= 1) {
             return;
         }
-        Weapon held = resolveAttackerWeapon(attacker);
+        EntityDamageEvent.DamageCause cause = event.getCause();
+        boolean directMelee = event.getDamageSource().getDirectEntity() == attacker
+                && (cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                || cause == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
+        Weapon held = directMelee ? resolveAttackerWeapon(attacker) : null;
         int shotLevel = 0;
         if (this.shot != null && event.getDamageSource().getDirectEntity() instanceof Projectile projectile) {
             shotLevel = projectile.getPersistentDataContainer().getOrDefault(VOID_SHOT_LEVEL, PersistentDataType.INTEGER, 0);
@@ -226,7 +230,8 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         double extra = echoTriggered ? settings.echoDamage(damage, held.echo) : 0;
         if (echoTriggered || sounds > 0) {
             this.pending.put(event, new Proc(
-                    attacker, target.getLocation(), target.getBoundingBox().expand(settings.echoRadius()),
+                    attacker, attacker instanceof org.bukkit.entity.Player, target.getLocation(),
+                    target.getBoundingBox().expand(settings.echoRadius()),
                     extra, echoTriggered, sounds));
         }
     }
@@ -331,12 +336,14 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
 
     private void strike(Proc proc, Iterable<? extends Entity> candidates, Set<UUID> hit, boolean localRegion) {
         UUID attackerId = proc.attacker.getUniqueId();
-        DamageSource sonic = localRegion
+        boolean attributed = localRegion
                 && Bukkit.isOwnedByCurrentRegion(proc.attacker)
                 && proc.attacker.isValid()
-                && proc.attacker.getWorld() == proc.origin.getWorld()
+                && proc.attacker.getWorld() == proc.origin.getWorld();
+        DamageSource sonic = attributed
                 ? DamageSource.builder(DamageType.SONIC_BOOM).withCausingEntity(proc.attacker).withDirectEntity(proc.attacker).build()
                 : DamageSource.builder(DamageType.SONIC_BOOM).build();
+        boolean pvpAllowed = proc.origin.getWorld().getPVP();
         for (Entity entity : candidates) {
             if (this.closed) {
                 return;
@@ -347,6 +354,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
                     || nearby.isDead()
                     || nearby.getWorld() != proc.origin.getWorld()
                     || nearby.getUniqueId().equals(attackerId)
+                    || (!attributed && proc.attackerIsPlayer && nearby instanceof org.bukkit.entity.Player && !pvpAllowed)
                     || !proc.area.overlaps(nearby.getBoundingBox())
                     || !hit.add(nearby.getUniqueId())) {
                 continue;

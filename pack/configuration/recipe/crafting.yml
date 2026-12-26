@@ -32,7 +32,7 @@ recipes:
       A: minecraft:milk_bucket
       B: kaleidoscope_end:chorus_petal
       C: minecraft:chorus_fruit
-      D: kaleidoscopecookery:flour
+      D: '#c:flours/wheat'
   kaleidoscope_end:imported/kaleidoscope_end/chorus_flower_tea_bag:
     type: shaped
     result:
@@ -186,7 +186,7 @@ recipes:
       C:
         - kaleidoscope_end:chorus_seed
         - minecraft:chorus_fruit
-      D: kaleidoscopecookery:flour
+      D: '#c:flours/wheat'
   kaleidoscope_end:imported/kaleidoscope_end/shulker_ice_cream:
     type: shaped
     result:
