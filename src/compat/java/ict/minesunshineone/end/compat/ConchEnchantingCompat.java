@@ -98,10 +98,12 @@ final class ConchEnchantingCompat {
             randomField.setAccessible(true);
             this.random = lookup.unreflectGetter(randomField)
                     .asType(MethodType.methodType(RandomSource.class, Object.class));
-            Method getListMethod = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", RegistryAccess.class, ItemStack.class, int.class, int.class);
+            Class<?> provider = net.momirealms.craftengine.core.util.VersionHelper.version >= 260400
+                    ? Class.forName("net.minecraft.core.HolderGetter$Provider") : RegistryAccess.class;
+            Method getListMethod = EnchantmentMenu.class.getDeclaredMethod("getEnchantmentList", provider, ItemStack.class, int.class, int.class);
             getListMethod.setAccessible(true);
             this.getList = lookup.unreflect(getListMethod)
-                    .asType(MethodType.methodType(List.class, Object.class, RegistryAccess.class, ItemStack.class, int.class, int.class));
+                    .asType(MethodType.methodType(List.class, Object.class, Object.class, ItemStack.class, int.class, int.class));
             for (String id : bonusIds) {
                 Enchantment bukkitEnchantment = Registry.ENCHANTMENT.get(new NamespacedKey("kaleidoscope_end", id));
                 if (bukkitEnchantment != null) {
@@ -136,7 +138,7 @@ final class ConchEnchantingCompat {
                 int slot = (Integer) args[2];
                 if (doubleRoll) {
                     List<EnchantmentInstance> second = (List<EnchantmentInstance>) this.getList.invokeExact(
-                            menu, (RegistryAccess) args[0], targetStack, slot + 1, levelCost);
+                            menu, args[0], targetStack, slot + 1, levelCost);
                     mergeSecondRoll(result, second);
                 }
                 if (!extra.isEmpty()) {

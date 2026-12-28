@@ -1,10 +1,16 @@
 items:
   show:kaleidoscope_end/chopping_board/chorus_fruit/0:
+    data:
+      item_name: <!i><white><lang:item.minecraft.chorus_fruit>
     material: minecraft:paper
     model: kaleidoscope_end:chopping_board/chorus_fruit/0
   show:kaleidoscope_end/chopping_board/chorus_fruit/1:
+    data:
+      item_name: <!i><white><lang:item.minecraft.chorus_fruit>
     material: minecraft:paper
     model: kaleidoscope_end:chopping_board/chorus_fruit/1
   show:kaleidoscope_end/chopping_board/chorus_fruit/2:
+    data:
+      item_name: <!i><white><lang:item.minecraft.chorus_fruit>
     material: minecraft:paper
     model: kaleidoscope_end:chopping_board/chorus_fruit/2
