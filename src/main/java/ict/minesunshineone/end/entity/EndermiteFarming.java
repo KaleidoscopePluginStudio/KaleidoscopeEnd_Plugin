@@ -157,29 +157,19 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             state.migrating = true;
             UUID mobId = mob.getUniqueId();
             if (!this.closed && this.plugin.isEnabled()) {
-                Bukkit.getAsyncScheduler().runDelayed(this.plugin, task -> this.states.remove(mobId, state), 30, TimeUnit.SECONDS);
+                // Expire only this transfer. A replacement with the same UUID owns a different state.
+                Bukkit.getAsyncScheduler().runDelayed(this.plugin, task -> this.states.remove(mobId, state),
+                        MIGRATION_TTL_NANOS, TimeUnit.NANOSECONDS);
             }
         } else {
             this.states.remove(mob.getUniqueId(), state);
         }
     }
 
-    private void pruneExpiredMigrations() {
-        if (this.states.size() <= 64) {
-            return;
-        }
-        long now = System.nanoTime();
-        this.states.entrySet().removeIf(entry -> {
-            State value = entry.getValue();
-            return value.migrating && (now - value.migratingSince) > MIGRATION_TTL_NANOS;
-        });
-    }
-
     private State attach(Endermite mob) {
         if (this.closed || !Bukkit.isOwnedByCurrentRegion(mob)) {
             return null;
         }
-        pruneExpiredMigrations();
         Object raw = BukkitAdaptor.adapt(mob).minecraftEntity();
         State state = this.states.compute(mob.getUniqueId(), (id, old) -> {
             if (this.closed) {

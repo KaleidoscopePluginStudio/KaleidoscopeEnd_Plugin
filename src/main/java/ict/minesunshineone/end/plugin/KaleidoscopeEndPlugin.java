@@ -139,7 +139,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         super.onEnable();
         if (!isEnabled()) return;
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
-                EnderMintBehavior.class, DreamBerryBehavior.class));
+                EnderMintBehavior.class, DreamBerryBehavior.class, DragonEggShellBehavior.class));
         this.platform = EndPlatform.load();
         registerFoodsAndWorld();
         registerArchaeologyAndBlocks();
@@ -226,8 +226,10 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         CropRegistry.registerAge(this, EnderMintBehavior.ID, 7, true, true,
                 net.kaleidoscope.lib.hud.BlockHudSnapshot.tr("item.kaleidoscope_end.ender_mint", "末影薄荷"));
         BlockBehaviors.register(Key.of(EnderMintBehavior.ID), EnderMintBehavior::new);
-        registerBlockShape(EnderMintBehavior.ID,
-                state -> new double[][]{{0, 0, 0, 16, (state.get(state.<Integer>getProperty("age")) + 1) * 2, 16}}, false);
+        // The mint cross texture stops at 11 px even when fully grown.
+        int[] mintHeights = {4, 4, 8, 9, 10, 11, 11, 11};
+        registerBlockShape(EnderMintBehavior.ID, state -> new double[][]{
+                {0, 0, 0, 16, mintHeights[state.get(state.<Integer>getProperty("age"))], 16}}, false);
         BlockBehaviors.register(Key.of(DragonEggShellBehavior.ID),
                 (block, config) -> new DragonEggShellBehavior(block, this, this.platform));
         registerBlockShape(DragonEggShellBehavior.ID, state -> new double[][]{{1, 0, 1, 15, 11, 15}}, true);

@@ -107,26 +107,15 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
             }
             return null;
         }
-        return snapshot(actor, hand, actor.getWorld().getKey().equals(END_DIMENSION), false);
+        return snapshot(actor, hand, actor.getWorld().getKey().equals(END_DIMENSION));
     }
 
-    private Weapon snapshot(LivingEntity actor, ItemStack hand, boolean inEnd, boolean cacheInactive) {
-        if (hand == null || hand.isEmpty() || !hand.hasItemMeta()) {
-            if (!this.weapons.isEmpty()) {
-                this.weapons.remove(actor.getUniqueId());
-            }
-            return null;
-        }
+    private Weapon snapshot(LivingEntity actor, ItemStack hand, boolean inEnd) {
         int assaultLevel = this.assault == null ? 0 : hand.getEnchantmentLevel(this.assault);
         int echoes = this.echo == null ? 0 : hand.getEnchantmentLevel(this.echo);
         boolean dragonKnife = hand.getType() == Material.NETHERITE_SWORD
                 && Items.id(hand).equals("kaleidoscope_end:dragon_tooth_knife");
         if (assaultLevel == 0 && echoes == 0 && !dragonKnife) {
-            if (cacheInactive) {
-                Weapon inactive = new Weapon(0, 0, false, inEnd, hand.clone());
-                this.weapons.put(actor.getUniqueId(), inactive);
-                return null;
-            }
             if (!this.weapons.isEmpty()) {
                 this.weapons.remove(actor.getUniqueId());
             }
@@ -155,7 +144,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         if (cached != null && cached.matches(hand, inEnd)) {
             return cached.active() ? cached : null;
         }
-        return snapshot(attacker, hand, inEnd, false);
+        return snapshot(attacker, hand, inEnd);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

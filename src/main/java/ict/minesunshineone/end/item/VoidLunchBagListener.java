@@ -76,18 +76,25 @@ public final class VoidLunchBagListener implements Listener {
         if (hand != EquipmentSlot.HAND && hand != EquipmentSlot.OFF_HAND) {
             return;
         }
+        Player player = event.getPlayer();
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            return;
+        }
         ItemStack held = event.getItem();
+        boolean eatingForm = VoidLunchBagContents.isEatingForm(held);
+        if (!eatingForm && (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1)) {
+            return;
+        }
         Block block = event.getClickedBlock();
         if (block == null) {
             return;
         }
-        Player player = event.getPlayer();
         Location at = block.getLocation();
-        if (!Bukkit.isOwnedByCurrentRegion(player) || !Bukkit.isOwnedByCurrentRegion(at)
-                || !player.isValid() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
+        if (!Bukkit.isOwnedByCurrentRegion(at) || !player.isValid() || player.isDead()
+                || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
-        if (VoidLunchBagContents.isEatingForm(held)) {
+        if (eatingForm) {
             if (block.getType() == Material.DECORATED_POT) {
                 event.setCancelled(true);
                 this.eating.restore(player);
@@ -99,9 +106,6 @@ public final class VoidLunchBagListener implements Listener {
                 event.setCancelled(true);
                 this.eating.restore(player);
             }
-            return;
-        }
-        if (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1) {
             return;
         }
         ImmutableBlockState customState = CraftEngineBlocks.getCustomBlockState(block);
@@ -218,6 +222,9 @@ public final class VoidLunchBagListener implements Listener {
         boolean bagOnCursor = VoidLunchBagContents.isBag(cursor);
         boolean bagInHotbar = VoidLunchBagContents.isBag(hotbar);
         boolean bagInOffhand = VoidLunchBagContents.isBag(offhand);
+        if (!bagInSlot && !bagOnCursor && !bagInHotbar && !bagInOffhand) {
+            return;
+        }
         if (blocksContainerNesting(event, bagInSlot, bagOnCursor, bagInHotbar, bagInOffhand, current, cursor)) {
             event.setCancelled(true);
             return;
@@ -239,8 +246,12 @@ public final class VoidLunchBagListener implements Listener {
         event.setCancelled(true);
 
         Item other = VoidLunchBagContents.wrap(bagInSlot ? cursor : current);
+        boolean extracting = ItemUtils.isEmpty(other);
+        if (!extracting && !VoidLunchBagContents.canAdd(other, this.platform)) {
+            return;
+        }
         List<Item> contents = VoidLunchBagContents.read(bag);
-        if (ItemUtils.isEmpty(other)) {
+        if (extracting) {
             Item taken = VoidLunchBagContents.extractGroup(contents);
             if (ItemUtils.isEmpty(taken)) {
                 return;
@@ -256,7 +267,7 @@ public final class VoidLunchBagListener implements Listener {
                 event.setCurrentItem(takenStack);
             }
             VoidLunchBagEating.playBundleSound(owner, Sound.ITEM_BUNDLE_REMOVE_ONE);
-        } else if (VoidLunchBagContents.canAdd(other, this.platform)) {
+        } else {
             int moved = VoidLunchBagContents.insert(contents, other);
             if (moved <= 0) {
                 return;

@@ -220,16 +220,18 @@ behavior:
 
 位于 `configuration/furniture/dragon_egg_shell.yml`，由 `DragonEggShellBehavior` 与 `DragonEggShellController` 驱动：
 
-- **8 槽展示容器**：空手/手持非容器物品右键存入（自动合并同类堆叠，最多 8 组），**潜行右键**按槽位依次取出；拒绝嵌套放入容器类物品及 `kaleidoscopecookery:fruit_basket`。
+- **8 槽展示容器**：主手持非容器物品右键存入（自动合并同类堆叠，最多 8 组），**潜行右键**按槽位依次取出；拒绝嵌套放入容器类物品及 `kaleidoscopecookery:fruit_basket`。
 - **含水与渲染**：状态包含 `waterlogged`（boolean，借 `minecraft:barrier` / `minecraft:barrier[waterlogged=true]` + `fluid_state: water`），碰撞箱 `{1,0,1,15,11,15}`，`push_reaction: immoveable`，内部物品通过 `ItemDisplaySlots` 分 2 排 × 4 列可视化陈列；支持方块注视 HUD（`EndBlockHud`）展示当前占用槽位与内容预览。
 
 ### 🌿 末影薄荷 `ender_mint`、梦境浆果藤 `dream_berry` 与紫颂花剪采
 
 - **末影薄荷（`crop/ender_mint.yml`）**：行为 `kaleidoscope_end:ender_mint`（`EnderMintBehavior`），通过 `bush_block` 限定种于 `minecraft:end_stone`。具备 `age: 0..7`，支持骨粉加速（`uniform 2..5`）与 `NativeCropGrowth` 原生随机刻；成熟（`age=7`）空手右键收割退回 `age=5`，镰刀范围收割（`EnderMintSickleListener`）退回 `age=0`；破坏享受时运加成（`extra: 1`）。在末地全群系自然生成（`worldgen/source_plants.yml`）。
-- **梦境浆果藤（`crop/dream_berry.yml`）**：头端 `kaleidoscope_end:dream_berry_head`（`berries` + `age 0..25`）与茎体 `kaleidoscope_end:dream_berry_plant`（`berries`），由 `DreamBerryBehavior`（继承 `FruitVineBehavior`，向下垂吊）驱动；物品 `kaleidoscope_end:dream_berry` 绑定 `GuardedBlockItemBehavior` 用于悬挂种植；生成于末地石底面，成熟破坏或采摘产出 `dream_berry`。
+- **梦境浆果藤（`crop/dream_berry.yml`）**：头端 `kaleidoscope_end:dream_berry_head`（`berries` + `age 0..25`）与茎体 `kaleidoscope_end:dream_berry_plant`（`berries`），由 `DreamBerryBehavior`（继承 `FruitVineBehavior`，向下垂吊）驱动；物品 `kaleidoscope_end:dream_berry` 绑定 `GuardedBlockItemBehavior` 用于悬挂种植，对空气长按右键可食用；生成于末地石底面，成熟破坏或采摘产出 `dream_berry`。
 - **紫颂花剪采（`ChorusFlowerHarvest`）**：手持原版剪刀右键原版 `minecraft:chorus_flower` 可剪下 2 片 `kaleidoscope_end:chorus_petal`（紫颂花瓣），消耗 1 点剪刀耐久并将紫颂花原位转为连通的 `minecraft:chorus_plant`（遵循 AntiGriefLib 领地保护）。
 
 ### 🍽️ 9 道末地摆盘菜（NBT 品质与 2 格宽菜肴）
+
+右键有效方块摆盘，对空气长按右键食用。双格菜需要两格都可放置。
 
 联装森罗厨房后，`configuration/block/dish_blocks.yml` 为 9 道摆盘菜挂载 `kaleidoscopecookery:source_dish`（物品挂载 `source_dish_item`），品质存于 NBT 并通过 `kaleidoscopecookery:source_dish_quality` 在满口（`bites=0`）破坏时还原：
 
@@ -247,7 +249,9 @@ behavior:
 
 ### 🍵 4 款末地茶杯与茶壶冲泡（`tea_blocks.yml`）
 
-联装后，4 款末地茶饮同时注册至 `configuration/compat/cookery.yml` 的 `tea_cup:` 与 `teapot_result:`（使用对应茶包 + 水在茶壶中 `time: 240` 冲泡，`fixed_servings: 12`），方块定义位于 `configuration/block/tea_blocks.yml`，绑定 `kaleidoscopecookery:source_teacup`（潜行右键放置 `source_teacup_item`）：
+右键有效方块摆放茶杯，对空气长按右键饮用。物品绑定 `source_teacup_item`，茶盘方块绑定 `kaleidoscopecookery:source_teacup`。
+
+`configuration/compat/cookery.yml` 的 `tea_cup:` 与 `teapot_result:` 定义 4 款茶饮。用对应茶包和水在茶壶中冲泡（`time: 240`，`fixed_servings: 12`）：
 
 | 茶饮 ID | 最大杯数（`max-cups`） | `cups` 状态数量与格式 | 对应茶包 |
 | --- | --- | --- | --- |

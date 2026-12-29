@@ -352,7 +352,7 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_end.dragon_egg_shell>
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_shell>
     model: kaleidoscope_end:item/dragon_egg_shell
     behavior:
       type: block_item
@@ -499,7 +499,7 @@ items:
         remove_components:
           - minecraft:compostable
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.plant_eat>
     model: kaleidoscope_end:item/dream_berry
     behavior:
       type: kaleidoscope_end:dream_berry
@@ -631,7 +631,7 @@ items:
     data:
       item_name: <!i><lang:item.kaleidoscope_end.ender_mint>
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.plant>
     model: kaleidoscope_end:item/ender_mint
     behavior:
       type: block_item

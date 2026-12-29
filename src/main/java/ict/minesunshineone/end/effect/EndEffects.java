@@ -177,10 +177,13 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
 
     @Override
     protected void departed(LivingEntity actor) {
-        this.voidUsers.remove(actor.getUniqueId());
-        syncVoidHook();
-        this.dreamPlayers.remove(actor.getUniqueId());
-        syncDreamHook();
+        UUID id = actor.getUniqueId();
+        if (this.voidUsers.remove(id)) {
+            syncVoidHook();
+        }
+        if (this.dreamPlayers.remove(id)) {
+            syncDreamHook();
+        }
         if (actor instanceof Player player) {
             this.dreamProjection.departed(player);
         }

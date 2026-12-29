@@ -18,7 +18,7 @@
   "item.kaleidoscope_end.dragon_tooth": "龙牙",
   "item.kaleidoscope_end.dragon_tooth.description": "击败末影龙获得",
   "block.kaleidoscope_end.dragon_egg_shell": "龙蛋壳",
-  "tooltip.kaleidoscope_end.dragon_egg_shell": "可放置",
+  "tooltip.kaleidoscope_end.dragon_egg_shell": "右键方块摆放，放好后右键存入、潜行右键取出",
   "item.kaleidoscope_end.endermite_egg": "末影螨卵",
   "item.kaleidoscope_end.ender_dragon_smithing_template": "锻造模板",
   "item.kaleidoscope_end.ender_mint": "末影薄荷",
@@ -184,8 +184,11 @@
   "config.kaleidoscope_end.void_echo.radius": "虚空回响伤害半径",
   "config.kaleidoscope_end.void_echo.radius.comment": "虚空回响范围伤害的半径（格）",
   "tooltip.kaleidoscope_end.kitchen_knife": "击杀猪/猪灵/疣猪兽获得油脂",
-  "tooltip.kaleidoscope_end.placeable": "可放置",
-  "tooltip.kaleidoscope_end.placeable_sneak": "[潜行 + 右键] 放置",
+  "tooltip.kaleidoscope_end.placeable": "右键方块摆放",
+  "tooltip.kaleidoscope_end.place_eat": "右键方块摆放，对空气长按食用",
+  "tooltip.kaleidoscope_end.plant_eat": "右键种植，对空气长按食用",
+  "tooltip.kaleidoscope_end.place_drink": "右键方块摆放，对空气长按饮用",
+  "tooltip.kaleidoscope_end.plant": "右键末地石种植",
   "category.kaleidoscope_end.foods": "食物与茶饮",
   "category.kaleidoscope_end.others": "其他物品"
 }

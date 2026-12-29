@@ -58,7 +58,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.chorus_flower_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_drink>
     model: kaleidoscope_end:item/chorus_flower_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -171,7 +171,7 @@ items:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dark_dragon_egg_stew.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/dark_dragon_egg_stew
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -198,7 +198,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dark_dragon_steak.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/dark_dragon_steak
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -306,7 +306,7 @@ items:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_custard.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/dragon_egg_custard
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -333,7 +333,7 @@ items:
         id: kaleidoscope_end:dragon_egg_shell
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_ice_cream.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/dragon_egg_ice_cream
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -372,7 +372,7 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_end.dragon_egg_shell>
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_egg_shell>
     model: kaleidoscope_end:item/dragon_egg_shell
     behavior:
       type: block_item
@@ -399,7 +399,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.dragon_head_with_sauce.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/dragon_head_with_sauce
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -530,7 +530,7 @@ items:
         remove_components:
           - minecraft:compostable
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.plant_eat>
     model: kaleidoscope_end:item/dream_berry
     behavior:
       type: kaleidoscope_end:dream_berry
@@ -576,7 +576,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.end_caterpillar_sashimi.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/end_caterpillar_sashimi
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -601,7 +601,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.end_salad.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/end_salad
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -649,7 +649,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.ender_dragon_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_drink>
     model: kaleidoscope_end:item/ender_dragon_tea
     events:
       - on: consume
@@ -679,7 +679,7 @@ items:
     data:
       item_name: <!i><lang:item.kaleidoscope_end.ender_mint>
       lore:
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.plant>
     model: kaleidoscope_end:item/ender_mint
     behavior:
       type: block_item
@@ -725,7 +725,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.ender_mint_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_drink>
     model: kaleidoscope_end:item/ender_mint_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -869,7 +869,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.optic_nerve_sweet_and_sour_pork.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/optic_nerve_sweet_and_sour_pork
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1225,7 +1225,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.void_mutton_steak.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_eat>
     model: kaleidoscope_end:item/void_mutton_steak
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1249,7 +1249,7 @@ items:
             can_always_eat: true
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_end.void_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_end.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_end.place_drink>
     model: kaleidoscope_end:item/void_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item

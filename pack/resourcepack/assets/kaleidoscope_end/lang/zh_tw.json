@@ -18,7 +18,7 @@
   "item.kaleidoscope_end.dragon_tooth": "龍牙",
   "item.kaleidoscope_end.dragon_tooth.description": "擊敗終界龍獲得",
   "block.kaleidoscope_end.dragon_egg_shell": "龍蛋殼",
-  "tooltip.kaleidoscope_end.dragon_egg_shell": "可放置",
+  "tooltip.kaleidoscope_end.dragon_egg_shell": "右鍵點方塊擺放，放好後右鍵存入、潛行右鍵取出",
   "item.kaleidoscope_end.endermite_egg": "終界蟎卵",
   "item.kaleidoscope_end.ender_dragon_smithing_template": "鍛造模板",
   "item.kaleidoscope_end.ender_mint": "終界薄荷",
@@ -184,8 +184,11 @@
   "config.kaleidoscope_end.void_echo.radius": "虛空迴響傷害半徑",
   "config.kaleidoscope_end.void_echo.radius.comment": "虛空迴響範圍傷害的半徑（格）",
   "tooltip.kaleidoscope_end.kitchen_knife": "擊殺豬/豬布林/豬布獸獲得油脂",
-  "tooltip.kaleidoscope_end.placeable": "可放置",
-  "tooltip.kaleidoscope_end.placeable_sneak": "[潛行 + 右鍵] 放置",
+  "tooltip.kaleidoscope_end.placeable": "右鍵點方塊擺放",
+  "tooltip.kaleidoscope_end.place_eat": "右鍵點方塊擺放，對空氣長按食用",
+  "tooltip.kaleidoscope_end.plant_eat": "右鍵種植，對空氣長按食用",
+  "tooltip.kaleidoscope_end.place_drink": "右鍵點方塊擺放，對空氣長按飲用",
+  "tooltip.kaleidoscope_end.plant": "右鍵點終界石種植",
   "category.kaleidoscope_end.foods": "食物與茶飲",
   "category.kaleidoscope_end.others": "其他物品"
 }

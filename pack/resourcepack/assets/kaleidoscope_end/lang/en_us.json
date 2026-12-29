@@ -18,7 +18,7 @@
   "item.kaleidoscope_end.dragon_tooth": "Dragon Tooth",
   "item.kaleidoscope_end.dragon_tooth.description": "Obtained by defeating the Ender Dragon",
   "block.kaleidoscope_end.dragon_egg_shell": "Dragon Egg Shell",
-  "tooltip.kaleidoscope_end.dragon_egg_shell": "Placeable",
+  "tooltip.kaleidoscope_end.dragon_egg_shell": "Right-click to place. Once placed, right-click to store or sneak-right-click to retrieve",
   "item.kaleidoscope_end.endermite_egg": "Endermite Egg",
   "item.kaleidoscope_end.ender_dragon_smithing_template": "Smithing Template",
   "item.kaleidoscope_end.ender_mint": "Ender Mint",
@@ -184,8 +184,11 @@
   "enchantment.kaleidoscope_end.void_shot": "Void Shot",
   "enchantment.kaleidoscope_end.void_shot.desc": "Based on enchantment level, has a chance to deal multiplied projectile damage",
   "tooltip.kaleidoscope_end.kitchen_knife": "Used to kill pigs/piglins/hoglins to get oil.",
-  "tooltip.kaleidoscope_end.placeable": "Placeable",
-  "tooltip.kaleidoscope_end.placeable_sneak": "[Sneak + Right-click] Place",
+  "tooltip.kaleidoscope_end.placeable": "Right-click a block to place",
+  "tooltip.kaleidoscope_end.place_eat": "Right-click a block to place, or hold use in the air to eat",
+  "tooltip.kaleidoscope_end.plant_eat": "Right-click to plant, or hold use in the air to eat",
+  "tooltip.kaleidoscope_end.place_drink": "Right-click a block to place, or hold use in the air to drink",
+  "tooltip.kaleidoscope_end.plant": "Right-click end stone to plant",
   "category.kaleidoscope_end.foods": "Food and Tea",
   "category.kaleidoscope_end.others": "Other Items"
 }
