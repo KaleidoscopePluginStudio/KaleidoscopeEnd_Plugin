@@ -2,9 +2,10 @@ package ict.minesunshineone.end.compat;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.effect.EndEffects;
-import net.kaleidoscope.lib.compat.ItemCompat;
 import net.kaleidoscope.lib.compat.RegistryCompat;
+import net.kaleidoscope.lib.hook.ActiveHook;
 import net.kaleidoscope.lib.util.compat.CapturedBlockWrite;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Mob;
@@ -26,15 +27,11 @@ import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.damage.CraftDamageSourceProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.item.ItemStackProxy;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.damage.DamageSource;
-import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Endermite;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -44,10 +41,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
@@ -158,22 +152,6 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public boolean hasKeyCooldown(Player player, String namespacedKey, Material fallbackMaterial) {
-        return ItemCompat.hasKeyCooldown(player, namespacedKey, fallbackMaterial);
-    }
-
-    @Override
-    public void setKeyCooldown(Player player, String namespacedKey, Material fallbackMaterial, int ticks) {
-        ItemCompat.setKeyCooldown(player, namespacedKey, fallbackMaterial, ticks);
-    }
-
-    @Override
-    public void setCloudOwner(AreaEffectCloud cloud, Object nativeOwner) {
-        ((net.minecraft.world.entity.AreaEffectCloud) BukkitAdaptor.adapt(cloud).minecraftEntity())
-                .setOwner((net.minecraft.world.entity.LivingEntity) nativeOwner);
-    }
-
-    @Override
     public Object attachEndermiteTemptGoal(Endermite mob, BooleanSupplier enabled) {
         Attribute range = TEMPT_RANGE;
         // 1.21.1 TemptGoal has a fixed 10-block range; its attribute does not exist yet.
@@ -184,13 +162,14 @@ public final class EndPlatformImpl implements EndPlatform {
             mob.registerAttribute(range);
             mob.getAttribute(range).setBaseValue(10);
         }
-        PathfinderMob raw = (PathfinderMob) BukkitAdaptor.adapt(mob).minecraftEntity();
+        PathfinderMob raw = (PathfinderMob) ((CraftEntity) mob).getHandle();
         TemptGoal goal = new TemptGoal(
                 raw,
                 1.25d,
                 stack -> enabled.getAsBoolean()
                         && stack.getItem() == Items.AMETHYST_SHARD
-                        && net.kaleidoscope.lib.item.Items.id(ItemStackUtils.asCraftMirror(stack)).equals("minecraft:amethyst_shard"),
+                        && (!stack.has(DataComponents.CUSTOM_DATA)
+                        || net.kaleidoscope.lib.item.Items.id(ItemStackUtils.asCraftMirror(stack)).equals("minecraft:amethyst_shard")),
                 false
         );
         selector(raw).addGoal(3, goal);
@@ -199,7 +178,7 @@ public final class EndPlatformImpl implements EndPlatform {
 
     @Override
     public void removeEndermiteTemptGoal(Endermite mob, Object goal) {
-        Mob raw = (Mob) BukkitAdaptor.adapt(mob).minecraftEntity();
+        Mob raw = (Mob) ((CraftEntity) mob).getHandle();
         selector(raw).removeGoal((Goal) goal);
     }
 
@@ -234,13 +213,13 @@ public final class EndPlatformImpl implements EndPlatform {
     }
 
     @Override
-    public ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier voidNeeded) {
-        return new EndEffectHooks(voidActive, voidDamage, voidNeeded);
+    public ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, boolean initiallyActive) {
+        return new EndEffectHooks(voidActive, voidDamage, initiallyActive);
     }
 
     @Override
-    public ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, BooleanSupplier dreamActive) {
-        return new DreamHooks(effects, dreamPlayers, dreamActive);
+    public ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, boolean initiallyActive) {
+        return DreamHooks.install(effects, dreamPlayers, initiallyActive);
     }
 
     @Override

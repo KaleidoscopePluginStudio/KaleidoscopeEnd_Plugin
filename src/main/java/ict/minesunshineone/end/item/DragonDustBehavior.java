@@ -1,5 +1,7 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.compat.ItemCompat;
 import net.kaleidoscope.lib.recipe.ItemPolicy;
 
 import ict.minesunshineone.end.EndPlatform;
@@ -74,11 +76,6 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
         this.platform = platform;
     }
 
-    private static boolean known(Location at) {
-        return at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
-                && Bukkit.isOwnedByCurrentRegion(at);
-    }
-
     private boolean ready(Use use) {
         return this.plugin.isEnabled()
                 && Bukkit.isOwnedByCurrentRegion(use.player)
@@ -87,28 +84,16 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
                 && use.player.getWorld() == use.at.getWorld()
                 && use.player.getGameMode() != GameMode.SPECTATOR
                 && use.player.getGameMode() != GameMode.ADVENTURE
-                && known(use.at)
+                && BlockControllers.owned(use.at)
                 && use.player.getInventory().getItem(use.slot).equals(use.held);
     }
 
     private boolean allowed(Use use, Location at) {
-        return known(at)
+        return BlockControllers.owned(at)
                 && at.getWorld() == use.at.getWorld()
                 && BukkitCraftEngine.instance().antiGriefProvider().test(use.player, Flag.INTERACT, at)
                 && BukkitCraftEngine.instance().antiGriefProvider().test(use.player, Flag.PLACE, at)
                 && ready(use);
-    }
-
-    private static boolean area(Location at, int radius) {
-        World world = at.getWorld();
-        for (int x = (at.getBlockX() - radius) >> 4; x <= ((at.getBlockX() + radius) >> 4); x++) {
-            for (int z = (at.getBlockZ() - radius) >> 4; z <= ((at.getBlockZ() + radius) >> 4); z++) {
-                if (!world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     @Override
@@ -129,7 +114,7 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
             return InteractionResult.PASS;
         }
         Use use = new Use(actor, at, slot, held);
-        if (!ready(use) || this.platform.hasKeyCooldown(actor, ID, held.getType()) || !allowed(use, at)) {
+        if (!ready(use) || ItemCompat.hasKeyCooldown(actor, ID, held.getType()) || !allowed(use, at)) {
             return InteractionResult.FAIL;
         }
         BlockData data = at.getBlock().getBlockData();
@@ -145,7 +130,7 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
             radius = crop ? 1 : 32;
         } else {
             Location side = at.clone().add(context.getClickedFace().stepX(), context.getClickedFace().stepY(), context.getClickedFace().stepZ());
-            if (!known(side)) {
+            if (!BlockControllers.owned(side)) {
                 return InteractionResult.FAIL;
             }
             if (side.getBlock().getType() != Material.WATER || !(side.getBlock().getBlockData() instanceof Levelled water) || water.getLevel() != 0) {
@@ -153,7 +138,8 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
             }
             radius = 8;
         }
-        if (!area(at, radius) || !ready(use)) {
+        if (!BlockControllers.ownedArea(at.getWorld(), at.getBlockX() - radius, at.getBlockZ() - radius,
+                at.getBlockX() + radius, at.getBlockZ() + radius) || !ready(use)) {
             return InteractionResult.FAIL;
         }
         Object level = context.getLevel().minecraftWorld();
@@ -186,12 +172,8 @@ public final class DragonDustBehavior extends ItemBehavior implements Listener {
             return InteractionResult.PASS;
         }
         if (!use.cancelled && ready(use)) {
-            this.platform.setKeyCooldown(actor, ID, held.getType(), 100);
-            if (context.getHand() == InteractionHand.MAIN_HAND) {
-                actor.swingMainHand();
-            } else {
-                actor.swingOffHand();
-            }
+            ItemCompat.setKeyCooldown(actor, ID, held.getType(), 100);
+            EndPlatform.swingHand(actor, slot);
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
     }

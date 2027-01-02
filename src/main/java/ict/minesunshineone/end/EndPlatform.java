@@ -1,15 +1,17 @@
 package ict.minesunshineone.end;
 
 import ict.minesunshineone.end.effect.EndEffects;
+import net.kaleidoscope.lib.compat.CompatLoader;
+import net.kaleidoscope.lib.hook.ActiveHook;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Direction;
 import org.bukkit.Location;
 import org.bukkit.block.BlockState;
 import org.bukkit.damage.DamageSource;
-import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Endermite;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -23,13 +25,6 @@ import java.util.function.Predicate;
  * Strongly typed boundary between Paper-1.21.1-clean End main code and multi-version NMS/ByteBuddy compat adapters.
  */
 public interface EndPlatform {
-    interface ActiveHook extends AutoCloseable {
-        void syncActive();
-
-        @Override
-        void close();
-    }
-
     interface ArchaeologyBrushHook extends AutoCloseable {
         Object createAdapter(Object blockPos, Function<Object[], Boolean> brushCallback);
 
@@ -40,12 +35,14 @@ public interface EndPlatform {
     record FoodStats(int nutrition, float saturation) { }
 
     static EndPlatform load() {
-        try {
-            return (EndPlatform) Class.forName("ict.minesunshineone.end.compat.EndPlatformImpl")
-                    .getDeclaredConstructor()
-                    .newInstance();
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Cannot load End multi-version compat adapter", error);
+        return CompatLoader.create("ict.minesunshineone.end.compat.EndPlatformImpl", EndPlatform.class);
+    }
+
+    static void swingHand(Player player, EquipmentSlot hand) {
+        if (hand == EquipmentSlot.OFF_HAND) {
+            player.swingOffHand();
+        } else {
+            player.swingMainHand();
         }
     }
 
@@ -71,12 +68,6 @@ public interface EndPlatform {
 
     Object useItemOn(Object nativeItemStack, Object nativeUseOnContext);
 
-    boolean hasKeyCooldown(Player player, String namespacedKey, org.bukkit.Material fallbackMaterial);
-
-    void setKeyCooldown(Player player, String namespacedKey, org.bukkit.Material fallbackMaterial, int ticks);
-
-    void setCloudOwner(AreaEffectCloud cloud, Object nativeOwner);
-
     Object attachEndermiteTemptGoal(Endermite mob, BooleanSupplier enabled);
 
     void removeEndermiteTemptGoal(Endermite mob, Object goal);
@@ -89,9 +80,9 @@ public interface EndPlatform {
 
     AutoCloseable installDragonBreathBucketHook(BiFunction<Object, Object, Boolean> collectCallback);
 
-    ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier voidNeeded);
+    ActiveHook installEndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, boolean initiallyActive);
 
-    ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, BooleanSupplier dreamActive);
+    ActiveHook installDreamHooks(EndEffects effects, java.util.Set<UUID> dreamPlayers, boolean initiallyActive);
 
     AutoCloseable installDragonToothSickleEnchanting(JavaPlugin plugin, boolean conchActive);
 }

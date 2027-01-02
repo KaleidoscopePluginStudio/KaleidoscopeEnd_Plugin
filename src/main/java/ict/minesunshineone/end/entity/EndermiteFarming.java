@@ -9,9 +9,9 @@ import ict.minesunshineone.end.EndPlatform;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kaleidoscope.lib.effect.EffectEntities;
 import net.kaleidoscope.lib.item.Items;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
+import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -140,7 +140,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
             return;
         }
         State state = this.states.get(mob.getUniqueId());
-        if (state == null || state.raw != BukkitAdaptor.adapt(mob).minecraftEntity()) {
+        if (state == null || state.raw != CraftEntityProxy.INSTANCE.getEntity(mob)) {
             return;
         }
         if (state.task != null) {
@@ -170,7 +170,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
         if (this.closed || !Bukkit.isOwnedByCurrentRegion(mob)) {
             return null;
         }
-        Object raw = BukkitAdaptor.adapt(mob).minecraftEntity();
+        Object raw = CraftEntityProxy.INSTANCE.getEntity(mob);
         State state = this.states.compute(mob.getUniqueId(), (id, old) -> {
             if (this.closed) {
                 return null;
@@ -388,7 +388,7 @@ public final class EndermiteFarming implements Listener, AutoCloseable {
     private void removeGoals(State state) {
         if (Bukkit.isOwnedByCurrentRegion(state.mob)
                 && state.mob.isValid()
-                && BukkitAdaptor.adapt(state.mob).minecraftEntity() == state.raw) {
+                && CraftEntityProxy.INSTANCE.getEntity(state.mob) == state.raw) {
             this.platform.removeEndermiteTemptGoal(state.mob, state.temptation);
             Bukkit.getMobGoals().removeGoal(state.mob, state);
         }

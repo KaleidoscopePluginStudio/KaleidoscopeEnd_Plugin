@@ -5,6 +5,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import ict.minesunshineone.end.effect.VoidCombatSettings;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.combat.RangedActors;
 import net.kaleidoscope.lib.compat.EquipmentChangeCompat;
 import net.kaleidoscope.lib.item.Items;
@@ -22,6 +23,8 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -56,7 +59,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         }
 
         boolean matches(ItemStack current, boolean currentInEnd) {
-            return this.inEnd == currentInEnd && this.hand != null && this.hand.equals(current);
+            return this.inEnd == currentInEnd && this.hand != null
+                    && this.hand.getType() == current.getType()
+                    && this.hand.equals(current);
         }
     }
 
@@ -164,7 +169,9 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
 
     @EventHandler
     public void added(EntityAddToWorldEvent event) {
-        if (!this.closed && event.getEntity() instanceof LivingEntity actor && Bukkit.isOwnedByCurrentRegion(actor)) {
+        if (!this.closed && (event.getEntity() instanceof Player || event.getEntity() instanceof Mob)
+                && event.getEntity() instanceof LivingEntity actor
+                && Bukkit.isOwnedByCurrentRegion(actor)) {
             snapshot(actor);
         }
     }
@@ -229,14 +236,10 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         double extra = echoTriggered ? settings.echoDamage(damage, held.echo) : 0;
         if (echoTriggered || sounds > 0) {
             this.pending.put(event, new Proc(
-                    attacker, attacker instanceof org.bukkit.entity.Player, target.getLocation(),
+                    attacker, attacker instanceof Player, target.getLocation(),
                     target.getBoundingBox().expand(settings.echoRadius()),
                     extra, echoTriggered, sounds));
         }
-    }
-
-    public static double echoDamage(double incoming, int level) {
-        return VoidCombatSettings.DEFAULTS.echoDamage(incoming, level);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -275,7 +278,7 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
         Set<UUID> hit = ConcurrentHashMap.newKeySet();
         // The source snapshots living entities in this AABB and hurts them before the primary hit commits.
         // An owned native query includes intersecting entities even when their center is outside the AABB.
-        if (isAreaOwnedByCurrentRegion(world, minX - 1, minZ - 1, maxX + 1, maxZ + 1)) {
+        if (BlockControllers.ownedArea(world, (minX - 1) << 4, (minZ - 1) << 4, (maxX + 1) << 4, (maxZ + 1) << 4)) {
             strike(proc, world.getNearbyEntities(area), hit, true);
             return;
         }
@@ -308,17 +311,6 @@ public final class VoidEnchantments implements Listener, AutoCloseable {
             SafeScheduler.runRegion(this.plugin, world, position.x, position.z,
                     () -> strikeChunk(proc, world, position.x, position.z, hit));
         }
-    }
-
-    private static boolean isAreaOwnedByCurrentRegion(World world, int minChunkX, int minChunkZ, int maxChunkX, int maxChunkZ) {
-        for (int x = minChunkX; x <= maxChunkX; x++) {
-            for (int z = minChunkZ; z <= maxChunkZ; z++) {
-                if (!Bukkit.isOwnedByCurrentRegion(world, x, z)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     private static int chunk(double coordinate) {

@@ -110,7 +110,7 @@ public final class DragonEggShellController extends BlockEntityController {
                     ItemStack give = this.items[slot];
                     this.items[slot] = ItemStack.empty();
                     changed();
-                    actor.getInventory().addItem(give).values().forEach(left -> world().dropItem(actor.getLocation(), left));
+                    Items.give(actor, give);
                     world().playSound(location(), Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, 1, 1);
                     break;
                 }
@@ -225,10 +225,6 @@ public final class DragonEggShellController extends BlockEntityController {
                 this.suppressDrops = false;
             }
         });
-    }
-
-    public void playerBreak(Player actor) {
-        // Creative break must not drop an extra dragon_egg_shell block item.
     }
 
     @Override

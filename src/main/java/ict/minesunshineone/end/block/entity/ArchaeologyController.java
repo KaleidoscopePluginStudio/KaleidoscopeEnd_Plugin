@@ -2,6 +2,7 @@ package ict.minesunshineone.end.block.entity;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.ArchaeologyBehavior;
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -40,7 +41,6 @@ import org.bukkit.inventory.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.Base64;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -68,9 +68,12 @@ public final class ArchaeologyController extends BlockEntityController {
         this.display = new ItemDisplaySlots(behavior.plugin, entity.pos, 1);
     }
 
+    private org.bukkit.World bukkitWorld() {
+        return (org.bukkit.World) this.blockEntity.world.world().platformWorld();
+    }
+
     public Location location() {
-        return new Location((org.bukkit.World) this.blockEntity.world.world().platformWorld(),
-                this.blockEntity.pos.x(), this.blockEntity.pos.y(), this.blockEntity.pos.z());
+        return BlockControllers.location(bukkitWorld(), this.blockEntity.pos);
     }
 
     private Object level() {
@@ -83,10 +86,6 @@ public final class ArchaeologyController extends BlockEntityController {
 
     public int brushes() {
         return this.brushes;
-    }
-
-    public Item loot() {
-        return this.loot.copy();
     }
 
     public boolean rolled() {
@@ -131,11 +130,13 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     private boolean valid() {
-        return this.loaded
-                && this.behavior.plugin.isEnabled()
-                && this.blockEntity.world != null
-                && Bukkit.isOwnedByCurrentRegion(location())
-                && CraftEngineBlocks.getCustomBlockState(location().getBlock()) == this.blockEntity.blockState;
+        if (!this.loaded || !this.behavior.plugin.isEnabled() || this.blockEntity.world == null) {
+            return false;
+        }
+        org.bukkit.World world = bukkitWorld();
+        BlockPos pos = this.blockEntity.pos;
+        return BlockControllers.owned(world, pos)
+                && CraftEngineBlocks.getCustomBlockState(world.getBlockAt(pos.x(), pos.y(), pos.z())) == this.blockEntity.blockState;
     }
 
     private void changed() {
@@ -211,7 +212,7 @@ public final class ArchaeologyController extends BlockEntityController {
         if (mode == GameMode.SPECTATOR || mode == GameMode.ADVENTURE) {
             return false;
         }
-        return actor.getWorld() == location().getWorld() && actor.getLocation().distanceSquared(before) == 0;
+        return actor.getWorld() == bukkitWorld() && actor.getLocation().distanceSquared(before) == 0;
     }
 
     private static boolean isHoldingSameBrush(org.bukkit.entity.Player actor, ItemStack tool) {
@@ -241,13 +242,17 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     public boolean brush(long now, org.bukkit.entity.Player actor, Direction direction, ItemStack tool) {
-        if (!valid() || !Bukkit.isOwnedByCurrentRegion(actor) || tool.getType() != Material.BRUSH || actor.getWorld() != location().getWorld()) {
+        if (!valid() || !Bukkit.isOwnedByCurrentRegion(actor) || tool.getType() != Material.BRUSH || actor.getWorld() != bukkitWorld()) {
             return false;
         }
         ImmutableBlockState expected = this.blockEntity.blockState;
         Location before = actor.getLocation();
         Location at = location();
-        if (!unchanged(actor, before, expected, tool) || actor.getEyeLocation().distanceSquared(at.clone().add(0.5, 0.5, 0.5)) > 64) {
+        Location eye = actor.getEyeLocation();
+        double dx = eye.getX() - (at.getBlockX() + 0.5);
+        double dy = eye.getY() - (at.getBlockY() + 0.5);
+        double dz = eye.getZ() - (at.getBlockZ() + 0.5);
+        if (!unchanged(actor, before, expected, tool) || dx * dx + dy * dy + dz * dz > 64) {
             return false;
         }
         if (!passesAntiGrief(actor, before, at, expected, tool)) {
@@ -506,15 +511,13 @@ public final class ArchaeologyController extends BlockEntityController {
     }
 
     public static ArchaeologyController at(Location at) {
-        if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) || !Bukkit.isOwnedByCurrentRegion(at)) {
+        if (!BlockControllers.owned(at)) {
             return null;
         }
         ImmutableBlockState state = CraftEngineBlocks.getCustomBlockState(at.getBlock());
         if (ArchaeologyBehavior.from(state) == null) {
             return null;
         }
-        BlockEntity entity = BukkitAdaptor.adapt(at.getWorld()).storageWorld()
-                .getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()), true);
-        return entity == null ? null : entity.controller.get(ArchaeologyController.class, 0);
+        return BlockControllers.interactive(at, ArchaeologyController.class);
     }
 }

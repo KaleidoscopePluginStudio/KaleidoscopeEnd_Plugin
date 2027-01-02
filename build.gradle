@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('27.1.1').get()
+version = providers.gradleProperty('version').orElse('27.1.2').get()
 
 repositories {
     mavenLocal()
@@ -18,8 +18,8 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.12').get()
-def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('27.1.1').get()
-def kaleidoscopeCookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse('27.1.1').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('27.1.2').get()
+def kaleidoscopeCookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse('27.1.2').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 def detectServerJar = { File home ->
@@ -110,6 +110,7 @@ def bundleCraftEnginePack = tasks.register('bundleCraftEnginePack', Zip) {
 }
 
 processResources {
+    inputs.property('pluginVersion', project.version.toString())
     from(bundleCraftEnginePack.flatMap { it.archiveFile })
     filesMatching(['paper-plugin.yml']) { expand(version: project.version) }
 }

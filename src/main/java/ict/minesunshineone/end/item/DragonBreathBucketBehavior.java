@@ -1,8 +1,8 @@
 package ict.minesunshineone.end.item;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.recipe.ItemPolicy;
 
-import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -53,7 +53,7 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
     private final ThreadLocal<Boolean> active = new ThreadLocal<>();
     private final DragonBreathPourFence pourFence = new DragonBreathPourFence();
 
-    public DragonBreathBucketBehavior(EndPlatform platform) {
+    public DragonBreathBucketBehavior() {
     }
 
     private record Use(Player actor, EquipmentSlot slot, ItemStack held, Location before) {
@@ -72,26 +72,10 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         return slot == EquipmentSlot.HAND ? actor.getInventory().getHeldItemSlot() : -1;
     }
 
-    private static boolean known(Location at) {
-        return at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
-                && Bukkit.isOwnedByCurrentRegion(at);
-    }
-
     private static boolean allowed(Use use, Location at) {
-        return known(at)
+        return BlockControllers.owned(at)
                 && BukkitCraftEngine.instance().antiGriefProvider().test(use.actor, Flag.INTERACT, at)
                 && use.ready();
-    }
-
-    private static boolean owned(World world, BoundingBox box) {
-        for (int x = ((int) Math.floor(box.getMinX())) >> 4; x <= ((int) Math.floor(box.getMaxX())) >> 4; x++) {
-            for (int z = ((int) Math.floor(box.getMinZ())) >> 4; z <= ((int) Math.floor(box.getMaxZ())) >> 4; z++) {
-                if (!world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     private static boolean allowedArea(Use use, Location center, float radius) {
@@ -145,7 +129,8 @@ public final class DragonBreathBucketBehavior extends ItemBehavior implements Li
         }
         BoundingBox box = actor.getBoundingBox().expand(2);
         World world = actor.getWorld();
-        if (!owned(world, box)) {
+        if (!BlockControllers.ownedArea(world, (int) Math.floor(box.getMinX()), (int) Math.floor(box.getMinZ()),
+                (int) Math.floor(box.getMaxX()), (int) Math.floor(box.getMaxZ()))) {
             return null;
         }
         this.active.set(true);

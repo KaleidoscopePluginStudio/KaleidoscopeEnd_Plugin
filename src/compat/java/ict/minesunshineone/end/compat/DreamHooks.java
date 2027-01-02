@@ -1,8 +1,8 @@
 package ict.minesunshineone.end.compat;
 
-import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.effect.EndEffects;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
+import net.kaleidoscope.lib.hook.ActiveHook;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +14,6 @@ import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -27,22 +26,13 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  * Fast-paths on activeMask (~0.5ns when 0 Dream players), instanceof Player, and direct dreamPlayers Set membership
  * with pre-allocated typed dispatch callbacks so hot paths allocate zero Object[] arrays and zero boxed Booleans.
  */
-final class DreamHooks implements EndPlatform.ActiveHook {
+final class DreamHooks {
     public static final String KEY_DREAM = "kaleidoscope_end:dream";
 
-    // Fixed dispatch table indices stored once in the hook slot (zero per-call allocations).
-    public static final int IDX_DREAM_PLAYERS = 0;
-    public static final int IDX_SUPPRESS_VISUAL_STATE = 1;
-    public static final int IDX_UPDATE_SWIMMING = 2;
-    public static final int IDX_SHOULD_TRAVEL_IN_FLUID = 3;
-    public static final int IDX_TRAVEL_IN_FLUID = 4;
-    public static final int IDX_LEGACY_TRAVEL = 5;
-    public static final int IDX_PLAYER_TRAVEL = 6;
+    private DreamHooks() {
+    }
 
-    private final NativeHookInstaller.SlottedHook hook;
-    private final BooleanSupplier activeCheck;
-
-    DreamHooks(EndEffects effects, Set<UUID> dreamPlayers, BooleanSupplier activeCheck) {
+    static ActiveHook install(EndEffects effects, Set<UUID> dreamPlayers, boolean initiallyActive) {
         boolean splitFluidTravel = hasSplitFluidTravel();
         try {
             Entity.class.getDeclaredMethod("updateSwimming");
@@ -58,7 +48,6 @@ final class DreamHooks implements EndPlatform.ActiveHook {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native dream signatures changed", error);
         }
-        this.activeCheck = activeCheck;
         Object[] dispatch = new Object[]{
                 dreamPlayers,
                 (Predicate<Object>) actor -> DreamNativeAccess.suppressVisualState(effects, actor),
@@ -68,7 +57,7 @@ final class DreamHooks implements EndPlatform.ActiveHook {
                 (BiPredicate<Object, Object>) (actor, vec) -> DreamNativeAccess.legacyTravel(effects, actor, vec),
                 (Consumer<Object>) actor -> DreamNativeAccess.playerTravel(effects, actor)
         };
-        this.hook = NativeHookInstaller.installSlotted(
+        return NativeHookInstaller.installSlotted(
                 LivingEntity.class.getClassLoader(),
                 KEY_DREAM,
                 dispatch,
@@ -78,7 +67,7 @@ final class DreamHooks implements EndPlatform.ActiveHook {
                         "net.minecraft.world.entity.player.Player"),
                 3,
                 false,
-                activeCheck.getAsBoolean(),
+                initiallyActive,
                 slot -> (builder, type, loader, module, domain) -> {
                     if (type.getName().endsWith(".Player")) {
                         return builder.visit(NativeHookInstaller.adviceForSlot(TravelAdvice.class, slot)
@@ -111,16 +100,6 @@ final class DreamHooks implements EndPlatform.ActiveHook {
         } catch (NoSuchMethodException absentBefore1_21_5) {
             return false;
         }
-    }
-
-    @Override
-    public void syncActive() {
-        this.hook.setActive(this.activeCheck.getAsBoolean());
-    }
-
-    @Override
-    public void close() {
-        this.hook.close();
     }
 
     public static final class SuppressVisualStateAdvice {

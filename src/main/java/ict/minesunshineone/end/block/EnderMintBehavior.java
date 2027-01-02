@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.block;
 
+import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.recipe.CropLoot;
 import net.kaleidoscope.lib.recipe.CropSettings;
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
@@ -48,9 +49,19 @@ import org.bukkit.inventory.ItemStack;
 /** Native random ticks only; mature plants have no ticking work or block entity. */
 public final class EnderMintBehavior extends BukkitBlockBehavior implements BonemealableBlock, RandomTickBlock {
     public static final String ID = "kaleidoscope_end:ender_mint";
+    private static volatile org.bukkit.block.data.BlockData airData;
 
     private final IntegerProperty age;
     private final CropBlockBehavior bonemeal;
+
+    private static org.bukkit.block.data.BlockData airData() {
+        var cached = airData;
+        if (cached == null) {
+            cached = Material.AIR.createBlockData();
+            airData = cached;
+        }
+        return cached;
+    }
 
     public EnderMintBehavior(BlockDefinition block, ConfigSection section) {
         super(block);
@@ -108,37 +119,37 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
         }
         BlockPos pos = LocationUtils.fromBlockPos(args[2]);
         World world = LevelProxy.INSTANCE.getWorld(args[1]);
-        Location at = new Location(world, pos.x(), pos.y(), pos.z());
+        org.bukkit.block.Block bukkitBlock = world.getBlockAt(pos.x(), pos.y(), pos.z());
         if (!Bukkit.isOwnedByCurrentRegion(entity)
-                || !Bukkit.isOwnedByCurrentRegion(at)
+                || !Bukkit.isOwnedByCurrentRegion(bukkitBlock)
                 || !entity.isValid()
                 || entity.isDead()
                 || entity.getWorld() != world) {
             return;
         }
         ImmutableBlockState state = BlockStateUtils.getNullableCustomBlockState(args[0]);
-        if (from(state) != this || CraftEngineBlocks.getCustomBlockState(at.getBlock()) != state) {
+        if (from(state) != this || CraftEngineBlocks.getCustomBlockState(bukkitBlock) != state) {
             return;
         }
-        if (!new EntityInsideBlockEvent(entity, at.getBlock()).callEvent()
+        if (!new EntityInsideBlockEvent(entity, bukkitBlock).callEvent()
                 || !Bukkit.isOwnedByCurrentRegion(entity)
-                || !Bukkit.isOwnedByCurrentRegion(at)
+                || !Bukkit.isOwnedByCurrentRegion(bukkitBlock)
                 || !entity.isValid()
                 || entity.isDead()
                 || entity.getWorld() != world
-                || CraftEngineBlocks.getCustomBlockState(at.getBlock()) != state) {
+                || CraftEngineBlocks.getCustomBlockState(bukkitBlock) != state) {
             return;
         }
-        EntityChangeBlockEvent event = new EntityChangeBlockEvent(entity, at.getBlock(), Material.AIR.createBlockData());
+        EntityChangeBlockEvent event = new EntityChangeBlockEvent(entity, bukkitBlock, airData());
         event.setCancelled(!GameRuleCompat.mobGriefing(world));
         event.callEvent();
         if (!event.isCancelled()
                 && Bukkit.isOwnedByCurrentRegion(entity)
-                && Bukkit.isOwnedByCurrentRegion(at)
+                && Bukkit.isOwnedByCurrentRegion(bukkitBlock)
                 && entity.isValid()
                 && !entity.isDead()
                 && entity.getWorld() == world
-                && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state) {
+                && CraftEngineBlocks.getCustomBlockState(bukkitBlock) == state) {
             LevelWriterProxy.INSTANCE.destroyBlock(args[1], args[2], true);
         }
     }
@@ -224,11 +235,7 @@ public final class EnderMintBehavior extends BukkitBlockBehavior implements Bone
             }
         }
         world.playBlockSound(center, Key.of("minecraft:block.crop.break"), 1, 1);
-        if (hand == EquipmentSlot.OFF_HAND) {
-            actor.swingOffHand();
-        } else {
-            actor.swingMainHand();
-        }
+        EndPlatform.swingHand(actor, hand);
         return true;
     }
 

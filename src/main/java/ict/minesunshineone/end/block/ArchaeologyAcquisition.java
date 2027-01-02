@@ -28,14 +28,6 @@ public final class ArchaeologyAcquisition implements Listener {
     private final BooleanSupplier generation;
     private final BooleanSupplier inventoryConversion;
 
-    public ArchaeologyAcquisition(JavaPlugin plugin) {
-        this(plugin, () -> true);
-    }
-
-    public ArchaeologyAcquisition(JavaPlugin plugin, BooleanSupplier enabled) {
-        this(plugin, enabled, enabled);
-    }
-
     public ArchaeologyAcquisition(JavaPlugin plugin, BooleanSupplier generation, BooleanSupplier inventoryConversion) {
         this.plugin = plugin;
         this.generation = Objects.requireNonNull(generation);

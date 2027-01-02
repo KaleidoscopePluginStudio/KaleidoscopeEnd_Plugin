@@ -6,10 +6,9 @@ import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.cookery.api.ItemTags;
 import net.kaleidoscope.cookery.item.LunchBagContents;
 import net.kaleidoscope.lib.compat.DataComponentCompat;
+import net.kaleidoscope.lib.item.ContainerGuards;
 import net.kaleidoscope.lib.item.Items;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import net.kaleidoscope.lib.ui.GuiIcons;
 import net.momirealms.craftengine.bukkit.item.BukkitItemManager;
 import net.momirealms.craftengine.bukkit.item.DataComponentTypes;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -19,12 +18,15 @@ import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.util.VersionHelper;
+import net.momirealms.craftengine.libraries.adventure.text.Component;
+import net.momirealms.craftengine.libraries.adventure.text.format.NamedTextColor;
+import net.momirealms.craftengine.libraries.adventure.text.format.TextDecoration;
 import net.momirealms.craftengine.libraries.nbt.ByteTag;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.libraries.nbt.ListTag;
 import net.momirealms.craftengine.libraries.nbt.Tag;
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +46,6 @@ public final class VoidLunchBagContents {
 
     public static final int MAX_STACK_GROUPS = 256;
     public static final int MAX_SERIALIZED_BYTES = 262_144;
-
     private static final String STORAGE_KEY = "kaleidoscope_end_void_lunch_bag";
     private static final String K_DATA_VERSION = "data_version";
     private static final String K_ITEMS = "items";
@@ -55,12 +56,23 @@ public final class VoidLunchBagContents {
     private static final Object CONSUMABLE = DataComponentTypes.byId(DataComponentKeys.CONSUMABLE);
     private static final Object ITEM_MODEL = DataComponentTypes.byId(DataComponentKeys.ITEM_MODEL);
     private static final Object CUSTOM_MODEL_DATA = DataComponentTypes.byId(DataComponentKeys.CUSTOM_MODEL_DATA);
-    private static final Object LORE = DataComponentTypes.byId(DataComponentKeys.LORE);
+
+    private static final Component LORE_LINE_1 = Component.translatable("tooltip.kaleidoscope_end.void_lunch_bag.line1", NamedTextColor.GRAY)
+            .decoration(TextDecoration.ITALIC, false);
+    private static final Component LORE_LINE_2 = Component.translatable("tooltip.kaleidoscope_end.void_lunch_bag.line2", NamedTextColor.GRAY)
+            .decoration(TextDecoration.ITALIC, false);
+    private static final List<Component> EMPTY_LORE = List.of(LORE_LINE_1, LORE_LINE_2);
 
     public enum UseMode {
         NONE,
         EAT,
         DRINK
+    }
+
+    public enum SlotForm {
+        NONE,
+        BAG,
+        EATING
     }
 
     private VoidLunchBagContents() { }
@@ -77,8 +89,22 @@ public final class VoidLunchBagContents {
         return !ItemUtils.isEmpty(item) && ID_KEY.equals(item.id());
     }
 
+    public static SlotForm classify(ItemStack stack) {
+        if (stack == null || stack.getType() != Material.PAPER || !stack.hasItemMeta()) {
+            return SlotForm.NONE;
+        }
+        String id = Items.id(stack);
+        if (ID.equals(id)) {
+            return SlotForm.BAG;
+        }
+        if (EATING_ID.equals(id) || DRINKING_ID.equals(id)) {
+            return SlotForm.EATING;
+        }
+        return SlotForm.NONE;
+    }
+
     public static boolean isBag(ItemStack stack) {
-        return stack != null && stack.getType() == org.bukkit.Material.PAPER && ID.equals(Items.id(stack));
+        return classify(stack) == SlotForm.BAG;
     }
 
     public static boolean isEatingForm(Item item) {
@@ -90,15 +116,11 @@ public final class VoidLunchBagContents {
     }
 
     public static boolean isEatingForm(ItemStack stack) {
-        if (stack == null || stack.getType() != org.bukkit.Material.PAPER) {
-            return false;
-        }
-        String id = Items.id(stack);
-        return EATING_ID.equals(id) || DRINKING_ID.equals(id);
+        return classify(stack) == SlotForm.EATING;
     }
 
     public static boolean isAnyBagForm(ItemStack stack) {
-        return isBag(stack) || isEatingForm(stack);
+        return classify(stack) != SlotForm.NONE;
     }
 
     public static boolean isCustomDrink(Item food) {
@@ -116,8 +138,7 @@ public final class VoidLunchBagContents {
                 || LunchBagContents.isLunchBag(food) || LunchBagContents.isEatingForm(food)) {
             return false;
         }
-        if (food.hasComponent(DataComponentTypes.CONTAINER)
-                || food.hasComponent(DataComponentTypes.BUNDLE_CONTENTS)
+        if (ContainerGuards.isNestedContainer(food)
                 || ItemTags.instance().matchesId(LunchBagContents.BLACKLIST_TAG, food.id())) {
             return false;
         }
@@ -125,14 +146,6 @@ public final class VoidLunchBagContents {
         if (bukkit == null || bukkit.isEmpty() || !platform.canFitInsideContainer(bukkit)) {
             return false;
         }
-        return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId()) || isCustomDrink(food);
-    }
-
-    public static boolean canConsume(Item food) {
-        if (ItemUtils.isEmpty(food)) {
-            return false;
-        }
-        ItemStack bukkit = ItemStackUtils.getBukkitStack(food);
         return DataComponentCompat.hasFood(bukkit) || POTION_KEY.equals(food.vanillaId()) || isCustomDrink(food);
     }
 
@@ -269,6 +282,32 @@ public final class VoidLunchBagContents {
                 && bagStack.serializeAsBytes().length > MAX_SERIALIZED_BYTES;
     }
 
+    // A damaged storage list must not be silently shortened by the permissive display reader.
+    static List<Item> readForTransfer(Item bag) {
+        Tag raw = bag.getSparrowTag(STORAGE_KEY);
+        if (raw == null) return new ArrayList<>();
+        if (!(raw instanceof CompoundTag data) || !(data.get(K_ITEMS) instanceof ListTag stored)
+                || stored.size() > MAX_STACK_GROUPS) return null;
+        List<Item> items = read(bag);
+        if (items.size() != stored.size()) return null;
+        for (Item item : items) if (item.count() > item.maxStackSize()) return null;
+        return items;
+    }
+
+    /** Stage a whole batch once. The limit applies to the final stack, including generated lore and model data. */
+    static ItemStack prepareTransfer(Item original, List<Item> contents) {
+        if (!isBag(original) || original.count() != 1 || contents.size() > MAX_STACK_GROUPS) return null;
+        Item copy = original.copyWithCount(1);
+        write(copy, contents);
+        if (!contents.isEmpty()) {
+            Tag raw = copy.getSparrowTag(STORAGE_KEY);
+            if (!(raw instanceof CompoundTag data) || !(data.get(K_ITEMS) instanceof ListTag saved)
+                    || saved.size() != contents.size()) return null;
+        }
+        ItemStack prepared = ItemStackUtils.getBukkitStack(copy);
+        return prepared == null || prepared.isEmpty() || exceedsSerializedBudget(prepared) ? null : prepared;
+    }
+
     /** Removes and returns the first non-empty stack group from contents. */
     public static Item extractGroup(List<Item> contents) {
         for (int i = 0; i < contents.size(); i++) {
@@ -282,7 +321,8 @@ public final class VoidLunchBagContents {
     }
 
     public static List<Item> removeAll(Item bag) {
-        List<Item> items = read(bag);
+        List<Item> items = readForTransfer(bag);
+        if (items == null) return List.of();
         if (!items.isEmpty()) {
             write(bag, List.of());
         }
@@ -331,45 +371,45 @@ public final class VoidLunchBagContents {
     }
 
     /**
-     * Migrates any legacy minecraft:bundle_contents carried over when smithing
-     * kaleidoscopecookery:transmutation_lunch_bag into kaleidoscope_end:void_lunch_bag.
+     * Preview only: never mutate either input. A null result prevents smithing from consuming the base.
+     * Some servers forward bundle_contents to the result and some do not. Never count both copies.
      */
-    public static void migrateLegacyBundleContents(Item bag, EndPlatform platform) {
-        if (!isBag(bag)) {
-            return;
+    public static ItemStack prepareSmithingResult(Item result, Item base, EndPlatform platform) {
+        if (!isBag(result) || result.count() != 1) return null;
+        Tag legacy = result.getComponentAsSparrowTag(DataComponentTypes.BUNDLE_CONTENTS);
+        if (!ItemUtils.isEmpty(base) && LunchBagContents.isLunchBag(base)) {
+            if (base.count() != 1) return null;
+            Tag source = base.getComponentAsSparrowTag(DataComponentTypes.BUNDLE_CONTENTS);
+            if (source == null && base.hasComponent(DataComponentTypes.BUNDLE_CONTENTS)) return null;
+            if (legacy != null && !legacy.equals(source)) return null;
+            legacy = source;
         }
-        Tag raw = bag.getComponentAsSparrowTag(DataComponentTypes.BUNDLE_CONTENTS);
-        if (!(raw instanceof ListTag list)) {
-            return;
-        }
-        List<Item> contents = read(bag);
-        int version = Config.itemDataFixerUpperFallbackVersion();
-        for (Tag itemTag : list) {
-            Object parsed = ItemStackUtils.parseMinecraftItem(itemTag, version);
-            if (parsed != null) {
-                Item candidate = ItemStackUtils.wrap(parsed);
-                if (canAdd(candidate, platform)) {
-                    List<Item> snapshot = new ArrayList<>(contents.size());
-                    for (Item existing : contents) {
-                        if (!ItemUtils.isEmpty(existing)) {
-                            snapshot.add(existing.copyWithCount(existing.count()));
-                        }
-                    }
-                    int moved = insert(contents, candidate);
-                    if (moved > 0) {
-                        Item probe = bag.copyWithCount(1);
-                        probe.removeComponent(DataComponentTypes.BUNDLE_CONTENTS);
-                        write(probe, contents, false);
-                        if (exceedsSerializedBudget(ItemStackUtils.getBukkitStack(probe))) {
-                            contents = snapshot;
-                            break;
-                        }
-                    }
-                }
+        if (legacy == null && result.hasComponent(DataComponentTypes.BUNDLE_CONTENTS)) return null;
+        if (legacy != null && !(legacy instanceof ListTag)) return null;
+        List<Item> contents = readForTransfer(result);
+        if (contents == null) return null;
+        if (legacy instanceof ListTag list) {
+            int version = Config.itemDataFixerUpperFallbackVersion();
+            for (Tag itemTag : list) {
+                Object parsed = ItemStackUtils.parseMinecraftItem(itemTag, version);
+                if (parsed == null) return null;
+                Item item = ItemStackUtils.wrap(parsed);
+                if (!canAdd(item, platform) || item.count() > item.maxStackSize()
+                        || insert(contents, item) != item.count()) return null;
             }
         }
-        bag.removeComponent(DataComponentTypes.BUNDLE_CONTENTS);
-        write(bag, contents);
+        Item candidate = result.copyWithCount(1);
+        candidate.removeComponent(DataComponentTypes.BUNDLE_CONTENTS);
+        ItemStack prepared = prepareTransfer(candidate, contents);
+        if (prepared == null) return null;
+        // Verify that the codec round-trips every stack and its components before accepting the preview.
+        List<Item> decoded = readForTransfer(wrap(prepared));
+        if (decoded == null || decoded.size() != contents.size()) return null;
+        for (int i = 0; i < contents.size(); i++) {
+            Item expected = contents.get(i), actual = decoded.get(i);
+            if (expected.count() != actual.count() || !expected.isSimilar(actual)) return null;
+        }
+        return prepared;
     }
 
     public static void syncPresentation(Item bag, List<Item> contents) {
@@ -400,72 +440,44 @@ public final class VoidLunchBagContents {
     }
 
     private static void syncLore(Item bag, List<Item> contents) {
-        if (LORE == null) {
+        if (contents.isEmpty()) {
+            bag.loreComponent(EMPTY_LORE);
             return;
         }
-        List<Component> lore = new ArrayList<>();
-        lore.add(Component.translatable("tooltip.kaleidoscope_end.void_lunch_bag.line1", NamedTextColor.GRAY)
-                .decoration(TextDecoration.ITALIC, false));
-        lore.add(Component.translatable("tooltip.kaleidoscope_end.void_lunch_bag.line2", NamedTextColor.GRAY)
+        int previewCount = Math.min(contents.size(), MAX_PREVIEW_LINES);
+        List<Component> lore = new ArrayList<>(4 + previewCount + (contents.size() > MAX_PREVIEW_LINES ? 1 : 0));
+        lore.add(LORE_LINE_1);
+        lore.add(LORE_LINE_2);
+
+        long totalCount = 0;
+        for (Item item : contents) {
+            totalCount += item.count();
+        }
+        lore.add(Component.empty());
+        lore.add(Component.translatable(
+                        "tooltip.kaleidoscope_end.void_lunch_bag.stored",
+                        NamedTextColor.LIGHT_PURPLE,
+                        Component.text(contents.size()),
+                        Component.text(totalCount))
                 .decoration(TextDecoration.ITALIC, false));
 
-        if (!contents.isEmpty()) {
-            long totalCount = 0;
-            for (Item item : contents) {
-                totalCount += item.count();
-            }
-            lore.add(Component.empty());
-            lore.add(Component.translatable(
-                            "tooltip.kaleidoscope_end.void_lunch_bag.stored",
-                            NamedTextColor.LIGHT_PURPLE,
-                            Component.text(contents.size()),
-                            Component.text(totalCount))
+        for (int i = 0; i < previewCount; i++) {
+            Item entry = contents.get(i);
+            Component name = GuiIcons.itemDisplayComponent(entry, entry.id())
+                    .decoration(TextDecoration.ITALIC, false)
+                    .colorIfAbsent(NamedTextColor.WHITE);
+            lore.add(Component.text("• ", NamedTextColor.DARK_GRAY)
+                    .append(name)
+                    .append(Component.text(" ×" + entry.count(), NamedTextColor.GRAY))
                     .decoration(TextDecoration.ITALIC, false));
-
-            int previewCount = Math.min(contents.size(), MAX_PREVIEW_LINES);
-            for (int i = 0; i < previewCount; i++) {
-                Item entry = contents.get(i);
-                Component name = displayNameOf(entry).colorIfAbsent(NamedTextColor.WHITE);
-                lore.add(Component.text("• ", NamedTextColor.DARK_GRAY)
-                        .append(name)
-                        .append(Component.text(" ×" + entry.count(), NamedTextColor.GRAY))
-                        .decoration(TextDecoration.ITALIC, false));
-            }
-            if (contents.size() > MAX_PREVIEW_LINES) {
-                lore.add(Component.translatable(
-                                "tooltip.kaleidoscope_end.void_lunch_bag.more",
-                                NamedTextColor.DARK_GRAY,
-                                Component.text(contents.size() - MAX_PREVIEW_LINES))
-                        .decoration(TextDecoration.ITALIC, false));
-            }
         }
-
-        ItemStack carrier = ItemStack.of(org.bukkit.Material.PAPER);
-        ItemMeta meta = carrier.getItemMeta();
-        if (meta != null) {
-            meta.lore(lore);
-            carrier.setItemMeta(meta);
-            Object loreComponent = BukkitItemManager.instance().wrap(carrier).getExactComponent(LORE);
-            if (loreComponent != null) {
-                bag.setExactComponent(LORE, loreComponent);
-            }
+        if (contents.size() > MAX_PREVIEW_LINES) {
+            lore.add(Component.translatable(
+                            "tooltip.kaleidoscope_end.void_lunch_bag.more",
+                            NamedTextColor.DARK_GRAY,
+                            Component.text(contents.size() - MAX_PREVIEW_LINES))
+                    .decoration(TextDecoration.ITALIC, false));
         }
-    }
-
-    private static Component displayNameOf(Item item) {
-        ItemStack bukkit = ItemStackUtils.getBukkitStack(item);
-        ItemMeta meta = bukkit.getItemMeta();
-        if (meta != null) {
-            if (meta.hasDisplayName()) {
-                Component display = meta.displayName();
-                if (display != null) {
-                    return display.decoration(TextDecoration.ITALIC, false);
-                }
-            }
-            if (meta.hasItemName()) {
-                return meta.itemName().decoration(TextDecoration.ITALIC, false);
-            }
-        }
-        return Component.translatable(bukkit.translationKey());
+        bag.loreComponent(lore);
     }
 }

@@ -27,6 +27,7 @@ import ict.minesunshineone.end.ui.EndRecipeGuide;
 import net.kaleidoscope.lib.block.GuardedBlockItemBehavior;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
+import net.kaleidoscope.lib.hook.ActiveHook;
 import net.kaleidoscope.lib.hud.BlockHudService;
 import net.kaleidoscope.lib.item.WalkerEnchantments;
 import net.kaleidoscope.lib.block.CropRegistry;
@@ -108,7 +109,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 14;
+        return 18;
     }
 
     @Override
@@ -200,7 +201,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
                 () -> features().enabled("suspicious-dragon-egg-generation", legacyEggSwitch.getAsBoolean()),
                 () -> features().enabled("suspicious-dragon-egg-inventory-conversion", legacyEggSwitch.getAsBoolean())), this);
 
-        DragonBreathBucketBehavior breathBucket = manage(new DragonBreathBucketBehavior(this.platform));
+        DragonBreathBucketBehavior breathBucket = manage(new DragonBreathBucketBehavior());
         ItemBehaviors.register(Key.of(DragonBreathBucketBehavior.ID), (pack, path, id, config) -> breathBucket);
         getServer().getPluginManager().registerEvents(breathBucket, this);
         manage(this.platform.installDragonBreathBucketHook(breathBucket::collect));
@@ -221,7 +222,7 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         VoidLunchBagEating voidLunchBagEating = new VoidLunchBagEating(this, this.platform);
         VoidLunchBagBehavior voidLunchBagBehavior = new VoidLunchBagBehavior(voidLunchBagEating);
         ItemBehaviors.register(VoidLunchBagContents.ID_KEY, (pack, path, id, config) -> voidLunchBagBehavior);
-        getServer().getPluginManager().registerEvents(new VoidLunchBagListener(this.platform, voidLunchBagEating), this);
+        getServer().getPluginManager().registerEvents(new VoidLunchBagListener(this, voidLunchBagEating), this);
 
         CropRegistry.registerAge(this, EnderMintBehavior.ID, 7, true, true,
                 net.kaleidoscope.lib.hud.BlockHudSnapshot.tr("item.kaleidoscope_end.ender_mint", "末影薄荷"));
@@ -262,12 +263,12 @@ public final class KaleidoscopeEndPlugin extends AddonPlugin {
         DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.ARMOR, false);
         DamageArmorHooks.instance().setActive(this, DamageArmorHooks.Stage.MAGIC, false);
 
-        EndPlatform.ActiveHook effectHooks = manage(this.platform.installEndEffectHooks(
-                this.effects::preventsDeath, this.effects::voidMagicDamage, this.effects::voidNeeded));
-        this.effects.onVoidUsersChanged(effectHooks::syncActive);
-        EndPlatform.ActiveHook dreamHooks = manage(this.platform.installDreamHooks(
-                this.effects, this.effects.dreamPlayers(), this.effects::dreamNeeded));
-        this.effects.onDreamUsersChanged(dreamHooks::syncActive);
+        ActiveHook effectHooks = manage(this.platform.installEndEffectHooks(
+                this.effects::preventsDeath, this.effects::voidMagicDamage, this.effects.voidNeeded()));
+        this.effects.onVoidUsersChanged(() -> effectHooks.setActive(this.effects.voidNeeded()));
+        ActiveHook dreamHooks = manage(this.platform.installDreamHooks(
+                this.effects, this.effects.dreamPlayers(), this.effects.dreamNeeded()));
+        this.effects.onDreamUsersChanged(() -> dreamHooks.setActive(this.effects.dreamNeeded()));
         this.effects.start();
     }
 }

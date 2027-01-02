@@ -6,6 +6,7 @@ import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
 import net.kaleidoscope.lib.combat.DamageArmorHooks;
 import net.kaleidoscope.lib.combat.RangedActors;
+import net.kaleidoscope.lib.compat.DamageCompat;
 import net.kaleidoscope.lib.effect.EffectCategory;
 import net.kaleidoscope.lib.effect.EffectService;
 import org.bukkit.damage.DamageSource;
@@ -293,32 +294,27 @@ public final class EndEffects extends LivingEffects implements AutoCloseable {
         return (float) policy.mintMultiplier();
     }
 
-    @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void damage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof LivingEntity actor && has(actor, DREAM)
-                && !(preventsDeath(actor.getUniqueId()) && actor.getHealth() <= 1) && this.platform.isFallDamage(event.getDamageSource())) {
+        if (!(event.getEntity() instanceof LivingEntity target)) {
+            return;
+        }
+        if (dreamNeeded() && has(target, DREAM)
+                && !(preventsDeath(target.getUniqueId()) && target.getHealth() <= 1) && this.platform.isFallDamage(event.getDamageSource())) {
             event.setCancelled(true);
             return;
         }
-        if (!(event.getEntity() instanceof LivingEntity target) || !has(target, MINT)) {
+        if (!has(target, MINT)) {
             return;
         }
         DamageSource source = event.getDamageSource();
         float multiplier = EffectService.instance().reduction(target, source, MINT, mintMultiplier(source));
         if (multiplier == 1f) return;
-        boolean hasAbsorption = event.isApplicable(EntityDamageEvent.DamageModifier.ABSORPTION);
-        double before = event.getFinalDamage() - (hasAbsorption ? event.getDamage(EntityDamageEvent.DamageModifier.ABSORPTION) : 0.0);
-        if (!Double.isFinite(before) || before < 0.0) {
+        double before = DamageCompat.preDamageAmount(event);
+        if (Double.isNaN(before)) {
             return;
         }
         EndEffectRules.PreDamage after = EndEffectRules.mint(before, target.getAbsorptionAmount(), multiplier);
-        EntityDamageEvent.DamageModifier modifier = event.isApplicable(EntityDamageEvent.DamageModifier.MAGIC)
-                ? EntityDamageEvent.DamageModifier.MAGIC
-                : EntityDamageEvent.DamageModifier.BASE;
-        event.setDamage(modifier, event.getDamage(modifier) + after.reduced() - before);
-        if (hasAbsorption) {
-            event.setDamage(EntityDamageEvent.DamageModifier.ABSORPTION, -after.absorbed());
-        }
+        DamageCompat.applyPreDamage(event, after.reduced(), after.absorbed());
     }
 }

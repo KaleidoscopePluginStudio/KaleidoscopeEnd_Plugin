@@ -1,7 +1,10 @@
 package ict.minesunshineone.end.item;
 
 import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.item.ContainerGuards;
 import ict.minesunshineone.end.EndPlatform;
+import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import net.kaleidoscope.cookery.block.behavior.FruitBasketBehavior;
 import net.kaleidoscope.cookery.block.entity.FruitBasketController;
@@ -47,7 +50,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -55,11 +57,13 @@ import java.util.List;
  * smithing migration, and eating-form recovery listener for kaleidoscope_end:void_lunch_bag.
  */
 public final class VoidLunchBagListener implements Listener {
+    private final KaleidoscopeEndPlugin plugin;
     private final EndPlatform platform;
     private final VoidLunchBagEating eating;
 
-    public VoidLunchBagListener(EndPlatform platform, VoidLunchBagEating eating) {
-        this.platform = platform;
+    public VoidLunchBagListener(KaleidoscopeEndPlugin plugin, VoidLunchBagEating eating) {
+        this.plugin = plugin;
+        this.platform = plugin.platform();
         this.eating = eating;
     }
 
@@ -81,8 +85,9 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
         ItemStack held = event.getItem();
-        boolean eatingForm = VoidLunchBagContents.isEatingForm(held);
-        if (!eatingForm && (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1)) {
+        VoidLunchBagContents.SlotForm form = VoidLunchBagContents.classify(held);
+        boolean eatingForm = form == VoidLunchBagContents.SlotForm.EATING;
+        if (!eatingForm && (form != VoidLunchBagContents.SlotForm.BAG || held.getAmount() != 1)) {
             return;
         }
         Block block = event.getClickedBlock();
@@ -130,65 +135,33 @@ public final class VoidLunchBagListener implements Listener {
 
         event.setCancelled(true);
         Item bag = VoidLunchBagContents.wrap(beforeHeld);
-        List<Item> bagContents = VoidLunchBagContents.read(bag);
+        List<Item> bagContents = VoidLunchBagContents.readForTransfer(bag);
+        if (bagContents == null) return;
 
-        if (controller.isEmpty() && !bagContents.isEmpty()) {
-            boolean placedAny = false;
+        var batch = controller.beginBatch();
+        if (batch == null) return;
+        boolean unloading = controller.isEmpty() && !bagContents.isEmpty();
+        if (unloading) {
             for (Item stack : bagContents) {
-                if (!ItemUtils.isEmpty(stack)
-                        && this.platform.canFitInsideContainer(ItemStackUtils.getBukkitStack(stack))) {
-                    int placed = controller.insertItem(stack);
-                    if (placed > 0) {
-                        stack.shrink(placed);
-                        placedAny = true;
-                    }
-                }
+                if (!this.platform.canFitInsideContainer(ItemStackUtils.getBukkitStack(stack))) continue;
+                int placed = batch.insert(stack);
+                if (placed > 0) stack.shrink(placed);
             }
-            if (placedAny) {
-                bagContents.removeIf(ItemUtils::isEmpty);
-                VoidLunchBagContents.write(bag, bagContents);
-                player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
-                swingHand(player, hand);
-                VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_REMOVE_ONE);
-            }
+            bagContents.removeIf(ItemUtils::isEmpty);
         } else {
-            int slots = controller.slotCount();
-            boolean transferred = false;
-            for (int i = 0; i < slots; i++) {
-                Item stack = controller.getSlot(i);
-                if (ItemUtils.isEmpty(stack) || !VoidLunchBagContents.canAdd(stack, this.platform)) {
-                    continue;
-                }
-                List<Item> snapshot = copyItems(bagContents);
-                int moved = VoidLunchBagContents.insert(bagContents, stack.copyWithCount(stack.count()));
-                if (moved <= 0) {
-                    continue;
-                }
-                Item candidateBag = bag.copyWithCount(1);
-                VoidLunchBagContents.write(candidateBag, bagContents, false);
-                if (VoidLunchBagContents.exceedsSerializedBudget(ItemStackUtils.getBukkitStack(candidateBag))) {
-                    bagContents = snapshot;
-                    break;
-                }
-                boolean updated;
-                if (moved >= stack.count()) {
-                    updated = controller.setSlot(i, Item.empty());
-                } else {
-                    stack.shrink(moved);
-                    updated = controller.setSlot(i, stack);
-                }
-                if (!updated) {
-                    bagContents = snapshot;
-                    break;
-                }
-                transferred = true;
+            for (int i = 0; i < controller.slotCount(); i++) {
+                Item stack = batch.get(i);
+                if (!VoidLunchBagContents.canAdd(stack, this.platform)) continue;
+                int moved = VoidLunchBagContents.insert(bagContents, stack);
+                if (moved > 0) batch.take(i, moved);
             }
-            if (transferred) {
-                VoidLunchBagContents.write(bag, bagContents);
-                player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
-                swingHand(player, hand);
-                VoidLunchBagEating.playBundleSound(player, Sound.ITEM_BUNDLE_DROP_CONTENTS);
-            }
+        }
+        if (!batch.ready()) return;
+        ItemStack prepared = VoidLunchBagContents.prepareTransfer(bag, bagContents);
+        if (prepared != null && PreparedPlayerOutput.replaceHand(player, hand, beforeHeld, prepared, List.of(),
+                plugin, batch::ready, batch::commit)) {
+            EndPlatform.swingHand(player, hand);
+            VoidLunchBagEating.playBundleSound(player, unloading ? Sound.ITEM_BUNDLE_REMOVE_ONE : Sound.ITEM_BUNDLE_DROP_CONTENTS);
         }
     }
 
@@ -208,20 +181,25 @@ public final class VoidLunchBagListener implements Listener {
                 ? owner.getInventory().getItemInOffHand()
                 : null;
 
-        if (VoidLunchBagContents.isEatingForm(current)
-                || VoidLunchBagContents.isEatingForm(cursor)
-                || VoidLunchBagContents.isEatingForm(hotbar)
-                || VoidLunchBagContents.isEatingForm(offhand)) {
+        VoidLunchBagContents.SlotForm currentForm = VoidLunchBagContents.classify(current);
+        VoidLunchBagContents.SlotForm cursorForm = VoidLunchBagContents.classify(cursor);
+        VoidLunchBagContents.SlotForm hotbarForm = VoidLunchBagContents.classify(hotbar);
+        VoidLunchBagContents.SlotForm offhandForm = VoidLunchBagContents.classify(offhand);
+
+        if (currentForm == VoidLunchBagContents.SlotForm.EATING
+                || cursorForm == VoidLunchBagContents.SlotForm.EATING
+                || hotbarForm == VoidLunchBagContents.SlotForm.EATING
+                || offhandForm == VoidLunchBagContents.SlotForm.EATING) {
             event.setCancelled(true);
             this.eating.restore(owner);
             return;
         }
 
         // Prevent nesting Void Lunch Bag inside Shulker Boxes or vanilla Bundles (NBT bomb / chunk-ban guard).
-        boolean bagInSlot = VoidLunchBagContents.isBag(current);
-        boolean bagOnCursor = VoidLunchBagContents.isBag(cursor);
-        boolean bagInHotbar = VoidLunchBagContents.isBag(hotbar);
-        boolean bagInOffhand = VoidLunchBagContents.isBag(offhand);
+        boolean bagInSlot = currentForm == VoidLunchBagContents.SlotForm.BAG;
+        boolean bagOnCursor = cursorForm == VoidLunchBagContents.SlotForm.BAG;
+        boolean bagInHotbar = hotbarForm == VoidLunchBagContents.SlotForm.BAG;
+        boolean bagInOffhand = offhandForm == VoidLunchBagContents.SlotForm.BAG;
         if (!bagInSlot && !bagOnCursor && !bagInHotbar && !bagInOffhand) {
             return;
         }
@@ -250,7 +228,8 @@ public final class VoidLunchBagListener implements Listener {
         if (!extracting && !VoidLunchBagContents.canAdd(other, this.platform)) {
             return;
         }
-        List<Item> contents = VoidLunchBagContents.read(bag);
+        List<Item> contents = VoidLunchBagContents.readForTransfer(bag);
+        if (contents == null) return;
         if (extracting) {
             Item taken = VoidLunchBagContents.extractGroup(contents);
             if (ItemUtils.isEmpty(taken)) {
@@ -272,12 +251,8 @@ public final class VoidLunchBagListener implements Listener {
             if (moved <= 0) {
                 return;
             }
-            Item candidateBag = bag.copyWithCount(1);
-            VoidLunchBagContents.write(candidateBag, contents);
-            ItemStack bagStack = ItemStackUtils.getBukkitStack(candidateBag);
-            if (VoidLunchBagContents.exceedsSerializedBudget(bagStack)) {
-                return;
-            }
+            ItemStack bagStack = VoidLunchBagContents.prepareTransfer(bag, contents);
+            if (bagStack == null) return;
             other.shrink(moved);
             ItemStack remainderStack = ItemUtils.isEmpty(other) ? null : ItemStackUtils.getBukkitStack(other);
             if (bagInSlot) {
@@ -292,11 +267,9 @@ public final class VoidLunchBagListener implements Listener {
     }
 
     private static boolean isBundleItem(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        String name = stack.getType().name();
-        return name.equals("BUNDLE") || name.endsWith("_BUNDLE");
+        return stack != null && !stack.isEmpty()
+                && ContainerGuards.isContainerMaterial(stack.getType())
+                && stack.getType().name().endsWith("BUNDLE");
     }
 
     private static boolean blocksContainerNesting(InventoryClickEvent event, boolean bagInSlot,
@@ -333,16 +306,6 @@ public final class VoidLunchBagListener implements Listener {
         };
     }
 
-    private static List<Item> copyItems(List<Item> source) {
-        List<Item> copy = new ArrayList<>(source.size());
-        for (Item item : source) {
-            if (!ItemUtils.isEmpty(item)) {
-                copy.add(item.copyWithCount(item.count()));
-            }
-        }
-        return copy;
-    }
-
     @EventHandler
     public void onSneakLeftClick(PlayerInteractEvent event) {
         Action action = event.getAction();
@@ -363,11 +326,12 @@ public final class VoidLunchBagListener implements Listener {
             return;
         }
         ItemStack held = event.getItem();
-        if (VoidLunchBagContents.isEatingForm(held)) {
+        VoidLunchBagContents.SlotForm form = VoidLunchBagContents.classify(held);
+        if (form == VoidLunchBagContents.SlotForm.EATING) {
             this.eating.restore(player);
             return;
         }
-        if (!VoidLunchBagContents.isBag(held) || held.getAmount() != 1
+        if (form != VoidLunchBagContents.SlotForm.BAG || held.getAmount() != 1
                 || !held.equals(player.getInventory().getItem(hand))) {
             return;
         }
@@ -382,14 +346,16 @@ public final class VoidLunchBagListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player owner) || !Bukkit.isOwnedByCurrentRegion(owner)) {
             return;
         }
-        if (VoidLunchBagContents.isEatingForm(event.getOldCursor())
-                || VoidLunchBagContents.isEatingForm(event.getCursor())) {
+        VoidLunchBagContents.SlotForm oldForm = VoidLunchBagContents.classify(event.getOldCursor());
+        VoidLunchBagContents.SlotForm newForm = VoidLunchBagContents.classify(event.getCursor());
+        if (oldForm == VoidLunchBagContents.SlotForm.EATING
+                || newForm == VoidLunchBagContents.SlotForm.EATING) {
             event.setCancelled(true);
             this.eating.restore(owner);
             return;
         }
-        if (VoidLunchBagContents.isBag(event.getOldCursor())
-                || VoidLunchBagContents.isBag(event.getCursor())) {
+        if (oldForm == VoidLunchBagContents.SlotForm.BAG
+                || newForm == VoidLunchBagContents.SlotForm.BAG) {
             Inventory top = event.getView().getTopInventory();
             if (top.getType() == InventoryType.SHULKER_BOX) {
                 int topSize = top.getSize();
@@ -536,22 +502,15 @@ public final class VoidLunchBagListener implements Listener {
         this.eating.departed(player);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPrepareSmithing(PrepareSmithingEvent event) {
         ItemStack result = event.getResult();
         if (!VoidLunchBagContents.isBag(result)) {
             return;
         }
-        Item wrapped = VoidLunchBagContents.wrap(result.clone());
-        VoidLunchBagContents.migrateLegacyBundleContents(wrapped, this.platform);
-        event.setResult(ItemStackUtils.getBukkitStack(wrapped));
-    }
-
-    private static void swingHand(Player player, EquipmentSlot hand) {
-        if (hand == EquipmentSlot.HAND) {
-            player.swingMainHand();
-        } else {
-            player.swingOffHand();
-        }
+        // Fail closed even if a third-party component codec throws during conversion.
+        event.setResult(null);
+        Item base = VoidLunchBagContents.wrap(event.getInventory().getInputEquipment());
+        event.setResult(VoidLunchBagContents.prepareSmithingResult(VoidLunchBagContents.wrap(result), base, this.platform));
     }
 }

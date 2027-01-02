@@ -84,15 +84,6 @@ public final class VoidLunchBagEating {
         this.eatingFormHolders.remove(player.getUniqueId());
     }
 
-    public boolean isConsuming(org.bukkit.entity.Player player) {
-        HashSet<UUID> actors = this.active.get();
-        boolean result = actors.contains(player.getUniqueId());
-        if (actors.isEmpty()) {
-            this.active.remove();
-        }
-        return result;
-    }
-
     ItemStack consume(LivingEntity entity, ItemStack stack) {
         Item bag = VoidLunchBagContents.wrap(stack);
         if (!VoidLunchBagContents.isEatingForm(bag)) {
@@ -127,71 +118,51 @@ public final class VoidLunchBagEating {
                 if (totalConsumed >= MAX_TOTAL_CONSUMED_PER_MEAL) {
                     break;
                 }
-                if (ItemUtils.isEmpty(stored)) {
-                    continue;
-                }
-                if (!ItemPolicy.consumable(stored.id().asString())) {
+                if (ItemUtils.isEmpty(stored) || !ItemPolicy.consumable(stored.id().asString())) {
                     continue;
                 }
                 ItemStack sample = ItemStackUtils.getBukkitStack(stored);
                 EndPlatform.FoodStats foodStats = this.platform.foodStats(sample);
+                int cap;
                 if (foodStats != null) {
                     if (foodFull) {
                         continue;
                     }
-                    int eatenTimes = 0;
-                    while (!ItemUtils.isEmpty(stored) && eatenTimes < MAX_EAT_PER_STACK && totalConsumed < MAX_TOTAL_CONSUMED_PER_MEAL) {
-                        if (player.isDead()) {
-                            return finishAfterDeath(player, hand, bag, contents);
-                        }
-                        if (!Bukkit.isOwnedByCurrentRegion(player) || !player.isValid()) {
-                            return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
-                        }
-                        ConsumeOutcome outcome = consumeOne(player, hand, bag, contents, stored);
-                        if (outcome == ConsumeOutcome.DEAD) {
-                            return finishAfterDeath(player, hand, bag, contents);
-                        }
-                        if (outcome == ConsumeOutcome.SLOT_CHANGED) {
-                            return player.getInventory().getItem(hand);
-                        }
-                        if (outcome == ConsumeOutcome.ABORTED) {
-                            return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
-                        }
-                        if (outcome == ConsumeOutcome.CANCELLED) {
-                            break;
-                        }
+                    cap = MAX_EAT_PER_STACK;
+                } else if (VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId())) {
+                    cap = MAX_EAT_PER_STACK;
+                } else if (VoidLunchBagContents.isCustomDrink(stored)) {
+                    cap = 1;
+                } else {
+                    continue;
+                }
+                for (int eatenTimes = 0; !ItemUtils.isEmpty(stored) && eatenTimes < cap && totalConsumed < MAX_TOTAL_CONSUMED_PER_MEAL; eatenTimes++) {
+                    if (player.isDead()) {
+                        return finishAfterDeath(player, hand, bag, contents);
+                    }
+                    if (!Bukkit.isOwnedByCurrentRegion(player) || !player.isValid()) {
+                        return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
+                    }
+                    ConsumeOutcome outcome = consumeOne(player, hand, bag, contents, stored);
+                    if (outcome == ConsumeOutcome.DEAD) {
+                        return finishAfterDeath(player, hand, bag, contents);
+                    }
+                    if (outcome == ConsumeOutcome.SLOT_CHANGED) {
+                        return player.getInventory().getItem(hand);
+                    }
+                    if (outcome == ConsumeOutcome.ABORTED) {
+                        return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
+                    }
+                    if (outcome == ConsumeOutcome.CANCELLED) {
+                        break;
+                    }
+                    totalConsumed++;
+                    if (foodStats != null) {
                         addVoidErosion(player, foodStats);
-                        eatenTimes++;
-                        totalConsumed++;
                         if (player.getFoodLevel() >= 20) {
                             foodFull = true;
                             break;
                         }
-                    }
-                } else if (VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId())
-                        || VoidLunchBagContents.isCustomDrink(stored)) {
-                    int cap = VoidLunchBagContents.POTION_KEY.equals(stored.vanillaId()) ? MAX_EAT_PER_STACK : 1;
-                    for (int eatenTimes = 0; !ItemUtils.isEmpty(stored) && eatenTimes < cap && totalConsumed < MAX_TOTAL_CONSUMED_PER_MEAL; eatenTimes++) {
-                        if (player.isDead()) {
-                            return finishAfterDeath(player, hand, bag, contents);
-                        }
-                        if (!Bukkit.isOwnedByCurrentRegion(player) || !player.isValid()) {
-                            return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
-                        }
-                        ConsumeOutcome outcome = consumeOne(player, hand, bag, contents, stored);
-                        if (outcome == ConsumeOutcome.DEAD) {
-                            return finishAfterDeath(player, hand, bag, contents);
-                        }
-                        if (outcome == ConsumeOutcome.SLOT_CHANGED) {
-                            return player.getInventory().getItem(hand);
-                        }
-                        if (outcome == ConsumeOutcome.ABORTED) {
-                            return ItemStackUtils.getBukkitStack(VoidLunchBagContents.toBagForm(bag, contents));
-                        }
-                        if (outcome == ConsumeOutcome.CANCELLED) {
-                            break;
-                        }
-                        totalConsumed++;
                     }
                 }
             }
@@ -265,13 +236,16 @@ public final class VoidLunchBagEating {
                 && !eventReplacement.isEmpty()
                 && Items.id(eventReplacement).equals(Items.id(eaten));
         boolean keepFood = !selfReturning && ThreadLocalRandom.current().nextFloat() < KEEP_FOOD_CHANCE;
+        ItemStack expectedHand;
         if (!keepFood) {
             stored.shrink(1);
+            VoidLunchBagContents.write(bag, contents, false);
+            ItemStack updatedHand = ItemStackUtils.getBukkitStack(bag);
+            expectedHand = updatedHand.clone();
+            player.getInventory().setItem(hand, updatedHand);
+        } else {
+            expectedHand = before;
         }
-        VoidLunchBagContents.write(bag, contents, false);
-        ItemStack updatedHand = ItemStackUtils.getBukkitStack(bag);
-        ItemStack expectedHand = updatedHand.clone();
-        player.getInventory().setItem(hand, updatedHand);
 
         ItemStack result = this.platform.finishUsingItem(player, eaten);
         if (player.isDead()) {
@@ -400,32 +374,18 @@ public final class VoidLunchBagEating {
             ItemStack currentHand = bukkitPlayer.getInventory().getItem(hand);
             if (VoidLunchBagContents.isBag(currentHand) && currentHand.getAmount() == 1) {
                 Item currentBag = VoidLunchBagContents.wrap(currentHand);
-                List<Item> merged = VoidLunchBagContents.read(currentBag);
+                List<Item> merged = VoidLunchBagContents.readForTransfer(currentBag);
                 List<Item> overflow = new ArrayList<>();
-                for (Item item : retained) {
-                    List<Item> snapshot = new ArrayList<>(merged.size());
-                    for (Item existing : merged) {
-                        if (!ItemUtils.isEmpty(existing)) {
-                            snapshot.add(existing.copyWithCount(existing.count()));
-                        }
-                    }
-                    int moved = VoidLunchBagContents.insert(merged, item);
-                    if (moved > 0) {
-                        Item probe = currentBag.copyWithCount(1);
-                        VoidLunchBagContents.write(probe, merged, false);
-                        if (VoidLunchBagContents.exceedsSerializedBudget(ItemStackUtils.getBukkitStack(probe))) {
-                            merged = snapshot;
-                            overflow.add(item);
-                            continue;
-                        }
-                    }
-                    if (moved < item.count()) {
-                        overflow.add(item.copyWithCount(item.count() - moved));
+                if (merged != null) {
+                    for (Item item : retained) {
+                        int moved = VoidLunchBagContents.insert(merged, item);
+                        if (moved < item.count()) overflow.add(item.copyWithCount(item.count() - moved));
                     }
                 }
-                VoidLunchBagContents.write(currentBag, merged);
-                bukkitPlayer.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(currentBag));
-                for (Item extra : overflow) {
+                ItemStack prepared = merged == null ? null : VoidLunchBagContents.prepareTransfer(currentBag, merged);
+                if (prepared != null) bukkitPlayer.getInventory().setItem(hand, prepared);
+                // The merge was staged on detached items; on rejection every original is still owed.
+                for (Item extra : prepared == null ? retained : overflow) {
                     give(bukkitPlayer, ItemStackUtils.getBukkitStack(extra), hand);
                 }
             } else {

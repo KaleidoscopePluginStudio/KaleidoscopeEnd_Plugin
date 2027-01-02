@@ -7,7 +7,6 @@ import ict.minesunshineone.end.plugin.KaleidoscopeEndPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
-import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.behavior.EntityBlock;
@@ -21,12 +20,10 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.context.BlockPlaceContext;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
-import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public final class DragonEggShellBehavior extends WaterloggedBlockBehavior implements EntityBlock {
@@ -110,19 +107,5 @@ public final class DragonEggShellBehavior extends WaterloggedBlockBehavior imple
                 && actor.getWorld() == at.getWorld()
                 && actor.getGameMode() != GameMode.SPECTATOR
                 && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state;
-    }
-
-    @Override
-    public Object playerWillDestroy(Object block, Object[] args) {
-        BlockPos pos = LocationUtils.fromBlockPos(args[1]);
-        Entity entity = EntityProxy.INSTANCE.getBukkitEntity(args[3]);
-        if (entity instanceof Player actor) {
-            Location at = new Location(actor.getWorld(), pos.x(), pos.y(), pos.z());
-            DragonEggShellController controller = controller(at);
-            if (controller != null) {
-                controller.playerBreak(actor);
-            }
-        }
-        return super.playerWillDestroy(block, args);
     }
 }

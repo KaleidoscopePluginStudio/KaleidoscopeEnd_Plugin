@@ -1,7 +1,7 @@
 package ict.minesunshineone.end.compat;
 
-import ict.minesunshineone.end.EndPlatform;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
+import net.kaleidoscope.lib.hook.ActiveHook;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +39,7 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  * - resistance lambda stage (matches MobEffects.RESISTANCE or 1.21.1-1.21.4 DAMAGE_RESISTANCE)
  * When 0 entities hold Void Erosion, both slots are unbound and activeMask bits are cleared (~0.5ns idle fast path).
  */
-final class EndEffectHooks implements EndPlatform.ActiveHook {
+final class EndEffectHooks implements ActiveHook {
     public static final String KEY_VOID = "kaleidoscope_end:void";
     public static final String KEY_VOID_DAMAGE = "kaleidoscope_end:void_damage";
 
@@ -49,15 +49,14 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     private final int voidDamageSlot;
     private final Object[] voidDispatch;
     private final Predicate<Object> voidDamage;
-    private final BooleanSupplier activeCheck;
     private final ThreadLocal<int[]> bypassDepth = new ThreadLocal<>();
     private final Object bindingLock = new Object();
-    private boolean bound;
+    private boolean active;
     private boolean closed;
 
     private record LegacyResistance(String className, String damageSourceField) { }
 
-    EndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, BooleanSupplier activeCheck) {
+    EndEffectHooks(Predicate<UUID> voidActive, Predicate<Object> voidDamage, boolean initiallyActive) {
         Class<net.minecraft.world.entity.LivingEntity> living = net.minecraft.world.entity.LivingEntity.class;
         boolean useHurtServer = hasHurtServer(living);
         String resistance;
@@ -103,45 +102,56 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
                 (BooleanSupplier) this::isBypassing
         };
         this.voidDamage = boundVoidDamage;
-        this.activeCheck = activeCheck;
         this.voidSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID);
         this.voidDamageSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_VOID_DAMAGE);
+        NativeHookInstaller.bindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
+        NativeHookInstaller.bindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+        NativeHookInstaller.setSlotActive(this.serverLoader, this.voidSlot, initiallyActive);
+        NativeHookInstaller.setSlotActive(this.serverLoader, this.voidDamageSlot, initiallyActive);
+        this.active = initiallyActive;
 
         String resistanceName = resistance;
         String legacyClassName = legacyResistance == null ? null : legacyResistance.className();
         int boundVoidSlot = this.voidSlot;
         int boundDamageSlot = this.voidDamageSlot;
-        this.hook = NativeHookInstaller.retransform(
-                "kaleidoscope_end:void_effects",
-                targets,
-                false,
-                agentBuilder -> agentBuilder.with((typeDescription, byteBuddy, classFileLocator, methodNameTransformer, classLoader, module, protectionDomain) ->
-                        byteBuddy.ignore(none()).decorate(typeDescription, classFileLocator)),
-                (builder, type, loader, module, domain) -> {
-                    if (legacyClassName != null && type.getName().equals(legacyClassName)) {
-                        return builder.visit(NativeHookInstaller.adviceForSlot(LegacyResistanceAdvice.class, boundDamageSlot)
-                                .on(named("apply").and(takesArguments(Double.class)).and(returns(Double.class))));
-                    }
-                    builder = builder.visit(NativeHookInstaller.adviceForSlot(DeathAdvice.class, boundVoidSlot)
-                            .on(named("die").and(takesArguments(1))));
-                    if (type.getName().endsWith(".LivingEntity")) {
-                        builder = builder.visit(NativeHookInstaller.adviceForSlot(HealthAdvice.class, boundVoidSlot)
-                                .on(named("setHealth").and(takesArguments(float.class))));
-                        if (useHurtServer) {
-                            builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingServerAdvice.class, boundVoidSlot)
-                                    .on(named("hurtServer").and(takesArguments(3))));
-                        } else {
-                            builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingLegacyAdvice.class, boundVoidSlot)
-                                    .on(named("hurt").and(takesArguments(2))));
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    "kaleidoscope_end:void_effects",
+                    targets,
+                    false,
+                    agentBuilder -> agentBuilder.with((typeDescription, byteBuddy, classFileLocator, methodNameTransformer, classLoader, module, protectionDomain) ->
+                            byteBuddy.ignore(none()).decorate(typeDescription, classFileLocator)),
+                    (builder, type, loader, module, domain) -> {
+                        if (legacyClassName != null && type.getName().equals(legacyClassName)) {
+                            return builder.visit(NativeHookInstaller.adviceForSlot(LegacyResistanceAdvice.class, boundDamageSlot)
+                                    .on(named("apply").and(takesArguments(Double.class)).and(returns(Double.class))));
                         }
-                        if (resistanceName != null) {
-                            builder = builder.visit(NativeHookInstaller.adviceForSlot(ResistanceAdvice.class, boundDamageSlot)
-                                    .on(named(resistanceName)));
+                        builder = builder.visit(NativeHookInstaller.adviceForSlot(DeathAdvice.class, boundVoidSlot)
+                                .on(named("die").and(takesArguments(1))));
+                        if (type.getName().endsWith(".LivingEntity")) {
+                            builder = builder.visit(NativeHookInstaller.adviceForSlot(HealthAdvice.class, boundVoidSlot)
+                                    .on(named("setHealth").and(takesArguments(float.class))));
+                            if (useHurtServer) {
+                                builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingServerAdvice.class, boundVoidSlot)
+                                        .on(named("hurtServer").and(takesArguments(3))));
+                            } else {
+                                builder = builder.visit(NativeHookInstaller.adviceForSlot(IncomingLegacyAdvice.class, boundVoidSlot)
+                                        .on(named("hurt").and(takesArguments(2))));
+                            }
+                            if (resistanceName != null) {
+                                builder = builder.visit(NativeHookInstaller.adviceForSlot(ResistanceAdvice.class, boundDamageSlot)
+                                        .on(named(resistanceName)));
+                            }
                         }
-                    }
-                    return builder;
-                });
-        syncActive();
+                        return builder;
+                    });
+        } catch (Throwable error) {
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidSlot, false);
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidDamageSlot, false);
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+            throw error;
+        }
     }
 
     private static boolean hasHurtServer(Class<?> living) {
@@ -261,38 +271,35 @@ final class EndEffectHooks implements EndPlatform.ActiveHook {
     }
 
     @Override
-    public void syncActive() {
+    public void setActive(boolean want) {
         synchronized (this.bindingLock) {
-            if (this.closed) {
+            if (this.closed || want == this.active) {
                 return;
             }
-            boolean want = this.activeCheck.getAsBoolean();
-            if (want == this.bound) {
-                return;
-            }
-            if (want) {
-                NativeHookInstaller.bindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
-                NativeHookInstaller.bindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
-            } else {
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
-            }
-            this.bound = want;
+            this.active = want;
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidSlot, want);
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidDamageSlot, want);
         }
     }
 
     @Override
     public void close() {
         synchronized (this.bindingLock) {
-            this.closed = true;
-            if (this.bound) {
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
-                NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
-                this.bound = false;
+            if (this.closed) {
+                return;
             }
+            this.closed = true;
+            this.active = false;
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidSlot, false);
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.voidDamageSlot, false);
         }
         this.bypassDepth.remove();
-        this.hook.close();
+        try {
+            this.hook.close();
+        } finally {
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.voidSlot, this.voidDispatch);
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.voidDamageSlot, this.voidDamage);
+        }
     }
 
     public static final class HealthAdvice {

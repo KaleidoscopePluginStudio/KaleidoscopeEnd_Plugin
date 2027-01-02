@@ -1,0 +1,56 @@
+# Whole-container exchanges, in mB. Only unmodified items are accepted.
+kaleidoscope_end:fluid_containers:
+  kaleidoscope_end:chorus_flower_soup:
+    fluid: kaleidoscope_end:chorus_flower_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "紫颂汤"
+    rgb: 14068585
+  kaleidoscope_end:chorus_flower_tea:
+    fluid: kaleidoscope_end:chorus_flower_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "紫颂花茶"
+    rgb: 11305165
+  kaleidoscope_end:dragon_breath_chorus_soup:
+    fluid: kaleidoscope_end:dragon_breath_chorus_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "龙息紫颂汤"
+    rgb: 14068585
+  kaleidoscope_end:ender_dragon_tea:
+    fluid: kaleidoscope_end:ender_dragon_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "末影龙茶"
+    rgb: 11305165
+  kaleidoscope_end:ender_mint_tea:
+    fluid: kaleidoscope_end:ender_mint_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "末影薄荷茶"
+    rgb: 11305165
+  kaleidoscope_end:mint_noodle_soup:
+    fluid: kaleidoscope_end:mint_noodle_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "薄荷汤面"
+    rgb: 14068585
+  kaleidoscope_end:shulker_shell_stew:
+    fluid: kaleidoscope_end:shulker_shell_stew
+    empty: minecraft:bowl
+    amount: 250
+    label: "潜影贝质炖"
+    rgb: 14068585
+  kaleidoscope_end:void_conch_noodle_soup:
+    fluid: kaleidoscope_end:void_conch_noodle_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "虚空海螺汤面"
+    rgb: 14068585
+  kaleidoscope_end:void_tea:
+    fluid: kaleidoscope_end:void_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "虚空茶"
+    rgb: 11305165

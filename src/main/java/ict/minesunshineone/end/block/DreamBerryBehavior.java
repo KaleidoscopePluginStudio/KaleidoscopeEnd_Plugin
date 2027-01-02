@@ -2,7 +2,6 @@ package ict.minesunshineone.end.block;
 
 import net.kaleidoscope.lib.block.FruitVineBehavior;
 import net.momirealms.craftengine.core.block.BlockDefinition;
-import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
 
 public final class DreamBerryBehavior extends FruitVineBehavior {
@@ -12,9 +11,5 @@ public final class DreamBerryBehavior extends FruitVineBehavior {
 
     public DreamBerryBehavior(BlockDefinition block, boolean head) {
         super(block, head, new Profile(HEAD, BODY, FRUIT, Direction.DOWN, true));
-    }
-
-    public static DreamBerryBehavior from(ImmutableBlockState state) {
-        return state == null ? null : state.behavior().getFirst(DreamBerryBehavior.class);
     }
 }

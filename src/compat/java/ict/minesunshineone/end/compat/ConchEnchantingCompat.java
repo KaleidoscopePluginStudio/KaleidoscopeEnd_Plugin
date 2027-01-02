@@ -1,5 +1,6 @@
 package ict.minesunshineone.end.compat;
 
+import net.kaleidoscope.lib.compat.EnchantmentCompat;
 import net.kaleidoscope.lib.item.Items;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -27,62 +28,34 @@ import java.util.List;
  * handles EnchantmentInstance as either class fields (1.21.1-1.21.4) or record accessors (1.21.5+).
  */
 final class ConchEnchantingCompat {
-    private static final MethodHandle INSTANCE_ENCHANTMENT = resolveEnchantmentAccessor();
-    private static final MethodHandle INSTANCE_LEVEL = resolveLevelAccessor();
+    private static final EnchantmentCompat.Values VALUES = EnchantmentCompat.Values.INSTANCE;
+    private static final MethodHandle ENCHANT_SLOTS = resolveEnchantSlots();
 
     private final boolean doubleRoll;
-    private final MethodHandle slots;
     private final MethodHandle random;
     private final MethodHandle getList;
     private final List<Holder<net.minecraft.world.item.enchantment.Enchantment>> extra = new ArrayList<>();
     private final ThreadLocal<Boolean> merging = new ThreadLocal<>();
 
-    private static MethodHandle resolveEnchantmentAccessor() {
+    private static MethodHandle resolveEnchantSlots() {
         try {
-            Method method = EnchantmentInstance.class.getMethod("enchantment");
-            return MethodHandles.publicLookup().unreflect(method)
-                    .asType(MethodType.methodType(Holder.class, EnchantmentInstance.class));
-        } catch (ReflectiveOperationException absentOn1214) {
-            try {
-                Field field = EnchantmentInstance.class.getField("enchantment");
-                return MethodHandles.publicLookup().unreflectGetter(field)
-                        .asType(MethodType.methodType(Holder.class, EnchantmentInstance.class));
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException("Cannot resolve EnchantmentInstance.enchantment", error);
-            }
+            Field slotsField = EnchantmentMenu.class.getDeclaredField("enchantSlots");
+            slotsField.setAccessible(true);
+            return MethodHandles.lookup().unreflectGetter(slotsField)
+                    .asType(MethodType.methodType(Container.class, Object.class));
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot resolve EnchantmentMenu.enchantSlots", error);
         }
     }
 
-    private static MethodHandle resolveLevelAccessor() {
+    static Container enchantSlots(Object menu) {
         try {
-            Method method = EnchantmentInstance.class.getMethod("level");
-            return MethodHandles.publicLookup().unreflect(method)
-                    .asType(MethodType.methodType(int.class, EnchantmentInstance.class));
-        } catch (ReflectiveOperationException absentOn1214) {
-            try {
-                Field field = EnchantmentInstance.class.getField("level");
-                return MethodHandles.publicLookup().unreflectGetter(field)
-                        .asType(MethodType.methodType(int.class, EnchantmentInstance.class));
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException("Cannot resolve EnchantmentInstance.level", error);
-            }
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Holder<net.minecraft.world.item.enchantment.Enchantment> enchantmentOf(EnchantmentInstance instance) {
-        try {
-            return (Holder<net.minecraft.world.item.enchantment.Enchantment>) INSTANCE_ENCHANTMENT.invokeExact(instance);
+            return (Container) ENCHANT_SLOTS.invokeExact(menu);
         } catch (Throwable error) {
-            throw new IllegalStateException("Cannot read EnchantmentInstance enchantment", error);
-        }
-    }
-
-    private static int levelOf(EnchantmentInstance instance) {
-        try {
-            return (int) INSTANCE_LEVEL.invokeExact(instance);
-        } catch (Throwable error) {
-            throw new IllegalStateException("Cannot read EnchantmentInstance level", error);
+            if (error instanceof Error err) {
+                throw err;
+            }
+            throw new IllegalStateException("Cannot read EnchantmentMenu.enchantSlots", error);
         }
     }
 
@@ -90,10 +63,6 @@ final class ConchEnchantingCompat {
         this.doubleRoll = doubleRoll;
         try {
             MethodHandles.Lookup lookup = MethodHandles.lookup();
-            Field slotsField = EnchantmentMenu.class.getDeclaredField("enchantSlots");
-            slotsField.setAccessible(true);
-            this.slots = lookup.unreflectGetter(slotsField)
-                    .asType(MethodType.methodType(Container.class, Object.class));
             Field randomField = EnchantmentMenu.class.getDeclaredField("random");
             randomField.setAccessible(true);
             this.random = lookup.unreflectGetter(randomField)
@@ -126,7 +95,7 @@ final class ConchEnchantingCompat {
             return args[4];
         }
         try {
-            Container enchantSlots = (Container) this.slots.invokeExact(menu);
+            Container enchantSlots = enchantSlots(menu);
             ItemStack fuel = enchantSlots.getItem(1);
             if (fuel.isEmpty() || !Items.id(ItemStackUtils.asCraftMirror(fuel)).equals("kaleidoscope_end:void_conch")) {
                 return args[4];
@@ -159,15 +128,15 @@ final class ConchEnchantingCompat {
 
     private static void mergeSecondRoll(List<EnchantmentInstance> result, List<EnchantmentInstance> second) {
         for (EnchantmentInstance candidate : second) {
-            Holder<net.minecraft.world.item.enchantment.Enchantment> holder = enchantmentOf(candidate);
+            Holder<net.minecraft.world.item.enchantment.Enchantment> holder = VALUES.enchantmentOf(candidate);
             boolean merged = false;
             for (int i = 0; i < result.size(); i++) {
                 EnchantmentInstance old = result.get(i);
-                if (!enchantmentOf(old).equals(holder)) {
+                if (!VALUES.enchantmentOf(old).equals(holder)) {
                     continue;
                 }
-                int newer = levelOf(candidate);
-                int previous = levelOf(old);
+                int newer = VALUES.levelOf(candidate);
+                int previous = VALUES.levelOf(old);
                 int maxLevel = holder.value().getMaxLevel();
                 if (newer > previous) {
                     result.set(i, candidate);
@@ -232,7 +201,7 @@ final class ConchEnchantingCompat {
 
     private static boolean compatibleWith(List<EnchantmentInstance> values, Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
         for (EnchantmentInstance old : values) {
-            if (!net.minecraft.world.item.enchantment.Enchantment.areCompatible(holder, enchantmentOf(old))) {
+            if (!net.minecraft.world.item.enchantment.Enchantment.areCompatible(holder, VALUES.enchantmentOf(old))) {
                 return false;
             }
         }

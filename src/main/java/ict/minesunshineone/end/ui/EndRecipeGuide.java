@@ -78,58 +78,21 @@ public final class EndRecipeGuide {
             if (!NAMESPACE.equals(recipe.id().namespace()) || !(recipe instanceof CustomSmithingTransformRecipe smithing)) {
                 continue;
             }
-            List<String> templateIds = CraftEngineRecipeEntries.ingredientIds(smithing.template());
-            List<String> baseIds = CraftEngineRecipeEntries.ingredientIds(smithing.base());
-            List<String> additionIds = CraftEngineRecipeEntries.ingredientIds(smithing.addition());
-            if (baseIds.isEmpty()) {
-                continue;
-            }
             String resultId = smithing.result().item().id().asString();
-            RecipeEntry.Builder builder = RecipeEntry.builder(
-                            smithing.id().asString(),
-                            resultId,
-                            CraftEngineRecipeEntries.clampCount(smithing.result().count())
-                    )
-                    .ordered(true)
-                    .note("在锻造台按顺序放入：锻造模板 → 基底装备 → 升级材料")
-                    .searchTerm("锻造")
-                    .searchTerm("smithing");
-            if (resultId.endsWith(":dragon_tooth_knife")) {
-                builder.searchTerm("龙之刃").searchTerm("龙牙刀");
-            } else if (resultId.endsWith(":dragon_tooth_sickle")) {
-                builder.searchTerm("龙牙镰刀").searchTerm("镰刀").searchTerm("sickle");
-            } else if (resultId.endsWith(":void_lunch_bag")) {
-                builder.searchTerm("虚空饭袋").searchTerm("饭袋").searchTerm("lunch_bag");
+            String note = smithing.mergeComponents()
+                    ? "在锻造台按顺序放入：锻造模板 → 基底装备 → 升级材料（保留原基底装备的附魔与自定义数据）"
+                    : "在锻造台按顺序放入：锻造模板 → 基底装备 → 升级材料";
+            String[] terms = resultId.endsWith(":dragon_tooth_knife")
+                    ? new String[]{"锻造", "smithing", "龙之刃", "龙牙刀"}
+                    : resultId.endsWith(":dragon_tooth_sickle")
+                            ? new String[]{"锻造", "smithing", "龙牙镰刀", "镰刀", "sickle"}
+                            : resultId.endsWith(":void_lunch_bag")
+                                    ? new String[]{"锻造", "smithing", "虚空饭袋", "饭袋", "lunch_bag"}
+                                    : new String[]{"锻造", "smithing"};
+            RecipeEntry entry = CraftEngineRecipeEntries.buildSmithingEntry(smithing, note, terms);
+            if (entry != null) {
+                list.add(entry);
             }
-            if (!templateIds.isEmpty()) {
-                builder.input(new RecipeEntry.InputSlot(
-                        templateIds,
-                        CraftEngineRecipeEntries.clampCount(smithing.template().count()),
-                        false,
-                        null,
-                        List.of("锻造台槽位 1：锻造模板")
-                ));
-            }
-            builder.input(new RecipeEntry.InputSlot(
-                    baseIds,
-                    CraftEngineRecipeEntries.clampCount(smithing.base().count()),
-                    false,
-                    null,
-                    List.of("锻造台槽位 2：基底装备")
-            ));
-            if (!additionIds.isEmpty()) {
-                builder.input(new RecipeEntry.InputSlot(
-                        additionIds,
-                        CraftEngineRecipeEntries.clampCount(smithing.addition().count()),
-                        false,
-                        null,
-                        List.of("锻造台槽位 3：升级材料")
-                ));
-            }
-            if (smithing.mergeComponents()) {
-                builder.note("升级时保留原基底装备的附魔与自定义数据");
-            }
-            list.add(builder.build());
         }
         list.sort(Comparator.comparing(RecipeEntry::id));
         return list;

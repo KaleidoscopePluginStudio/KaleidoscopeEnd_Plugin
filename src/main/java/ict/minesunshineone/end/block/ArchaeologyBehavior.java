@@ -2,6 +2,7 @@ package ict.minesunshineone.end.block;
 
 import ict.minesunshineone.end.EndPlatform;
 import ict.minesunshineone.end.block.entity.ArchaeologyController;
+import net.kaleidoscope.lib.recipe.CraftEngineRecipeEntries;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
@@ -163,7 +164,9 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
                             note.append("，");
                         }
                         note.append("附魔 ").append(enchantLabel(enchantId));
-                        note.append(minLv == maxLv ? " " + roman(minLv) : " " + roman(minLv) + "~" + roman(maxLv));
+                        note.append(minLv == maxLv
+                                ? " " + CraftEngineRecipeEntries.roman(minLv)
+                                : " " + CraftEngineRecipeEntries.roman(minLv) + "~" + CraftEngineRecipeEntries.roman(maxLv));
                     }
                 }
                 double probability = (double) weight / (double) totalWeight;
@@ -179,17 +182,6 @@ public final class ArchaeologyBehavior extends BukkitBlockBehavior implements En
             case "minecraft:protection" -> "保护";
             case "minecraft:unbreaking" -> "耐久";
             default -> id;
-        };
-    }
-
-    private static String roman(int level) {
-        return switch (level) {
-            case 1 -> "I";
-            case 2 -> "II";
-            case 3 -> "III";
-            case 4 -> "IV";
-            case 5 -> "V";
-            default -> Integer.toString(level);
         };
     }
 

@@ -46,7 +46,6 @@ import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
@@ -67,7 +66,6 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
     private static final StackWalker STACK = StackWalker.getInstance();
     private static final EnchantmentCompat.Values VALUES = EnchantmentCompat.Values.INSTANCE;
     private static final EnchantmentCompat.Lookup LOOKUP = EnchantmentCompat.Lookup.INSTANCE;
-    private static final Field ENCHANT_SLOTS_FIELD = resolveEnchantSlotsField();
 
     private final Map<AnvilMenu, Preview> offered = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -86,16 +84,6 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
             return (ResourceKey<Enchantment>) create.invoke(null, Registries.ENCHANTMENT, id);
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot create sweep enchantment ResourceKey", error);
-        }
-    }
-
-    private static Field resolveEnchantSlotsField() {
-        try {
-            Field field = EnchantmentMenu.class.getDeclaredField("enchantSlots");
-            field.setAccessible(true);
-            return field;
-        } catch (ReflectiveOperationException ignored) {
-            return null;
         }
     }
 
@@ -122,15 +110,11 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
     }
 
     private boolean hasVoidConchFuel(EnchantmentMenu menu) {
-        if (!conchActive || ENCHANT_SLOTS_FIELD == null) {
+        if (!this.conchActive) {
             return false;
         }
-        try {
-            Container slots = (Container) ENCHANT_SLOTS_FIELD.get(menu);
-            return VOID_CONCH_ID.equals(Items.id(ItemStackUtils.asCraftMirror(slots.getItem(1))));
-        } catch (ReflectiveOperationException ignored) {
-            return false;
-        }
+        Container slots = ConchEnchantingCompat.enchantSlots(menu);
+        return VOID_CONCH_ID.equals(Items.id(ItemStackUtils.asCraftMirror(slots.getItem(1))));
     }
 
     private static RegistryAccess access(Player player) {
@@ -234,7 +218,9 @@ final class DragonToothSickleEnchantCompat implements Listener, AutoCloseable {
         }
         ItemStack left = menu.getSlot(0).getItem();
         ItemStack right = menu.getSlot(1).getItem();
-        if (left.isEmpty() || right.isEmpty()) {
+        if (left.isEmpty() || right.isEmpty()
+                || (left.getItem() != net.minecraft.world.item.Items.NETHERITE_SWORD
+                && right.getItem() != net.minecraft.world.item.Items.NETHERITE_SWORD)) {
             this.offered.remove(menu);
             return;
         }
